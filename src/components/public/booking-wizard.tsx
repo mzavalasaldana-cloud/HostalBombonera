@@ -1,0 +1,816 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  CalendarDays,
+  Check,
+  Clock,
+  CreditCard,
+  QrCode,
+  Search,
+  Users,
+} from "lucide-react";
+import {
+  confirmWebPaymentAction,
+  createWebHoldAction,
+  type PublicBookingFeedback,
+} from "@/app/reservar/actions";
+import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { formatDateLima } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import type { DateSuggestion } from "@/lib/public-booking";
+import { HOSTEL_INFO } from "@/lib/public-data";
+import type { RoomTypeCode } from "@/db/schema";
+
+export interface WizardRoomType {
+  roomTypeId: string;
+  code: RoomTypeCode;
+  name: string;
+  capacity: number;
+  basePrice: number;
+  nights: number;
+  total: number;
+  availableCount: number;
+  photo: string;
+}
+
+export interface HoldSummary {
+  code: string;
+  status: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  total: number;
+  deposit: number;
+  roomNumber: string;
+  roomTypeName: string;
+  arrivalTime: string | null;
+  holdExpiresAtIso: string | null;
+  initialSecondsLeft: number;
+}
+
+const initialFeedback: PublicBookingFeedback = { ok: false, error: null };
+
+function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
+  const steps = [
+    { num: 1, label: "Fechas" },
+    { num: 2, label: "Habitación" },
+    { num: 3, label: "Tus datos" },
+    { num: 4, label: "Pago" },
+  ] as const;
+
+  return (
+    <nav aria-label="Progreso de reserva" className="mb-6">
+      <ol className="grid grid-cols-4 gap-2">
+        {steps.map((s) => {
+          const isDone = s.num < currentStep;
+          const isCurrent = s.num === currentStep;
+          return (
+            <li
+              key={s.num}
+              className={`flex flex-col items-center rounded-xl border px-2 py-2.5 text-center text-xs font-semibold ${
+                isCurrent
+                  ? "border-[#6B1E2E] bg-[#6B1E2E] text-white"
+                  : isDone
+                    ? "border-[#1A7F4B] bg-[#1A7F4B]/10 text-[#1A7F4B]"
+                    : "border-[#E6D9C7] bg-white text-[#5A4448]"
+              }`}
+            >
+              <span className="text-[11px]">Paso {s.num}</span>
+              <span className="mt-0.5 truncate">{s.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function HoldCountdown({
+  expiresAtIso,
+  initialSecondsLeft,
+}: {
+  expiresAtIso: string;
+  initialSecondsLeft: number;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState<number>(initialSecondsLeft);
+
+  useEffect(() => {
+    const update = () => {
+      const diff = Math.max(
+        0,
+        Math.floor((new Date(expiresAtIso).getTime() - Date.now()) / 1000)
+      );
+      setSecondsLeft(diff);
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [expiresAtIso]);
+
+  if (secondsLeft <= 0) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+      >
+        <p className="font-bold">Tu bloqueo temporal de 15 minutos venció.</p>
+        <p className="mt-1 text-xs">
+          La habitación volvió a liberarse. Vuelve a consultar disponibilidad.
+        </p>
+        <Link
+          href="/reservar"
+          className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white"
+        >
+          Buscar nuevamente
+        </Link>
+      </div>
+    );
+  }
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-center justify-between gap-3 rounded-xl border border-[#C9A227] bg-[#C9A227]/15 px-4 py-3 text-sm text-[#4B363A]"
+    >
+      <span className="flex items-center gap-2 font-medium">
+        <Clock className="h-4 w-4 shrink-0 text-[#6B1E2E]" />
+        Bloqueo temporal activo para completar tu pago:
+      </span>
+      <span className="rounded-lg bg-[#6B1E2E] px-3 py-1 font-mono text-sm font-bold text-white">
+        {mm}:{ss}
+      </span>
+    </div>
+  );
+}
+
+export function BookingWizard({
+  initialStep,
+  checkIn,
+  checkOut,
+  guestsCount,
+  preselectedTypeCode,
+  roomTypes,
+  suggestions,
+  holdSummary,
+}: {
+  initialStep: 1 | 2 | 3 | 4;
+  checkIn: string;
+  checkOut: string;
+  guestsCount: number;
+  preselectedTypeCode?: string;
+  roomTypes: WizardRoomType[];
+  suggestions: DateSuggestion[];
+  holdSummary: HoldSummary | null;
+}) {
+  const router = useRouter();
+
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(initialStep);
+  const [formCheckIn, setFormCheckIn] = useState(checkIn);
+  const [formCheckOut, setFormCheckOut] = useState(checkOut);
+  const [formGuests, setFormGuests] = useState(String(guestsCount));
+
+  const availableTypes = roomTypes.filter((rt) => rt.availableCount > 0);
+  const initialSelectedType =
+    availableTypes.find((rt) => rt.code === preselectedTypeCode) ??
+    availableTypes[0] ??
+    null;
+
+  const [selectedRoomTypeId, setSelectedRoomTypeId] = useState<string>(
+    initialSelectedType?.roomTypeId ?? ""
+  );
+  const [invoiceType, setInvoiceType] = useState<"boleta" | "factura">(
+    "boleta"
+  );
+  const [paymentMode, setPaymentMode] = useState<"yape_plin" | "recepcion">(
+    "yape_plin"
+  );
+
+  const [holdState, holdAction, holdPending] = useActionState(
+    createWebHoldAction,
+    initialFeedback
+  );
+  const [payState, payAction, payPending] = useActionState(
+    confirmWebPaymentAction,
+    initialFeedback
+  );
+
+  const selectedRoomType =
+    availableTypes.find((rt) => rt.roomTypeId === selectedRoomTypeId) ??
+    availableTypes[0] ??
+    null;
+
+  function handleSearchAvailability(e: React.FormEvent) {
+    e.preventDefault();
+    const qs = new URLSearchParams({
+      checkIn: formCheckIn,
+      checkOut: formCheckOut,
+      guests: formGuests,
+      step: "2",
+    });
+    if (preselectedTypeCode) qs.set("type", preselectedTypeCode);
+    router.push(`/reservar?${qs.toString()}`);
+    setStep(2);
+  }
+
+  // Paso 4 (si ya existe el hold en BD)
+  if (step === 4 && holdSummary) {
+    const isActiveHold =
+      holdSummary.status === "pendiente_pago" &&
+      holdSummary.holdExpiresAtIso !== null &&
+      holdSummary.initialSecondsLeft > 0;
+
+    return (
+      <div>
+        <StepIndicator currentStep={4} />
+
+        <div className="space-y-5">
+          {isActiveHold && holdSummary.holdExpiresAtIso ? (
+            <HoldCountdown
+              expiresAtIso={holdSummary.holdExpiresAtIso}
+              initialSecondsLeft={holdSummary.initialSecondsLeft}
+            />
+          ) : null}
+
+          <div className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold uppercase text-[#5A4448]">
+                  Pre-reserva registrada
+                </p>
+                <h2 className="text-xl font-bold text-[#6B1E2E]">
+                  Código {holdSummary.code} · {holdSummary.roomTypeName} (Hab.{" "}
+                  {holdSummary.roomNumber})
+                </h2>
+                <p className="text-xs text-[#5A4448]">
+                  {formatDateLima(holdSummary.checkIn)} al{" "}
+                  {formatDateLima(holdSummary.checkOut)} ({holdSummary.nights}{" "}
+                  noche{holdSummary.nights === 1 ? "" : "s"})
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-[#5A4448]">Total estancia</p>
+                <p className="text-xl font-bold text-[#6B1E2E]">
+                  {formatMoney(holdSummary.total)}
+                </p>
+                <p className="text-xs font-medium text-[#5A4448]">
+                  Adelanto (1 noche): {formatMoney(holdSummary.deposit)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <section className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+            <h3 className="text-lg font-bold text-[#6B1E2E]">
+              Elige cómo deseas pagar
+            </h3>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setPaymentMode("yape_plin")}
+                className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
+                  paymentMode === "yape_plin"
+                    ? "border-[#6B1E2E] bg-[#6B1E2E]/5 text-[#6B1E2E]"
+                    : "border-[#E6D9C7] text-[#4B363A] hover:bg-[#FBF6EE]"
+                }`}
+              >
+                <QrCode className="h-5 w-5 shrink-0 text-[#6B1E2E]" />
+                <span>Yape / Plin (simulado)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMode("recepcion")}
+                className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
+                  paymentMode === "recepcion"
+                    ? "border-[#6B1E2E] bg-[#6B1E2E]/5 text-[#6B1E2E]"
+                    : "border-[#E6D9C7] text-[#4B363A] hover:bg-[#FBF6EE]"
+                }`}
+              >
+                <CreditCard className="h-5 w-5 shrink-0 text-[#6B1E2E]" />
+                <span>Pagar en recepción al llegar</span>
+              </button>
+            </div>
+
+            {payState.error ? (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <span>{payState.error}</span>
+              </div>
+            ) : null}
+
+            <form action={payAction} className="mt-5 space-y-4">
+              <input type="hidden" name="code" value={holdSummary.code} />
+              <input type="hidden" name="mode" value={paymentMode} />
+
+              {paymentMode === "yape_plin" ? (
+                <div className="rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4">
+                  <div className="flex flex-col items-center gap-4 sm:flex-row">
+                    {/* QR de ejemplo SVG para prototipo académico */}
+                    <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#6B1E2E] bg-white p-2 text-center">
+                      <QrCode className="h-20 w-20 text-[#6B1E2E]" />
+                      <span className="text-[10px] font-bold text-[#6B1E2E]">
+                        QR DE EJEMPLO
+                      </span>
+                    </div>
+                    <div className="space-y-1.5 text-xs text-[#4B363A]">
+                      <p className="text-sm font-bold text-[#6B1E2E]">
+                        Abono sugerido: {formatMoney(holdSummary.deposit)}
+                      </p>
+                      <p>
+                        Número Yape / Plin:{" "}
+                        <strong>{HOSTEL_INFO.phoneDisplay}</strong> (Hostal La
+                        Bombonera).
+                      </p>
+                      <p>
+                        Modo prototipo: al pulsar <strong>“Ya pagué”</strong> tu
+                        reserva quedará registrada para que recepción verifique
+                        el abono en el panel.
+                      </p>
+                      <div className="pt-2">
+                        <label
+                          htmlFor="operationRef"
+                          className="mb-1 block font-semibold text-[#5A4448]"
+                        >
+                          N.° de operación (opcional)
+                        </label>
+                        <input
+                          id="operationRef"
+                          name="operationRef"
+                          type="text"
+                          placeholder="Ej. 849201"
+                          className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4 text-xs text-[#4B363A]">
+                  <p className="font-semibold text-[#6B1E2E]">
+                    Reserva con pago presencial en recepción
+                  </p>
+                  <p className="mt-1">
+                    La habitación se reserva hasta tu hora estimada de llegada y
+                    se libera automáticamente si no llegas dentro de las 2 horas
+                    posteriores.
+                  </p>
+                  <div className="mt-3 max-w-xs">
+                    <label
+                      htmlFor="pay-arrivalTime"
+                      className="mb-1 block font-semibold text-[#5A4448]"
+                    >
+                      Hora estimada de llegada *
+                    </label>
+                    <input
+                      id="pay-arrivalTime"
+                      name="arrivalTime"
+                      type="text"
+                      required
+                      defaultValue={holdSummary.arrivalTime ?? "14:00"}
+                      placeholder="Ej. 15:30"
+                      className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={payPending}
+                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#6B1E2E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#571724] disabled:opacity-60"
+              >
+                {payPending
+                  ? "Confirmando..."
+                  : paymentMode === "yape_plin"
+                    ? "Ya pagué (enviar a verificación)"
+                    : "Confirmar pago en recepción"}
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <StepIndicator currentStep={step} />
+
+      {/* Paso 1: Buscador de fechas y personas */}
+      <form
+        onSubmit={handleSearchAvailability}
+        className="mb-6 grid gap-3 rounded-2xl border border-[#E6D9C7] bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div>
+          <label
+            htmlFor="res-checkIn"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+          >
+            <CalendarDays className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            Llegada
+          </label>
+          <input
+            id="res-checkIn"
+            type="date"
+            required
+            value={formCheckIn}
+            onChange={(e) => setFormCheckIn(e.target.value)}
+            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="res-checkOut"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+          >
+            <CalendarDays className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            Salida
+          </label>
+          <input
+            id="res-checkOut"
+            type="date"
+            required
+            value={formCheckOut}
+            onChange={(e) => setFormCheckOut(e.target.value)}
+            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="res-guests"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+          >
+            <Users className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            Personas
+          </label>
+          <select
+            id="res-guests"
+            value={formGuests}
+            onChange={(e) => setFormGuests(e.target.value)}
+            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+          >
+            <option value="1">1 persona</option>
+            <option value="2">2 personas</option>
+            <option value="3">3 personas</option>
+            <option value="4">4 personas</option>
+          </select>
+        </div>
+
+        <div className="flex items-end">
+          <button
+            type="submit"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+          >
+            <Search className="h-4 w-4" />
+            Ver disponibilidad
+          </button>
+        </div>
+      </form>
+
+      {/* Paso 2: Tipos disponibles */}
+      {step === 1 || step === 2 ? (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-[#6B1E2E]">
+            Habitaciones disponibles ({formatDateLima(checkIn)} al{" "}
+            {formatDateLima(checkOut)})
+          </h2>
+
+          {availableTypes.length === 0 ? (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-950">
+              <p className="font-bold">
+                No tenemos habitaciones disponibles para esas fechas y capacidad.
+              </p>
+              {suggestions.length > 0 ? (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B1E2E]">
+                    Fechas alternativas cercanas con disponibilidad:
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {suggestions.map((s) => (
+                      <Link
+                        key={`${s.checkIn}-${s.checkOut}`}
+                        href={`/reservar?checkIn=${s.checkIn}&checkOut=${s.checkOut}&guests=${guestsCount}&step=2`}
+                        className="inline-flex min-h-[42px] items-center rounded-lg border border-[#6B1E2E] bg-white px-3.5 py-2 text-xs font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+                      >
+                        {formatDateLima(s.checkIn)} al{" "}
+                        {formatDateLima(s.checkOut)}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-xs">
+                  Prueba ampliando tu búsqueda o escríbenos por WhatsApp al{" "}
+                  {HOSTEL_INFO.phoneDisplay}.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              {availableTypes.map((rt) => (
+                <article
+                  key={rt.roomTypeId}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-xs"
+                >
+                  <ReferentialPhoto
+                    src={rt.photo}
+                    alt={`${rt.name} disponible en Hostal La Bombonera`}
+                    className="h-48 w-full"
+                  />
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-lg font-bold text-[#6B1E2E]">
+                          {rt.name}
+                        </h3>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
+                          {rt.availableCount} disponible(s)
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[#5A4448]">
+                        Hasta {rt.capacity} personas ·{" "}
+                        {formatMoney(rt.basePrice)} / noche
+                      </p>
+
+                      <div className="mt-4 rounded-xl bg-[#FBF6EE] p-3 text-sm">
+                        <div className="flex justify-between">
+                          <span>
+                            {rt.nights} noche{rt.nights === 1 ? "" : "s"} ×{" "}
+                            {formatMoney(rt.basePrice)}
+                          </span>
+                          <strong className="text-[#6B1E2E]">
+                            {formatMoney(rt.total)}
+                          </strong>
+                        </div>
+                        <p className="mt-1 text-xs text-[#5A4448]">
+                          Adelanto de reserva (1 noche):{" "}
+                          {formatMoney(rt.basePrice)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRoomTypeId(rt.roomTypeId);
+                        setStep(3);
+                      }}
+                      className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#6B1E2E] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#571724]"
+                    >
+                      <Check className="h-4 w-4" />
+                      Elegir {rt.name}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {/* Paso 3: Datos mínimos y consentimientos */}
+      {step === 3 && selectedRoomType ? (
+        <section className="space-y-5 rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1E8DA] pb-4">
+            <div>
+              <h2 className="text-xl font-bold text-[#6B1E2E]">
+                Completa tus datos
+              </h2>
+              <p className="text-xs text-[#5A4448]">
+                {selectedRoomType.name} · {formatDateLima(checkIn)} al{" "}
+                {formatDateLima(checkOut)} ({selectedRoomType.nights} noche
+                {selectedRoomType.nights === 1 ? "" : "s"}) · Total{" "}
+                <strong>{formatMoney(selectedRoomType.total)}</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="min-h-[38px] rounded-lg border border-[#E6D9C7] px-3 text-xs font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            >
+              Cambiar habitación
+            </button>
+          </div>
+
+          {holdState.error ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <span>{holdState.error}</span>
+            </div>
+          ) : null}
+
+          <form action={holdAction} className="space-y-5">
+            <input
+              type="hidden"
+              name="roomTypeId"
+              value={selectedRoomType.roomTypeId}
+            />
+            <input type="hidden" name="checkIn" value={checkIn} />
+            <input type="hidden" name="checkOut" value={checkOut} />
+            <input type="hidden" name="adults" value={guestsCount} />
+            <input type="hidden" name="children" value="0" />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="firstName"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Nombre *
+                </label>
+                <input
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  required
+                  placeholder="Tu nombre"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="lastName"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Apellido *
+                </label>
+                <input
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  required
+                  placeholder="Tu apellido"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="phone"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Celular (WhatsApp) *
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="906849277"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="arrivalTime"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Hora estimada de llegada
+                </label>
+                <input
+                  id="arrivalTime"
+                  name="arrivalTime"
+                  type="text"
+                  defaultValue="14:00"
+                  placeholder="Ej. 14:00"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Correo electrónico (opcional)
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="correo@ejemplo.com"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="invoiceType"
+                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                >
+                  Comprobante
+                </label>
+                <select
+                  id="invoiceType"
+                  name="invoiceType"
+                  value={invoiceType}
+                  onChange={(e) =>
+                    setInvoiceType(e.target.value as "boleta" | "factura")
+                  }
+                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                >
+                  <option value="boleta">Boleta electrónica</option>
+                  <option value="factura">Factura electrónica</option>
+                </select>
+              </div>
+
+              {invoiceType === "factura" ? (
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="ruc"
+                    className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  >
+                    RUC (11 dígitos) *
+                  </label>
+                  <input
+                    id="ruc"
+                    name="ruc"
+                    type="text"
+                    required
+                    maxLength={11}
+                    placeholder="20XXXXXXXXX"
+                    className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            {/* Consentimientos obligatorios separados sin premarcar (Ley N.° 29733) */}
+            <div className="space-y-3 rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4 text-xs text-[#4B363A]">
+              <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  name="acceptPrivacy"
+                  required
+                  defaultChecked={false}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6B1E2E]"
+                />
+                <span>
+                  Acepto la{" "}
+                  <Link
+                    href="/legal/privacidad"
+                    target="_blank"
+                    className="font-semibold text-[#6B1E2E] underline"
+                  >
+                    Política de Privacidad
+                  </Link>{" "}
+                  y los{" "}
+                  <Link
+                    href="/legal/terminos"
+                    target="_blank"
+                    className="font-semibold text-[#6B1E2E] underline"
+                  >
+                    Términos de Reserva
+                  </Link>{" "}
+                  para gestionar mi alojamiento (obligatorio).
+                </span>
+              </label>
+
+              <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5 border-t border-[#E6D9C7] pt-3">
+                <input
+                  type="checkbox"
+                  name="acceptPromotions"
+                  defaultChecked={false}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6B1E2E]"
+                />
+                <span>
+                  Deseo recibir promociones y descuentos por WhatsApp (máximo 2
+                  al mes, opcional; puedo responder «BAJA» en cualquier momento).
+                </span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={holdPending}
+              className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#6B1E2E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#571724] disabled:opacity-60"
+            >
+              {holdPending
+                ? "Bloqueando habitación por 15 min..."
+                : "Continuar al pago"}
+            </button>
+          </form>
+        </section>
+      ) : null}
+    </div>
+  );
+}

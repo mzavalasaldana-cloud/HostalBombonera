@@ -1,0 +1,103 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Hotel, Menu, X } from "lucide-react";
+
+const LINKS = [
+  { label: "Inicio", href: "/" },
+  { label: "Habitaciones", href: "/habitaciones" },
+  { label: "Servicios", href: "/servicios" },
+  { label: "Ubicación", href: "/ubicacion" },
+  { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
+];
+
+export function PublicHeader() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[#E6D9C7] bg-white/95 backdrop-blur-xs">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <Link
+          href="/"
+          className="flex min-h-[44px] items-center gap-2.5 text-[#6B1E2E]"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B1E2E] text-[#C9A227]">
+            <Hotel className="h-5 w-5" />
+          </span>
+          <div>
+            <span className="block text-base font-bold leading-tight">
+              Hostal La Bombonera
+            </span>
+            <span className="block text-[11px] font-medium text-[#5A4448]">
+              Chepén · Centro
+            </span>
+          </div>
+        </Link>
+
+        {/* Navegación escritorio */}
+        <nav
+          aria-label="Navegación principal"
+          className="hidden items-center gap-5 lg:flex"
+        >
+          {LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-[#4B363A] transition hover:text-[#6B1E2E]"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link
+            href="/reservar"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#6B1E2E] px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#571724]"
+          >
+            Reservar ahora
+          </Link>
+        </nav>
+
+        {/* Acciones móviles */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href="/reservar"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white"
+          >
+            Reservar
+          </Link>
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E6D9C7] text-[#6B1E2E]"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Menú móvil desplegable */}
+      {open ? (
+        <nav
+          aria-label="Menú móvil"
+          className="border-t border-[#E6D9C7] bg-white px-4 py-3 lg:hidden"
+        >
+          <ul className="space-y-1">
+            {LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#2A1B1E] hover:bg-[#FBF6EE]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+    </header>
+  );
+}

@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { PublicShell } from "@/components/public/public-shell";
+import { HOSTEL_INFO } from "@/lib/public-data";
+
+export const metadata: Metadata = {
+  title: "Política de privacidad | Hostal La Bombonera",
+  description:
+    "Tratamiento de datos personales conforme a la Ley N.° 29733 en el Hostal La Bombonera.",
+};
+
+export default function PrivacidadPage() {
+  return (
+    <PublicShell>
+      <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-[#4B363A]">
+        <h1 className="text-3xl font-bold text-[#6B1E2E]">
+          Política de Privacidad
+        </h1>
+        <p>
+          En <strong>{HOSTEL_INFO.name}</strong> (Calle Arequipa 712, Chepén)
+          respetamos tu privacidad y protegemos tus datos personales conforme a
+          la <strong>Ley N.° 29733 — Ley de Protección de Datos Personales</strong>{" "}
+          del Perú.
+        </p>
+
+        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+          1. Finalidad del tratamiento
+        </h2>
+        <p>
+          Los datos mínimos solicitados al reservar en línea (nombre, apellido,
+          celular, hora de llegada y datos de comprobante) se utilizan
+          exclusivamente para gestionar tu reserva, asignar tu habitación y
+          coordinar tu ingreso. El número de documento de identidad se solicita
+          únicamente durante el check-in presencial.
+        </p>
+
+        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+          2. Comunicaciones promocionales (opcional)
+        </h2>
+        <p>
+          Solo enviaremos promociones o descuentos por WhatsApp si otorgaste tu
+          consentimiento expreso y separado. Limitamos estos envíos a un máximo
+          de 2 por mes y puedes revocar tu autorización en cualquier momento
+          respondiendo <strong>«BAJA»</strong> por WhatsApp o solicitándolo en
+          recepción.
+        </p>
+
+        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+          3. Derechos ARCO
+        </h2>
+        <p>
+          Puedes ejercer tus derechos de acceso, rectificación, cancelación y
+          oposición escribiendo a {HOSTEL_INFO.email} o comunicándote al{" "}
+          {HOSTEL_INFO.phoneDisplay}.
+        </p>
+      </article>
+    </PublicShell>
+  );
+}

@@ -1,0 +1,182 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { AvailabilityError } from "@/lib/availability";
+import { parseLimaDateInput } from "@/lib/dates";
+import {
+  createWebReservationHold,
+  submitWebPaymentChoice,
+} from "@/lib/public-booking";
+import { ReservationRuleError } from "@/lib/reservations";
+import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
+
+export interface PublicBookingFeedback {
+  ok: boolean;
+  error: string | null;
+}
+
+function mapBookingError(err: unknown): string {
+  if (
+    err instanceof ReservationRuleError ||
+    err instanceof AvailabilityError
+  ) {
+    return err.message;
+  }
+  console.error("Error en reserva pública:", err);
+  return "No pudimos procesar tu solicitud en este momento. Intenta nuevamente.";
+}
+
+const createWebHoldSchema = z.object({
+  roomTypeId: z.string().uuid("Selecciona un tipo de habitación válido."),
+  checkIn: z.string().min(1, "Selecciona la fecha de llegada."),
+  checkOut: z.string().min(1, "Selecciona la fecha de salida."),
+  adults: z.coerce.number().int().min(1).max(6),
+  children: z.coerce.number().int().min(0).max(6),
+  firstName: z.string().trim().min(2, "Ingresa tu nombre."),
+  lastName: z.string().trim().min(2, "Ingresa tu apellido."),
+  phone: z.string().trim().min(7, "Ingresa tu número de celular."),
+  email: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      "El correo electrónico no es válido."
+    )
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  arrivalTime: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  invoiceType: z.enum(["boleta", "factura"]),
+  ruc: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  acceptPrivacy: z.boolean(),
+  acceptPromotions: z.boolean(),
+});
+
+export async function createWebHoldAction(
+  _prev: PublicBookingFeedback,
+  formData: FormData
+): Promise<PublicBookingFeedback> {
+  let createdCode = "";
+
+  try {
+    const parsed = createWebHoldSchema.safeParse({
+      roomTypeId: formData.get("roomTypeId"),
+      checkIn: formData.get("checkIn"),
+      checkOut: formData.get("checkOut"),
+      adults: formData.get("adults") || 1,
+      children: formData.get("children") || 0,
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      phone: formData.get("phone"),
+      email: formData.get("email") ?? undefined,
+      arrivalTime: formData.get("arrivalTime") ?? undefined,
+      invoiceType: formData.get("invoiceType") || "boleta",
+      ruc: formData.get("ruc") ?? undefined,
+      acceptPrivacy: formData.get("acceptPrivacy") === "on",
+      acceptPromotions: formData.get("acceptPromotions") === "on",
+    });
+
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Revisa los datos ingresados.",
+      };
+    }
+
+    const checkInIso = parseLimaDateInput(parsed.data.checkIn);
+    const checkOutIso = parseLimaDateInput(parsed.data.checkOut);
+    if (!checkInIso || !checkOutIso || checkOutIso <= checkInIso) {
+      return {
+        ok: false,
+        error: "La fecha de salida debe ser posterior a la fecha de llegada.",
+      };
+    }
+
+    const cookieStore = await cookies();
+    const utm = parseUtmCookie(cookieStore.get(UTM_COOKIE_NAME)?.value);
+
+    const result = await createWebReservationHold({
+      roomTypeId: parsed.data.roomTypeId,
+      checkIn: checkInIso,
+      checkOut: checkOutIso,
+      adults: parsed.data.adults,
+      children: parsed.data.children,
+      firstName: parsed.data.firstName,
+      lastName: parsed.data.lastName,
+      phone: parsed.data.phone,
+      email: parsed.data.email,
+      arrivalTime: parsed.data.arrivalTime,
+      invoiceType: parsed.data.invoiceType,
+      ruc: parsed.data.ruc,
+      acceptPrivacy: parsed.data.acceptPrivacy,
+      acceptPromotions: parsed.data.acceptPromotions,
+      utm,
+    });
+
+    createdCode = result.reservation.code;
+  } catch (err) {
+    return { ok: false, error: mapBookingError(err) };
+  }
+
+  redirect(`/reservar?step=4&code=${encodeURIComponent(createdCode)}`);
+}
+
+const paymentStepSchema = z.object({
+  code: z.string().trim().min(3, "Código de reserva inválido."),
+  mode: z.enum(["yape_plin", "recepcion"]),
+  operationRef: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  arrivalTime: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+});
+
+export async function confirmWebPaymentAction(
+  _prev: PublicBookingFeedback,
+  formData: FormData
+): Promise<PublicBookingFeedback> {
+  let code = "";
+
+  try {
+    const parsed = paymentStepSchema.safeParse({
+      code: formData.get("code"),
+      mode: formData.get("mode"),
+      operationRef: formData.get("operationRef") ?? undefined,
+      arrivalTime: formData.get("arrivalTime") ?? undefined,
+    });
+
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Revisa los datos de pago.",
+      };
+    }
+
+    await submitWebPaymentChoice({
+      code: parsed.data.code,
+      mode: parsed.data.mode,
+      operationRef: parsed.data.operationRef,
+      arrivalTime: parsed.data.arrivalTime,
+    });
+
+    code = parsed.data.code;
+  } catch (err) {
+    return { ok: false, error: mapBookingError(err) };
+  }
+
+  redirect(`/reservar/confirmacion/${encodeURIComponent(code)}`);
+}

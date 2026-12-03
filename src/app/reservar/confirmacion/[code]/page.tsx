@@ -1,0 +1,189 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import {
+  CheckCircle2,
+  MapPin,
+  MessageCircle,
+  Clock,
+} from "lucide-react";
+import { PublicShell } from "@/components/public/public-shell";
+import { db } from "@/lib/db";
+import { guests, reservations, rooms, roomTypes } from "@/db/schema";
+import { formatDateLima } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import {
+  buildPublicWhatsAppUrl,
+  GOOGLE_MAPS_DIRECT_URL,
+  HOSTEL_INFO,
+} from "@/lib/public-data";
+import { computeReservationBalance } from "@/lib/reservations";
+
+export const metadata: Metadata = {
+  title: "Confirmación de reserva | Hostal La Bombonera",
+  description: "Resumen y código de tu reserva en el Hostal La Bombonera.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
+async function ConfirmationContent({
+  params,
+}: {
+  params: Promise<{ code: string }>;
+}) {
+  const { code } = await params;
+
+  const [row] = await db
+    .select({
+      code: reservations.code,
+      status: reservations.status,
+      checkIn: reservations.checkIn,
+      checkOut: reservations.checkOut,
+      nights: reservations.nights,
+      total: reservations.total,
+      deposit: reservations.deposit,
+      paid: reservations.paid,
+      arrivalTime: reservations.arrivalTime,
+      roomNumber: rooms.number,
+      roomTypeName: roomTypes.name,
+      guestFirst: guests.firstName,
+      guestLast: guests.lastName,
+    })
+    .from(reservations)
+    .innerJoin(rooms, eq(reservations.roomId, rooms.id))
+    .innerJoin(roomTypes, eq(reservations.roomTypeId, roomTypes.id))
+    .innerJoin(guests, eq(reservations.guestId, guests.id))
+    .where(eq(reservations.code, decodeURIComponent(code).trim()))
+    .limit(1);
+
+  if (!row) {
+    notFound();
+  }
+
+  const balance = computeReservationBalance(row.total, row.paid);
+  const waUrl = buildPublicWhatsAppUrl(
+    `Hola, acabo de registrar mi reserva ${row.code} (${formatDateLima(row.checkIn)} al ${formatDateLima(row.checkOut)}) en el Hostal La Bombonera.`
+  );
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
+      <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <CheckCircle2 className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+              Reserva registrada
+            </p>
+            <h1 className="text-2xl font-bold text-[#6B1E2E]">
+              Código {row.code}
+            </h1>
+          </div>
+        </div>
+
+        <p className="mt-4 text-sm text-[#4B363A]">
+          ¡Gracias,{" "}
+          <strong>
+            {row.guestFirst} {row.guestLast}
+          </strong>
+          ! Tu reserva está registrada en nuestro sistema de recepción como{" "}
+          <strong>pendiente de verificación de pago</strong>.
+        </p>
+
+        <dl className="mt-6 grid gap-3 rounded-xl bg-[#FBF6EE] p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-xs text-[#5A4448]">Habitación asignada</dt>
+            <dd className="font-bold text-[#6B1E2E]">
+              {row.roomTypeName} · Hab. {row.roomNumber}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-[#5A4448]">Fechas</dt>
+            <dd className="font-semibold">
+              {formatDateLima(row.checkIn)} al {formatDateLima(row.checkOut)} (
+              {row.nights} noche{row.nights === 1 ? "" : "s"})
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-[#5A4448]">Total de estancia</dt>
+            <dd className="font-bold text-[#2A1B1E]">
+              {formatMoney(row.total)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-[#5A4448]">Adelanto sugerido</dt>
+            <dd className="font-semibold text-[#2A1B1E]">
+              {formatMoney(row.deposit)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-[#5A4448]">Saldo por pagar</dt>
+            <dd className="font-bold text-[#6B1E2E]">{formatMoney(balance)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-[#5A4448]">Check-in / Llegada</dt>
+            <dd className="flex items-center gap-1 font-medium">
+              <Clock className="h-3.5 w-3.5 text-[#6B1E2E]" />
+              {row.arrivalTime ?? `Desde ${HOSTEL_INFO.checkInTime}`}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1A7F4B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#14653b]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Escribir por WhatsApp
+          </a>
+          <a
+            href={GOOGLE_MAPS_DIRECT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#6B1E2E] px-4 py-2.5 text-sm font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          >
+            <MapPin className="h-4 w-4" />
+            Ver en Google Maps
+          </a>
+        </div>
+
+        <div className="mt-6 text-center">
+          <Link
+            href="/"
+            className="text-xs font-medium text-[#6B1E2E] hover:underline"
+          >
+            Volver al inicio
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ConfirmacionPage({
+  params,
+}: {
+  params: Promise<{ code: string }>;
+}) {
+  return (
+    <PublicShell>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-[#5A4448]">
+            Cargando confirmación...
+          </div>
+        }
+      >
+        <ConfirmationContent params={params} />
+      </Suspense>
+    </PublicShell>
+  );
+}

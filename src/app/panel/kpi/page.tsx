@@ -1,0 +1,451 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { Download, HelpCircle, Settings } from "lucide-react";
+import { requireRole } from "@/lib/auth";
+import {
+  addDaysISO,
+  formatDateLima,
+  parseLimaDateInput,
+  todayLimaISO,
+} from "@/lib/dates";
+import {
+  evaluateTrafficLight,
+  getDefaultMonthRange,
+  getKpiDashboardData,
+  type TrafficLightColor,
+} from "@/lib/kpi";
+import { formatMoney } from "@/lib/money";
+import { KpiCharts } from "@/components/panel/kpi-charts";
+
+const SEMAPHORE_STYLES: Record<
+  TrafficLightColor,
+  { border: string; badge: string; dot: string; label: string }
+> = {
+  green: {
+    border: "border-emerald-300",
+    badge: "bg-emerald-100 text-emerald-900",
+    dot: "bg-emerald-600",
+    label: "Meta cumplida",
+  },
+  amber: {
+    border: "border-amber-300",
+    badge: "bg-amber-100 text-amber-900",
+    dot: "bg-amber-500",
+    label: "Cerca de meta",
+  },
+  red: {
+    border: "border-red-300",
+    badge: "bg-red-100 text-red-900",
+    dot: "bg-red-600",
+    label: "Bajo meta",
+  },
+};
+
+function formatDelta(
+  current: number,
+  previous: number,
+  unit: "%" | "S/" | ""
+): string {
+  const diff = Math.round((current - previous) * 10) / 10;
+  const sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+  const abs = Math.abs(diff);
+  if (unit === "S/") {
+    return `${sign}${formatMoney(abs)} vs periodo ant.`;
+  }
+  if (unit === "%") {
+    return `${sign}${abs.toFixed(1)} pp vs periodo ant.`;
+  }
+  return `${sign}${abs} vs periodo ant.`;
+}
+
+function KpiCard({
+  title,
+  valueText,
+  formula,
+  deltaText,
+  goalText,
+  light,
+}: {
+  title: string;
+  valueText: string;
+  formula: string;
+  deltaText?: string;
+  goalText?: string;
+  light?: TrafficLightColor;
+}) {
+  const style = light ? SEMAPHORE_STYLES[light] : null;
+
+  return (
+    <article
+      className={`rounded-xl border bg-white p-4 shadow-xs ${
+        style ? style.border : "border-[#E6D9C7]"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-[#5A4448]">
+          {title}
+        </h2>
+        <span
+          title={formula}
+          aria-label={`Fórmula: ${formula}`}
+          className="group relative cursor-help text-[#6B1E2E]/70 hover:text-[#6B1E2E]"
+        >
+          <HelpCircle className="h-4 w-4" />
+          <span className="pointer-events-none absolute right-0 top-5 z-20 hidden w-56 rounded-lg bg-[#2A1B1E] p-2.5 text-[11px] font-normal normal-case leading-snug text-white shadow-lg group-hover:block">
+            {formula}
+          </span>
+        </span>
+      </div>
+
+      <p className="mt-2 text-2xl font-bold text-[#6B1E2E]">{valueText}</p>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+        {deltaText ? (
+          <span className="font-medium text-[#5A4448]">{deltaText}</span>
+        ) : (
+          <span className="text-[#5A4448]">Indicador acumulado</span>
+        )}
+
+        {style && goalText ? (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold ${style.badge}`}
+          >
+            <span className={`h-2 w-2 rounded-full ${style.dot}`} />
+            {goalText}
+          </span>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+async function KpiDashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
+  await requireRole(["propietario"]);
+
+  const params = await searchParams;
+  const defaults = getDefaultMonthRange();
+  const today = todayLimaISO();
+
+  const from =
+    (params.from ? parseLimaDateInput(params.from) : null) ?? defaults.from;
+  const parsedTo = params.to ? parseLimaDateInput(params.to) : null;
+  const to = parsedTo && parsedTo >= from ? parsedTo : defaults.to >= from ? defaults.to : from;
+
+  const data = await getKpiDashboardData({ from, to });
+  const { current, previous, goals, crm } = data;
+
+  const last30From = addDaysISO(today, -29);
+  const last90From = addDaysISO(today, -89);
+
+  return (
+    <div className="space-y-6">
+      {/* Cabecera + Filtros + CSV */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#6B1E2E]">
+            Dashboard de KPI (Propietario)
+          </h1>
+          <p className="text-sm text-[#5A4448]">
+            Periodo: <strong>{formatDateLima(current.from)}</strong> al{" "}
+            <strong>{formatDateLima(current.to)}</strong> ({current.days} días) ·
+            Comparado contra {formatDateLima(previous.from)} al{" "}
+            {formatDateLima(previous.to)}.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/panel/ajustes"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#E6D9C7] bg-white px-3.5 py-2 text-xs font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          >
+            <Settings className="h-4 w-4" />
+            Editar metas
+          </Link>
+          <a
+            href={`/api/kpi/reservas/csv?from=${current.from}&to=${current.to}`}
+            download
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#571724]"
+          >
+            <Download className="h-4 w-4" />
+            Exportar CSV (con UTM)
+          </a>
+        </div>
+      </div>
+
+      {/* Filtro de fechas y accesos rápidos */}
+      <form
+        method="GET"
+        action="/panel/kpi"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs"
+      >
+        <div>
+          <label
+            htmlFor="kpi-from"
+            className="mb-1 block text-xs font-medium text-[#5A4448]"
+          >
+            Desde
+          </label>
+          <input
+            id="kpi-from"
+            name="from"
+            type="date"
+            defaultValue={from}
+            className="min-h-[40px] rounded-lg border border-[#E6D9C7] px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="kpi-to"
+            className="mb-1 block text-xs font-medium text-[#5A4448]"
+          >
+            Hasta
+          </label>
+          <input
+            id="kpi-to"
+            name="to"
+            type="date"
+            defaultValue={to}
+            className="min-h-[40px] rounded-lg border border-[#E6D9C7] px-3 text-sm"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="min-h-[40px] rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#571724]"
+        >
+          Actualizar periodo
+        </button>
+
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <Link
+            href={`/panel/kpi?from=${defaults.from}&to=${defaults.to}`}
+            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          >
+            Mes actual
+          </Link>
+          <Link
+            href={`/panel/kpi?from=${last30From}&to=${today}`}
+            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          >
+            Últimos 30 días
+          </Link>
+          <Link
+            href={`/panel/kpi?from=${last90From}&to=${today}`}
+            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          >
+            Últimos 90 días
+          </Link>
+        </div>
+      </form>
+
+      {/* Tarjetas de KPI con semáforo */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          title="Ocupación %"
+          valueText={`${current.occupancyPct.toFixed(1)} %`}
+          formula={`Noches vendidas (${current.nightsSold}) ÷ noches disponibles (${current.nightsAvailable}) × 100`}
+          deltaText={formatDelta(current.occupancyPct, previous.occupancyPct, "%")}
+          goalText={`Meta ${goals.occupancyPct}%`}
+          light={evaluateTrafficLight(current.occupancyPct, goals.occupancyPct)}
+        />
+
+        <KpiCard
+          title="ADR (Tarifa promedio)"
+          valueText={formatMoney(current.adr)}
+          formula={`Ingreso de estancias (${formatMoney(current.stayRevenue)}) ÷ noches vendidas (${current.nightsSold})`}
+          deltaText={formatDelta(current.adr, previous.adr, "S/")}
+        />
+
+        <KpiCard
+          title="RevPAR"
+          valueText={formatMoney(current.revPar)}
+          formula={`Ingreso de estancias (${formatMoney(current.stayRevenue)}) ÷ noches disponibles (${current.nightsAvailable})`}
+          deltaText={formatDelta(current.revPar, previous.revPar, "S/")}
+        />
+
+        <KpiCard
+          title="Reservas válidas"
+          valueText={String(current.validReservationsCount)}
+          formula="Total de reservas no anuladas con fecha de ingreso dentro del rango seleccionado."
+          deltaText={formatDelta(
+            current.validReservationsCount,
+            previous.validReservationsCount,
+            ""
+          )}
+        />
+
+        <KpiCard
+          title="% Reservas digitales"
+          valueText={`${current.digitalReservationsPct.toFixed(1)} %`}
+          formula={`Reservas por Web, WhatsApp y redes (${current.digitalReservationsCount}) ÷ reservas válidas (${current.validReservationsCount}) × 100`}
+          deltaText={formatDelta(
+            current.digitalReservationsPct,
+            previous.digitalReservationsPct,
+            "%"
+          )}
+          goalText={`Meta ${goals.digitalReservationsPct}%`}
+          light={evaluateTrafficLight(
+            current.digitalReservationsPct,
+            goals.digitalReservationsPct
+          )}
+        />
+
+        <KpiCard
+          title="Conversaciones WhatsApp"
+          valueText={String(current.waConversationsCount)}
+          formula="Conversaciones de WhatsApp con actividad registrada durante el periodo."
+          deltaText={formatDelta(
+            current.waConversationsCount,
+            previous.waConversationsCount,
+            ""
+          )}
+        />
+
+        <KpiCard
+          title="Conversión WA → Reserva"
+          valueText={`${current.waConversionPct.toFixed(1)} %`}
+          formula={`Reservas con canal WhatsApp (${current.waBookingCount}) ÷ conversaciones WhatsApp (${current.waConversationsCount}) × 100`}
+          deltaText={formatDelta(
+            current.waConversionPct,
+            previous.waConversionPct,
+            "%"
+          )}
+          goalText={`Meta ${goals.waConversionPct}%`}
+          light={evaluateTrafficLight(
+            current.waConversionPct,
+            goals.waConversionPct
+          )}
+        />
+
+        <KpiCard
+          title="% Resueltas por el bot"
+          valueText={`${current.waBotResolvedPct.toFixed(1)} %`}
+          formula={`Conversaciones resueltas sin derivar (${current.waBotResolvedCount}) ÷ conversaciones totales (${current.waConversationsCount}) × 100`}
+          deltaText={formatDelta(
+            current.waBotResolvedPct,
+            previous.waBotResolvedPct,
+            "%"
+          )}
+          goalText={`Meta ${goals.botResolvedPct}%`}
+          light={evaluateTrafficLight(
+            current.waBotResolvedPct,
+            goals.botResolvedPct
+          )}
+        />
+
+        <KpiCard
+          title="Cancelaciones y No Show"
+          valueText={`${current.cancelAndNoShowPct.toFixed(1)} %`}
+          formula={`Canceladas + No Show (${current.cancelAndNoShowCount}) ÷ total reservas registradas (${current.totalReservationsCount}) × 100. Menor es mejor.`}
+          deltaText={formatDelta(
+            current.cancelAndNoShowPct,
+            previous.cancelAndNoShowPct,
+            "%"
+          )}
+          goalText={`Máx. ${goals.cancelNoShowMaxPct}%`}
+          light={evaluateTrafficLight(
+            current.cancelAndNoShowPct,
+            goals.cancelNoShowMaxPct,
+            "lower_better"
+          )}
+        />
+
+        <KpiCard
+          title="Tasa de recompra"
+          valueText={`${crm.repeatRatePct.toFixed(1)} %`}
+          formula={`Huéspedes con 2+ estancias (${crm.repeatGuestsCount}) ÷ huéspedes con al menos 1 estancia (${crm.guestsWithStays}) × 100`}
+          goalText={`Meta ${goals.repeatRatePct}%`}
+          light={evaluateTrafficLight(crm.repeatRatePct, goals.repeatRatePct)}
+        />
+
+        <KpiCard
+          title="Contactos con opt-in"
+          valueText={String(crm.optInContactsCount)}
+          formula="Huéspedes únicos con consentimiento de promociones vigente y no revocado."
+          goalText={`Meta ${goals.optInContacts}`}
+          light={evaluateTrafficLight(
+            crm.optInContactsCount,
+            goals.optInContacts
+          )}
+        />
+
+        <KpiCard
+          title="Huéspedes frecuentes"
+          valueText={String(crm.frequentGuestsCount)}
+          formula="Cantidad total de huéspedes con categoría frecuente (5 o más estancias finalizadas)."
+        />
+      </div>
+
+      {/* Gráficos Recharts */}
+      <KpiCharts
+        dailyOccupancy={data.dailyOccupancy}
+        byChannel={data.byChannel}
+        funnel={data.funnel}
+      />
+
+      {/* Tabla de desglose por canal */}
+      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+        <h2 className="text-base font-bold text-[#6B1E2E]">
+          Detalle por canal de origen
+        </h2>
+        {data.byChannel.length === 0 ? (
+          <p className="mt-2 text-sm text-[#5A4448]">
+            Sin reservas registradas en el rango seleccionado.
+          </p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#E6D9C7] text-xs uppercase text-[#5A4448]">
+                  <th className="py-2 pr-4">Canal</th>
+                  <th className="py-2 pr-4">Categoría</th>
+                  <th className="py-2 pr-4">Reservas</th>
+                  <th className="py-2 text-right">Ingresos</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1E8DA]">
+                {data.byChannel.map((row) => (
+                  <tr key={row.channel}>
+                    <td className="py-2.5 pr-4 font-semibold text-[#2A1B1E]">
+                      {row.label}
+                    </td>
+                    <td className="py-2.5 pr-4 text-xs">
+                      {row.isDigital ? "Digital" : "Tradicional"}
+                    </td>
+                    <td className="py-2.5 pr-4">{row.count}</td>
+                    <td className="py-2.5 text-right font-semibold text-[#6B1E2E]">
+                      {formatMoney(row.revenue)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function KpiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+          Calculando indicadores KPI...
+        </div>
+      }
+    >
+      <KpiDashboardContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
