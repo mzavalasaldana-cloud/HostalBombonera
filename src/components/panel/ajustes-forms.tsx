@@ -39,12 +39,12 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
   );
 
   return (
-    <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-      <h2 className="flex items-center gap-2 text-base font-bold text-[#6B1E2E]">
-        <Target className="h-4 w-4 text-[#C9A227]" />
+    <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+      <h2 className="flex items-center gap-2 text-base font-bold text-brand-deep">
+        <Target className="h-4 w-4 text-brand-deep" />
         Metas de KPI (Semáforo)
       </h2>
-      <p className="mt-1 text-xs text-[#5A4448]">
+      <p className="mt-1 text-xs text-text-secondary">
         Verde ≥ meta · Ámbar ≥ 80 % de la meta · Rojo &lt; 80 % (regla
         invertida en Cancelaciones / No Show).
       </p>
@@ -53,7 +53,7 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
         <div>
           <label
             htmlFor="occupancyPct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Ocupación meta (%)
           </label>
@@ -64,14 +64,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.occupancyPct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="digitalReservationsPct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Reservas digitales meta (%)
           </label>
@@ -82,14 +82,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.digitalReservationsPct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="waConversionPct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Conversión WhatsApp meta (%)
           </label>
@@ -100,14 +100,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.waConversionPct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="botResolvedPct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Resueltas por bot sin derivar (%)
           </label>
@@ -118,14 +118,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.botResolvedPct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="cancelNoShowMaxPct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Máx. Cancelaciones / No show (%)
           </label>
@@ -136,14 +136,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.cancelNoShowMaxPct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="repeatRatePct"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Tasa de recompra meta (%)
           </label>
@@ -154,14 +154,14 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             step="0.1"
             defaultValue={goals.repeatRatePct}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="optInContacts"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Contactos con opt-in meta
           </label>
@@ -171,7 +171,7 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
             type="number"
             defaultValue={goals.optInContacts}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
@@ -179,7 +179,7 @@ export function KpiGoalsForm({ goals }: { goals: KpiGoals }) {
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {isPending ? "Guardando..." : "Guardar metas KPI"}
@@ -212,15 +212,15 @@ export function HostelConfigForm({
   );
 
   return (
-    <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-      <h2 className="text-base font-bold text-[#6B1E2E]">
+    <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+      <h2 className="text-base font-bold text-brand-deep">
         Datos del hostal, horarios y tarifas
       </h2>
       <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <label
             htmlFor="name"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Nombre del hostal
           </label>
@@ -230,14 +230,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={info.name}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="slogan"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Lema
           </label>
@@ -247,14 +247,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={info.slogan}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="address"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Dirección
           </label>
@@ -264,14 +264,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={info.address}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="phone"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Teléfono / WhatsApp
           </label>
@@ -281,14 +281,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={info.phone}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="checkInTime"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Hora Check-in
           </label>
@@ -298,14 +298,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={policies.checkInTime}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="checkOutTime"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Hora Check-out
           </label>
@@ -315,14 +315,14 @@ export function HostelConfigForm({
             type="text"
             defaultValue={policies.checkOutTime}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="freeCancellationHours"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Cancelación gratuita (horas antes)
           </label>
@@ -332,14 +332,14 @@ export function HostelConfigForm({
             type="number"
             defaultValue={policies.freeCancellationHours}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="matPrice"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Tarifa Matrimonial (S/)
           </label>
@@ -350,14 +350,14 @@ export function HostelConfigForm({
             step="0.01"
             defaultValue={matPrice}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="dobPrice"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Tarifa Doble (S/)
           </label>
@@ -368,7 +368,7 @@ export function HostelConfigForm({
             step="0.01"
             defaultValue={dobPrice}
             required
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
@@ -376,7 +376,7 @@ export function HostelConfigForm({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {isPending ? "Guardando..." : "Guardar datos y tarifas"}

@@ -36,7 +36,7 @@ Prohibido: servicios de pago, claves en el código, dependencias innecesarias.
 - Servicios: recepción 24 h, Wi-Fi en todos los pisos, TV con Netflix, Disney Plus y YouTube, agua caliente, **cochera gratis**, cámaras de seguridad, boleta y factura electrónica.
 - Tarifa real: matrimonial **desde S/ 50** la noche. Doble: **S/ 70 (valor de ejemplo, configurable)**.
 - Hora de ingreso/salida, política de cancelación y adelanto: **configurables** en Ajustes (valores por defecto: ingreso 13:00, salida 12:00, cancelación gratuita hasta 24 h antes, adelanto = 1 noche).
-- Colores de marca: vino `#6B1E2E`, dorado `#C9A227`, crema `#FBF6EE`, verde WhatsApp `#1A7F4B` (solo para acciones de WhatsApp). Tipografía: Inter o similar.
+- Colores de marca: fondo `#FFFFFF`, superficie `#F0F7FC`, azul claro `#5AB0E6`, azul de acción `#1E6FA8` (hover `#175A8A`), azul profundo `#0F3D5E`, texto `#1F2A37` / `#5B6B7B`, bordes `#D6E6F2`, verde WhatsApp `#1A7F4B` (solo para acciones de WhatsApp), rojo `#C0392B` (errores), ámbar `#B7791F` (avisos). Tipografía: Inter o similar.
 
 ## 4. Roles
 - **propietario**: todo (incluye caja, KPI, usuarios, ajustes, tarifas).

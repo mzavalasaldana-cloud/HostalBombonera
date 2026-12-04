@@ -20,7 +20,7 @@ export function ReceptionReplyForm({
   );
 
   return (
-    <form action={formAction} className="space-y-2 border-t border-[#E6D9C7] pt-3">
+    <form action={formAction} className="space-y-2 border-t border-border-subtle pt-3">
       <input type="hidden" name="conversationId" value={conversationId} />
 
       {state.message ? (
@@ -48,7 +48,7 @@ export function ReceptionReplyForm({
           required
           placeholder="Responder como recepción..."
           aria-label="Responder como recepción"
-          className="min-h-[44px] flex-1 rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#1A7F4B]"
+          className="min-h-[44px] flex-1 rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-[#1A7F4B]"
         />
         <button
           type="submit"

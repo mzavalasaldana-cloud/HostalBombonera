@@ -34,7 +34,7 @@ export function MergeGuestsForm({
   return (
     <form
       action={formAction}
-      className="space-y-4 rounded-xl border border-[#E6D9C7] bg-white p-6 shadow-xs"
+      className="space-y-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs"
     >
       {state.message && !state.ok ? (
         <div
@@ -50,7 +50,7 @@ export function MergeGuestsForm({
         <div>
           <label
             htmlFor="primaryGuestId"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Huésped principal (se conserva) *
           </label>
@@ -59,7 +59,7 @@ export function MergeGuestsForm({
             name="primaryGuestId"
             required
             defaultValue={defaultPrimaryId ?? ""}
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="" disabled>
               Selecciona huésped principal...
@@ -76,7 +76,7 @@ export function MergeGuestsForm({
         <div>
           <label
             htmlFor="duplicateGuestId"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Duplicado (se transfiere su historial y se elimina) *
           </label>
@@ -85,7 +85,7 @@ export function MergeGuestsForm({
             name="duplicateGuestId"
             required
             defaultValue={defaultDuplicateId ?? ""}
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="" disabled>
               Selecciona registro duplicado...
@@ -103,7 +103,7 @@ export function MergeGuestsForm({
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
       >
         <GitMerge className="h-4 w-4" />
         {isPending ? "Fusionando..." : "Fusionar huéspedes"}

@@ -29,12 +29,12 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <div>
         <label
           htmlFor="email"
-          className="mb-1.5 block text-sm font-medium text-[#2A1B1E]"
+          className="mb-1.5 block text-sm font-medium text-text-primary"
         >
           Correo electrónico
         </label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B1E2E]/60" />
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
           <input
             id="email"
             name="email"
@@ -42,7 +42,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             autoComplete="email"
             required
             placeholder="usuario@bombonera.test"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white pl-10 pr-3 text-sm text-[#2A1B1E] outline-none transition focus:border-[#6B1E2E] focus:ring-2 focus:ring-[#6B1E2E]/20"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
           />
         </div>
       </div>
@@ -50,12 +50,12 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <div>
         <label
           htmlFor="password"
-          className="mb-1.5 block text-sm font-medium text-[#2A1B1E]"
+          className="mb-1.5 block text-sm font-medium text-text-primary"
         >
           Contraseña
         </label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B1E2E]/60" />
+          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
           <input
             id="password"
             name="password"
@@ -63,7 +63,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             autoComplete="current-password"
             required
             placeholder="••••••••"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white pl-10 pr-3 text-sm text-[#2A1B1E] outline-none transition focus:border-[#6B1E2E] focus:ring-2 focus:ring-[#6B1E2E]/20"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
           />
         </div>
       </div>
@@ -71,7 +71,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#571724] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         <LogIn className="h-4 w-4" />
         {isPending ? "Ingresando..." : "Ingresar al panel"}

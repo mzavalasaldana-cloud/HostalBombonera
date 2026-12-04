@@ -78,32 +78,32 @@ function KpiCard({
   return (
     <article
       className={`rounded-xl border bg-white p-4 shadow-xs ${
-        style ? style.border : "border-[#E6D9C7]"
+        style ? style.border : "border-border-subtle"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-[#5A4448]">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
           {title}
         </h2>
         <span
           title={formula}
           aria-label={`Fórmula: ${formula}`}
-          className="group relative cursor-help text-[#6B1E2E]/70 hover:text-[#6B1E2E]"
+          className="group relative cursor-help text-brand-action/70 hover:text-brand-action"
         >
           <HelpCircle className="h-4 w-4" />
-          <span className="pointer-events-none absolute right-0 top-5 z-20 hidden w-56 rounded-lg bg-[#2A1B1E] p-2.5 text-[11px] font-normal normal-case leading-snug text-white shadow-lg group-hover:block">
+          <span className="pointer-events-none absolute right-0 top-5 z-20 hidden w-56 rounded-lg bg-brand-deep p-2.5 text-[11px] font-normal normal-case leading-snug text-white shadow-lg group-hover:block">
             {formula}
           </span>
         </span>
       </div>
 
-      <p className="mt-2 text-2xl font-bold text-[#6B1E2E]">{valueText}</p>
+      <p className="mt-2 text-2xl font-bold text-brand-action">{valueText}</p>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
         {deltaText ? (
-          <span className="font-medium text-[#5A4448]">{deltaText}</span>
+          <span className="font-medium text-text-secondary">{deltaText}</span>
         ) : (
-          <span className="text-[#5A4448]">Indicador acumulado</span>
+          <span className="text-text-secondary">Indicador acumulado</span>
         )}
 
         {style && goalText ? (
@@ -146,10 +146,10 @@ async function KpiDashboardContent({
       {/* Cabecera + Filtros + CSV */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">
+          <h1 className="text-2xl font-bold text-brand-deep">
             Dashboard de KPI (Propietario)
           </h1>
-          <p className="text-sm text-[#5A4448]">
+          <p className="text-sm text-text-secondary">
             Periodo: <strong>{formatDateLima(current.from)}</strong> al{" "}
             <strong>{formatDateLima(current.to)}</strong> ({current.days} días) ·
             Comparado contra {formatDateLima(previous.from)} al{" "}
@@ -160,7 +160,7 @@ async function KpiDashboardContent({
         <div className="flex flex-wrap gap-2">
           <Link
             href="/panel/ajustes"
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#E6D9C7] bg-white px-3.5 py-2 text-xs font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3.5 py-2 text-xs font-semibold text-brand-action hover:bg-surface"
           >
             <Settings className="h-4 w-4" />
             Editar metas
@@ -168,7 +168,7 @@ async function KpiDashboardContent({
           <a
             href={`/api/kpi/reservas/csv?from=${current.from}&to=${current.to}`}
             download
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#571724]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover"
           >
             <Download className="h-4 w-4" />
             Exportar CSV (con UTM)
@@ -180,12 +180,12 @@ async function KpiDashboardContent({
       <form
         method="GET"
         action="/panel/kpi"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-white p-4 shadow-xs"
       >
         <div>
           <label
             htmlFor="kpi-from"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Desde
           </label>
@@ -194,14 +194,14 @@ async function KpiDashboardContent({
             name="from"
             type="date"
             defaultValue={from}
-            className="min-h-[40px] rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[40px] rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="kpi-to"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Hasta
           </label>
@@ -210,13 +210,13 @@ async function KpiDashboardContent({
             name="to"
             type="date"
             defaultValue={to}
-            className="min-h-[40px] rounded-lg border border-[#E6D9C7] px-3 text-sm"
+            className="min-h-[40px] rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
 
         <button
           type="submit"
-          className="min-h-[40px] rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#571724]"
+          className="min-h-[40px] rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover"
         >
           Actualizar periodo
         </button>
@@ -224,19 +224,19 @@ async function KpiDashboardContent({
         <div className="flex flex-wrap gap-2 sm:ml-auto">
           <Link
             href={`/panel/kpi?from=${defaults.from}&to=${defaults.to}`}
-            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="rounded-lg border border-border-subtle px-3 py-2 text-xs font-medium text-brand-action hover:bg-surface"
           >
             Mes actual
           </Link>
           <Link
             href={`/panel/kpi?from=${last30From}&to=${today}`}
-            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="rounded-lg border border-border-subtle px-3 py-2 text-xs font-medium text-brand-action hover:bg-surface"
           >
             Últimos 30 días
           </Link>
           <Link
             href={`/panel/kpi?from=${last90From}&to=${today}`}
-            className="rounded-lg border border-[#E6D9C7] px-3 py-2 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="rounded-lg border border-border-subtle px-3 py-2 text-xs font-medium text-brand-action hover:bg-surface"
           >
             Últimos 90 días
           </Link>
@@ -389,36 +389,36 @@ async function KpiDashboardContent({
       />
 
       {/* Tabla de desglose por canal */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-        <h2 className="text-base font-bold text-[#6B1E2E]">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-bold text-brand-deep">
           Detalle por canal de origen
         </h2>
         {data.byChannel.length === 0 ? (
-          <p className="mt-2 text-sm text-[#5A4448]">
+          <p className="mt-2 text-sm text-text-secondary">
             Sin reservas registradas en el rango seleccionado.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E6D9C7] text-xs uppercase text-[#5A4448]">
+                <tr className="border-b border-border-subtle text-xs uppercase text-text-secondary">
                   <th className="py-2 pr-4">Canal</th>
                   <th className="py-2 pr-4">Categoría</th>
                   <th className="py-2 pr-4">Reservas</th>
                   <th className="py-2 text-right">Ingresos</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1E8DA]">
+              <tbody className="divide-y divide-border-subtle">
                 {data.byChannel.map((row) => (
                   <tr key={row.channel}>
-                    <td className="py-2.5 pr-4 font-semibold text-[#2A1B1E]">
+                    <td className="py-2.5 pr-4 font-semibold text-text-primary">
                       {row.label}
                     </td>
                     <td className="py-2.5 pr-4 text-xs">
                       {row.isDigital ? "Digital" : "Tradicional"}
                     </td>
                     <td className="py-2.5 pr-4">{row.count}</td>
-                    <td className="py-2.5 text-right font-semibold text-[#6B1E2E]">
+                    <td className="py-2.5 text-right font-semibold text-brand-action">
                       {formatMoney(row.revenue)}
                     </td>
                   </tr>
@@ -440,7 +440,7 @@ export default function KpiPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Calculando indicadores KPI...
         </div>
       }

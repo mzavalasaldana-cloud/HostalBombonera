@@ -21,44 +21,44 @@ export default async function UbicacionPage() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="text-3xl font-bold text-[#6B1E2E]">
+        <h1 className="text-3xl font-bold text-brand-deep">
           Ubicación y cómo llegar
         </h1>
-        <p className="mt-2 text-sm text-[#4B363A]">
+        <p className="mt-2 text-sm text-text-primary">
           {info.address} — {info.reference}.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 rounded-2xl border border-[#E6D9C7] bg-white p-6">
+          <div className="space-y-4 rounded-2xl border border-border-subtle bg-white p-6">
             <div className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1E2E]" />
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
               <div>
-                <h2 className="text-sm font-bold text-[#6B1E2E]">Dirección</h2>
-                <p className="mt-1 text-sm text-[#4B363A]">{info.address}</p>
-                <p className="text-xs text-[#5A4448]">{info.reference}</p>
+                <h2 className="text-sm font-bold text-brand-deep">Dirección</h2>
+                <p className="mt-1 text-sm text-text-primary">{info.address}</p>
+                <p className="text-xs text-text-secondary">{info.reference}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#1A7F4B]" />
+              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
               <div>
-                <h2 className="text-sm font-bold text-[#6B1E2E]">
+                <h2 className="text-sm font-bold text-brand-deep">
                   Teléfono y WhatsApp
                 </h2>
-                <p className="mt-1 text-sm text-[#4B363A]">
+                <p className="mt-1 text-sm text-text-primary">
                   {info.phoneDisplay}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1E2E]" />
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
               <div>
-                <h2 className="text-sm font-bold text-[#6B1E2E]">Horarios</h2>
-                <p className="mt-1 text-sm text-[#4B363A]">
+                <h2 className="text-sm font-bold text-brand-deep">Horarios</h2>
+                <p className="mt-1 text-sm text-text-primary">
                   Ingreso: {info.checkInTime} · Salida: {info.checkOutTime}
                 </p>
-                <p className="text-xs text-[#5A4448]">Recepción 24 horas</p>
+                <p className="text-xs text-text-secondary">Recepción 24 horas</p>
               </div>
             </div>
 
@@ -67,7 +67,7 @@ export default async function UbicacionPage() {
                 href={GOOGLE_MAPS_DIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
               >
                 Cómo llegar en Google Maps
               </a>
@@ -84,14 +84,14 @@ export default async function UbicacionPage() {
               </a>
               <Link
                 href="/reservar"
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#6B1E2E] px-4 py-2 text-sm font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-brand-action px-4 py-2 text-sm font-semibold text-brand-action hover:bg-surface"
               >
                 Reservar habitación
               </Link>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white lg:col-span-2">
+          <div className="overflow-hidden rounded-2xl border border-border-subtle bg-white lg:col-span-2">
             <iframe
               title="Ubicación Hostal La Bombonera Calle Arequipa 712 Chepén"
               src={GOOGLE_MAPS_EMBED_URL}

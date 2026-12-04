@@ -140,17 +140,17 @@ export default function ReservarPage({
     <PublicShell>
       <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#6B1E2E] sm:text-3xl">
+          <h1 className="text-2xl font-bold text-brand-deep sm:text-3xl">
             Reserva en línea
           </h1>
-          <p className="mt-1 text-sm text-[#4B363A]">
+          <p className="mt-1 text-sm text-text-primary">
             Disponibilidad real en el Hostal La Bombonera — Chepén.
           </p>
         </div>
 
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+            <div className="rounded-2xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
               Consultando disponibilidad en tiempo real...
             </div>
           }

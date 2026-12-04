@@ -62,14 +62,14 @@ async function NuevaReservaContent({
         <div>
           <Link
             href="/panel/reservas"
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B1E2E] hover:underline"
+            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-brand-action hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Volver a reservas
           </Link>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">
+          <h1 className="text-2xl font-bold text-brand-deep">
             Nueva reserva presencial / teléfono
           </h1>
-          <p className="text-sm text-[#5A4448]">
+          <p className="text-sm text-text-secondary">
             Usa el motor de disponibilidad en tiempo real con protección
             anti-sobreventa y aplicación de beneficios.
           </p>
@@ -113,7 +113,7 @@ export default function NuevaReservaPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando formulario de reserva...
         </div>
       }

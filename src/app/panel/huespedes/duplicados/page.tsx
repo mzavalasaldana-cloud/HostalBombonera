@@ -39,14 +39,14 @@ async function DuplicadosContent() {
       <div>
         <Link
           href="/panel/huespedes"
-          className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B1E2E] hover:underline"
+          className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-brand-action hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Volver a huéspedes
         </Link>
-        <h1 className="text-2xl font-bold text-[#6B1E2E]">
+        <h1 className="text-2xl font-bold text-brand-deep">
           Fusionar huéspedes duplicados (Solo propietario)
         </h1>
-        <p className="text-sm text-[#5A4448]">
+        <p className="text-sm text-text-secondary">
           Unifica reservas, consentimientos, beneficios y conversaciones de
           WhatsApp en una sola ficha.
         </p>
@@ -73,7 +73,7 @@ async function DuplicadosContent() {
           </ul>
         </section>
       ) : (
-        <p className="rounded-xl border border-[#E6D9C7] bg-white p-4 text-xs text-[#5A4448]">
+        <p className="rounded-xl border border-border-subtle bg-white p-4 text-xs text-text-secondary">
           No se detectaron nombres repetidos automáticamente. Puedes seleccionar
           manualmente dos registros abajo si deseas fusionarlos.
         </p>
@@ -92,7 +92,7 @@ export default function DuplicadosPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Verificando permisos de propietario...
         </div>
       }

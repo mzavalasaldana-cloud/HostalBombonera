@@ -22,8 +22,8 @@ async function LoginCard({
     <>
       <LoginForm nextPath={params.next} />
       {showDemoAccounts ? (
-        <div className="mt-6 rounded-lg border border-[#E6D9C7] bg-[#FBF6EE] p-3.5 text-xs text-[#4B363A]">
-          <p className="font-semibold text-[#6B1E2E]">
+        <div className="mt-6 rounded-lg border border-border-subtle bg-surface p-3.5 text-xs text-text-primary">
+          <p className="font-semibold text-brand-action">
             Cuentas de demostración
           </p>
           <p className="mt-1">
@@ -56,16 +56,16 @@ export default function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#FBF6EE] px-4 py-10">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-lg">
-        <div className="bg-[#6B1E2E] px-6 py-6 text-center text-white">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#C9A227]/20 ring-1 ring-[#C9A227]">
-            <Hotel className="h-6 w-6 text-[#C9A227]" />
+    <main className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-10">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-lg">
+        <div className="bg-brand-deep px-6 py-6 text-center text-white">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand-deep">
+            <Hotel className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold tracking-tight">
             Hostal La Bombonera
           </h1>
-          <p className="mt-1 text-xs text-[#FBF6EE]/85">
+          <p className="mt-1 text-xs text-surface/85">
             Panel de Recepción y Gestión — Chepén
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function LoginPage({
         <div className="p-6 sm:p-8">
           <Suspense
             fallback={
-              <div className="py-8 text-center text-sm text-[#6B1E2E]/70">
+              <div className="py-8 text-center text-sm text-brand-action/70">
                 Cargando formulario...
               </div>
             }
@@ -84,7 +84,7 @@ export default function LoginPage({
           <div className="mt-5 text-center">
             <Link
               href="/"
-              className="text-xs font-medium text-[#6B1E2E] underline-offset-4 hover:underline"
+              className="text-xs font-medium text-brand-action underline-offset-4 hover:underline"
             >
               Volver a la web pública
             </Link>

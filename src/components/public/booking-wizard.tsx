@@ -74,10 +74,10 @@ function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
               key={s.num}
               className={`flex flex-col items-center rounded-xl border px-2 py-2.5 text-center text-xs font-semibold ${
                 isCurrent
-                  ? "border-[#6B1E2E] bg-[#6B1E2E] text-white"
+                  ? "border-brand-action bg-brand-action text-white"
                   : isDone
-                    ? "border-[#1A7F4B] bg-[#1A7F4B]/10 text-[#1A7F4B]"
-                    : "border-[#E6D9C7] bg-white text-[#5A4448]"
+                    ? "border-brand-light bg-surface text-brand-deep"
+                    : "border-border-subtle bg-white text-text-secondary"
               }`}
             >
               <span className="text-[11px]">Paso {s.num}</span>
@@ -124,7 +124,7 @@ function HoldCountdown({
         </p>
         <Link
           href="/reservar"
-          className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-[#6B1E2E] px-4 py-2 text-xs font-semibold text-white"
+          className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white"
         >
           Buscar nuevamente
         </Link>
@@ -139,13 +139,13 @@ function HoldCountdown({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center justify-between gap-3 rounded-xl border border-[#C9A227] bg-[#C9A227]/15 px-4 py-3 text-sm text-[#4B363A]"
+      className="flex items-center justify-between gap-3 rounded-xl border border-brand-light bg-brand-light/15 px-4 py-3 text-sm text-text-primary"
     >
       <span className="flex items-center gap-2 font-medium">
-        <Clock className="h-4 w-4 shrink-0 text-[#6B1E2E]" />
+        <Clock className="h-4 w-4 shrink-0 text-brand-action" />
         Bloqueo temporal activo para completar tu pago:
       </span>
-      <span className="rounded-lg bg-[#6B1E2E] px-3 py-1 font-mono text-sm font-bold text-white">
+      <span className="rounded-lg bg-brand-action px-3 py-1 font-mono text-sm font-bold text-white">
         {mm}:{ss}
       </span>
     </div>
@@ -243,36 +243,36 @@ export function BookingWizard({
             />
           ) : null}
 
-          <div className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold uppercase text-[#5A4448]">
+                <p className="text-xs font-semibold uppercase text-text-secondary">
                   Pre-reserva registrada
                 </p>
-                <h2 className="text-xl font-bold text-[#6B1E2E]">
+                <h2 className="text-xl font-bold text-brand-deep">
                   Código {holdSummary.code} · {holdSummary.roomTypeName} (Hab.{" "}
                   {holdSummary.roomNumber})
                 </h2>
-                <p className="text-xs text-[#5A4448]">
+                <p className="text-xs text-text-secondary">
                   {formatDateLima(holdSummary.checkIn)} al{" "}
                   {formatDateLima(holdSummary.checkOut)} ({holdSummary.nights}{" "}
                   noche{holdSummary.nights === 1 ? "" : "s"})
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-[#5A4448]">Total estancia</p>
-                <p className="text-xl font-bold text-[#6B1E2E]">
+                <p className="text-xs text-text-secondary">Total estancia</p>
+                <p className="text-xl font-bold text-brand-action">
                   {formatMoney(holdSummary.total)}
                 </p>
-                <p className="text-xs font-medium text-[#5A4448]">
+                <p className="text-xs font-medium text-text-secondary">
                   Adelanto (1 noche): {formatMoney(holdSummary.deposit)}
                 </p>
               </div>
             </div>
           </div>
 
-          <section className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-            <h3 className="text-lg font-bold text-[#6B1E2E]">
+          <section className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
+            <h3 className="text-lg font-bold text-brand-deep">
               Elige cómo deseas pagar
             </h3>
 
@@ -282,11 +282,11 @@ export function BookingWizard({
                 onClick={() => setPaymentMode("yape_plin")}
                 className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
                   paymentMode === "yape_plin"
-                    ? "border-[#6B1E2E] bg-[#6B1E2E]/5 text-[#6B1E2E]"
-                    : "border-[#E6D9C7] text-[#4B363A] hover:bg-[#FBF6EE]"
+                    ? "border-brand-action bg-brand-action/5 text-brand-action"
+                    : "border-border-subtle text-text-primary hover:bg-surface"
                 }`}
               >
-                <QrCode className="h-5 w-5 shrink-0 text-[#6B1E2E]" />
+                <QrCode className="h-5 w-5 shrink-0 text-brand-action" />
                 <span>Yape / Plin (simulado)</span>
               </button>
 
@@ -295,11 +295,11 @@ export function BookingWizard({
                 onClick={() => setPaymentMode("recepcion")}
                 className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
                   paymentMode === "recepcion"
-                    ? "border-[#6B1E2E] bg-[#6B1E2E]/5 text-[#6B1E2E]"
-                    : "border-[#E6D9C7] text-[#4B363A] hover:bg-[#FBF6EE]"
+                    ? "border-brand-action bg-brand-action/5 text-brand-action"
+                    : "border-border-subtle text-text-primary hover:bg-surface"
                 }`}
               >
-                <CreditCard className="h-5 w-5 shrink-0 text-[#6B1E2E]" />
+                <CreditCard className="h-5 w-5 shrink-0 text-brand-action" />
                 <span>Pagar en recepción al llegar</span>
               </button>
             </div>
@@ -319,17 +319,17 @@ export function BookingWizard({
               <input type="hidden" name="mode" value={paymentMode} />
 
               {paymentMode === "yape_plin" ? (
-                <div className="rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4">
+                <div className="rounded-xl border border-border-subtle bg-surface p-4">
                   <div className="flex flex-col items-center gap-4 sm:flex-row">
                     {/* QR de ejemplo SVG para prototipo académico */}
-                    <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#6B1E2E] bg-white p-2 text-center">
-                      <QrCode className="h-20 w-20 text-[#6B1E2E]" />
-                      <span className="text-[10px] font-bold text-[#6B1E2E]">
+                    <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-brand-action bg-white p-2 text-center">
+                      <QrCode className="h-20 w-20 text-brand-action" />
+                      <span className="text-[10px] font-bold text-brand-action">
                         QR DE EJEMPLO
                       </span>
                     </div>
-                    <div className="space-y-1.5 text-xs text-[#4B363A]">
-                      <p className="text-sm font-bold text-[#6B1E2E]">
+                    <div className="space-y-1.5 text-xs text-text-primary">
+                      <p className="text-sm font-bold text-brand-action">
                         Abono sugerido: {formatMoney(holdSummary.deposit)}
                       </p>
                       <p>
@@ -345,7 +345,7 @@ export function BookingWizard({
                       <div className="pt-2">
                         <label
                           htmlFor="operationRef"
-                          className="mb-1 block font-semibold text-[#5A4448]"
+                          className="mb-1 block font-semibold text-text-secondary"
                         >
                           N.° de operación (opcional)
                         </label>
@@ -354,15 +354,15 @@ export function BookingWizard({
                           name="operationRef"
                           type="text"
                           placeholder="Ej. 849201"
-                          className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+                          className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                         />
                       </div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4 text-xs text-[#4B363A]">
-                  <p className="font-semibold text-[#6B1E2E]">
+                <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-text-primary">
+                  <p className="font-semibold text-brand-action">
                     Reserva con pago presencial en recepción
                   </p>
                   <p className="mt-1">
@@ -373,7 +373,7 @@ export function BookingWizard({
                   <div className="mt-3 max-w-xs">
                     <label
                       htmlFor="pay-arrivalTime"
-                      className="mb-1 block font-semibold text-[#5A4448]"
+                      className="mb-1 block font-semibold text-text-secondary"
                     >
                       Hora estimada de llegada *
                     </label>
@@ -384,7 +384,7 @@ export function BookingWizard({
                       required
                       defaultValue={holdSummary.arrivalTime ?? "14:00"}
                       placeholder="Ej. 15:30"
-                      className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                     />
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export function BookingWizard({
               <button
                 type="submit"
                 disabled={payPending}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#6B1E2E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#571724] disabled:opacity-60"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:opacity-60"
               >
                 {payPending
                   ? "Confirmando..."
@@ -415,14 +415,14 @@ export function BookingWizard({
       {/* Paso 1: Buscador de fechas y personas */}
       <form
         onSubmit={handleSearchAvailability}
-        className="mb-6 grid gap-3 rounded-2xl border border-[#E6D9C7] bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-6 grid gap-3 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
       >
         <div>
           <label
             htmlFor="res-checkIn"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
-            <CalendarDays className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
             Llegada
           </label>
           <input
@@ -431,16 +431,16 @@ export function BookingWizard({
             required
             value={formCheckIn}
             onChange={(e) => setFormCheckIn(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="res-checkOut"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
-            <CalendarDays className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
             Salida
           </label>
           <input
@@ -449,23 +449,23 @@ export function BookingWizard({
             required
             value={formCheckOut}
             onChange={(e) => setFormCheckOut(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="res-guests"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#5A4448]"
+            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
-            <Users className="h-3.5 w-3.5 text-[#6B1E2E]" />
+            <Users className="h-3.5 w-3.5 text-brand-action" />
             Personas
           </label>
           <select
             id="res-guests"
             value={formGuests}
             onChange={(e) => setFormGuests(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="1">1 persona</option>
             <option value="2">2 personas</option>
@@ -477,7 +477,7 @@ export function BookingWizard({
         <div className="flex items-end">
           <button
             type="submit"
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             <Search className="h-4 w-4" />
             Ver disponibilidad
@@ -488,7 +488,7 @@ export function BookingWizard({
       {/* Paso 2: Tipos disponibles */}
       {step === 1 || step === 2 ? (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold text-[#6B1E2E]">
+          <h2 className="text-xl font-bold text-brand-deep">
             Habitaciones disponibles ({formatDateLima(checkIn)} al{" "}
             {formatDateLima(checkOut)})
           </h2>
@@ -500,7 +500,7 @@ export function BookingWizard({
               </p>
               {suggestions.length > 0 ? (
                 <div className="mt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B1E2E]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-action">
                     Fechas alternativas cercanas con disponibilidad:
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -508,7 +508,7 @@ export function BookingWizard({
                       <Link
                         key={`${s.checkIn}-${s.checkOut}`}
                         href={`/reservar?checkIn=${s.checkIn}&checkOut=${s.checkOut}&guests=${guestsCount}&step=2`}
-                        className="inline-flex min-h-[42px] items-center rounded-lg border border-[#6B1E2E] bg-white px-3.5 py-2 text-xs font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+                        className="inline-flex min-h-[42px] items-center rounded-lg border border-brand-action bg-white px-3.5 py-2 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
                       >
                         {formatDateLima(s.checkIn)} al{" "}
                         {formatDateLima(s.checkOut)}
@@ -528,7 +528,7 @@ export function BookingWizard({
               {availableTypes.map((rt) => (
                 <article
                   key={rt.roomTypeId}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-xs"
+                  className="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs"
                 >
                   <ReferentialPhoto
                     src={rt.photo}
@@ -538,29 +538,29 @@ export function BookingWizard({
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-bold text-[#6B1E2E]">
+                        <h3 className="text-lg font-bold text-brand-deep">
                           {rt.name}
                         </h3>
                         <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
                           {rt.availableCount} disponible(s)
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#5A4448]">
+                      <p className="mt-1 text-xs text-text-secondary">
                         Hasta {rt.capacity} personas ·{" "}
                         {formatMoney(rt.basePrice)} / noche
                       </p>
 
-                      <div className="mt-4 rounded-xl bg-[#FBF6EE] p-3 text-sm">
+                      <div className="mt-4 rounded-xl bg-surface p-3 text-sm">
                         <div className="flex justify-between">
                           <span>
                             {rt.nights} noche{rt.nights === 1 ? "" : "s"} ×{" "}
                             {formatMoney(rt.basePrice)}
                           </span>
-                          <strong className="text-[#6B1E2E]">
+                          <strong className="text-brand-action">
                             {formatMoney(rt.total)}
                           </strong>
                         </div>
-                        <p className="mt-1 text-xs text-[#5A4448]">
+                        <p className="mt-1 text-xs text-text-secondary">
                           Adelanto de reserva (1 noche):{" "}
                           {formatMoney(rt.basePrice)}
                         </p>
@@ -573,7 +573,7 @@ export function BookingWizard({
                         setSelectedRoomTypeId(rt.roomTypeId);
                         setStep(3);
                       }}
-                      className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#6B1E2E] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#571724]"
+                      className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
                     >
                       <Check className="h-4 w-4" />
                       Elegir {rt.name}
@@ -588,13 +588,13 @@ export function BookingWizard({
 
       {/* Paso 3: Datos mínimos y consentimientos */}
       {step === 3 && selectedRoomType ? (
-        <section className="space-y-5 rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1E8DA] pb-4">
+        <section className="space-y-5 rounded-2xl border border-border-subtle bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
             <div>
-              <h2 className="text-xl font-bold text-[#6B1E2E]">
+              <h2 className="text-xl font-bold text-brand-deep">
                 Completa tus datos
               </h2>
-              <p className="text-xs text-[#5A4448]">
+              <p className="text-xs text-text-secondary">
                 {selectedRoomType.name} · {formatDateLima(checkIn)} al{" "}
                 {formatDateLima(checkOut)} ({selectedRoomType.nights} noche
                 {selectedRoomType.nights === 1 ? "" : "s"}) · Total{" "}
@@ -604,7 +604,7 @@ export function BookingWizard({
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="min-h-[38px] rounded-lg border border-[#E6D9C7] px-3 text-xs font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+              className="min-h-[38px] rounded-lg border border-border-subtle px-3 text-xs font-semibold text-brand-action hover:bg-surface"
             >
               Cambiar habitación
             </button>
@@ -635,7 +635,7 @@ export function BookingWizard({
               <div>
                 <label
                   htmlFor="firstName"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Nombre *
                 </label>
@@ -645,14 +645,14 @@ export function BookingWizard({
                   type="text"
                   required
                   placeholder="Tu nombre"
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="lastName"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Apellido *
                 </label>
@@ -662,14 +662,14 @@ export function BookingWizard({
                   type="text"
                   required
                   placeholder="Tu apellido"
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="phone"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Celular (WhatsApp) *
                 </label>
@@ -679,14 +679,14 @@ export function BookingWizard({
                   type="tel"
                   required
                   placeholder="906849277"
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="arrivalTime"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Hora estimada de llegada
                 </label>
@@ -696,14 +696,14 @@ export function BookingWizard({
                   type="text"
                   defaultValue="14:00"
                   placeholder="Ej. 14:00"
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Correo electrónico (opcional)
                 </label>
@@ -712,14 +712,14 @@ export function BookingWizard({
                   name="email"
                   type="email"
                   placeholder="correo@ejemplo.com"
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="invoiceType"
-                  className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                  className="mb-1 block text-xs font-semibold text-text-secondary"
                 >
                   Comprobante
                 </label>
@@ -730,7 +730,7 @@ export function BookingWizard({
                   onChange={(e) =>
                     setInvoiceType(e.target.value as "boleta" | "factura")
                   }
-                  className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                  className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
                 >
                   <option value="boleta">Boleta electrónica</option>
                   <option value="factura">Factura electrónica</option>
@@ -741,7 +741,7 @@ export function BookingWizard({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ruc"
-                    className="mb-1 block text-xs font-semibold text-[#5A4448]"
+                    className="mb-1 block text-xs font-semibold text-text-secondary"
                   >
                     RUC (11 dígitos) *
                   </label>
@@ -752,28 +752,28 @@ export function BookingWizard({
                     required
                     maxLength={11}
                     placeholder="20XXXXXXXXX"
-                    className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                    className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                   />
                 </div>
               ) : null}
             </div>
 
             {/* Consentimientos obligatorios separados sin premarcar (Ley N.° 29733) */}
-            <div className="space-y-3 rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4 text-xs text-[#4B363A]">
+            <div className="space-y-3 rounded-xl border border-border-subtle bg-surface p-4 text-xs text-text-primary">
               <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5">
                 <input
                   type="checkbox"
                   name="acceptPrivacy"
                   required
                   defaultChecked={false}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6B1E2E]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-action"
                 />
                 <span>
                   Acepto la{" "}
                   <Link
                     href="/legal/privacidad"
                     target="_blank"
-                    className="font-semibold text-[#6B1E2E] underline"
+                    className="font-semibold text-brand-action underline"
                   >
                     Política de Privacidad
                   </Link>{" "}
@@ -781,7 +781,7 @@ export function BookingWizard({
                   <Link
                     href="/legal/terminos"
                     target="_blank"
-                    className="font-semibold text-[#6B1E2E] underline"
+                    className="font-semibold text-brand-action underline"
                   >
                     Términos de Reserva
                   </Link>{" "}
@@ -789,12 +789,12 @@ export function BookingWizard({
                 </span>
               </label>
 
-              <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5 border-t border-[#E6D9C7] pt-3">
+              <label className="flex min-h-[40px] cursor-pointer items-start gap-2.5 border-t border-border-subtle pt-3">
                 <input
                   type="checkbox"
                   name="acceptPromotions"
                   defaultChecked={false}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#6B1E2E]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-action"
                 />
                 <span>
                   Deseo recibir promociones y descuentos por WhatsApp (máximo 2
@@ -806,7 +806,7 @@ export function BookingWizard({
             <button
               type="submit"
               disabled={holdPending}
-              className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#6B1E2E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#571724] disabled:opacity-60"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:opacity-60"
             >
               {holdPending
                 ? "Bloqueando habitación por 15 min..."

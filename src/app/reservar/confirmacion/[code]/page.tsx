@@ -95,13 +95,13 @@ async function ConfirmationContent({
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
               Reserva registrada
             </p>
-            <h1 className="text-2xl font-bold text-[#6B1E2E]">
+            <h1 className="text-2xl font-bold text-brand-deep">
               Código {row.code}
             </h1>
           </div>
         </div>
 
-        <p className="mt-4 text-sm text-[#4B363A]">
+        <p className="mt-4 text-sm text-text-primary">
           ¡Gracias,{" "}
           <strong>
             {row.guestFirst} {row.guestLast}
@@ -110,47 +110,47 @@ async function ConfirmationContent({
           <strong>pendiente de verificación de pago</strong>.
         </p>
 
-        <dl className="mt-6 grid gap-3 rounded-xl bg-[#FBF6EE] p-4 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid gap-3 rounded-xl bg-surface p-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-[#5A4448]">Habitación asignada</dt>
-            <dd className="font-bold text-[#6B1E2E]">
+            <dt className="text-xs text-text-secondary">Habitación asignada</dt>
+            <dd className="font-bold text-brand-action">
               {row.roomTypeName} · Hab. {row.roomNumber}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5A4448]">Fechas</dt>
+            <dt className="text-xs text-text-secondary">Fechas</dt>
             <dd className="font-semibold">
               {formatDateLima(row.checkIn)} al {formatDateLima(row.checkOut)} (
               {row.nights} noche{row.nights === 1 ? "" : "s"})
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5A4448]">Total de estancia</dt>
-            <dd className="font-bold text-[#2A1B1E]">
+            <dt className="text-xs text-text-secondary">Total de estancia</dt>
+            <dd className="font-bold text-text-primary">
               {formatMoney(row.total)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5A4448]">Adelanto sugerido</dt>
-            <dd className="font-semibold text-[#2A1B1E]">
+            <dt className="text-xs text-text-secondary">Adelanto sugerido</dt>
+            <dd className="font-semibold text-text-primary">
               {formatMoney(row.deposit)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5A4448]">Saldo por pagar</dt>
-            <dd className="font-bold text-[#6B1E2E]">{formatMoney(balance)}</dd>
+            <dt className="text-xs text-text-secondary">Saldo por pagar</dt>
+            <dd className="font-bold text-brand-action">{formatMoney(balance)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5A4448]">Check-in / Llegada</dt>
+            <dt className="text-xs text-text-secondary">Check-in / Llegada</dt>
             <dd className="flex items-center gap-1 font-medium">
-              <Clock className="h-3.5 w-3.5 text-[#6B1E2E]" />
+              <Clock className="h-3.5 w-3.5 text-brand-action" />
               {row.arrivalTime ?? `Desde ${hostelData.info.checkInTime}`}
             </dd>
           </div>
         </dl>
 
         {row.status === "pendiente_pago" ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] px-4 py-3 text-xs text-[#4B363A]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs text-text-primary">
             <span>
               {row.paymentReported
                 ? "Pago reportado correctamente. Recepción validará tu abono pronto."
@@ -158,7 +158,7 @@ async function ConfirmationContent({
             </span>
             <Link
               href={`/reservar?step=4&code=${encodeURIComponent(row.code)}`}
-              className="font-semibold text-[#6B1E2E] underline"
+              className="font-semibold text-brand-action underline"
             >
               {row.paymentReported ? "Actualizar referencia" : "Cambiar o reportar pago"}
             </Link>
@@ -179,7 +179,7 @@ async function ConfirmationContent({
             href={GOOGLE_MAPS_DIRECT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#6B1E2E] px-4 py-2.5 text-sm font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-brand-action px-4 py-2.5 text-sm font-semibold text-brand-action hover:bg-surface"
           >
             <MapPin className="h-4 w-4" />
             Ver en Google Maps
@@ -189,7 +189,7 @@ async function ConfirmationContent({
         <div className="mt-6 text-center">
           <Link
             href="/"
-            className="text-xs font-medium text-[#6B1E2E] hover:underline"
+            className="text-xs font-medium text-brand-action hover:underline"
           >
             Volver al inicio
           </Link>
@@ -208,7 +208,7 @@ export default function ConfirmacionPage({
     <PublicShell>
       <Suspense
         fallback={
-          <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-[#5A4448]">
+          <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-text-secondary">
             Cargando confirmación...
           </div>
         }

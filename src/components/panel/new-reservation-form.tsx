@@ -177,15 +177,15 @@ export function NewReservationForm({
       ) : null}
 
       {/* Sección 1: Estancia y habitación */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-        <h2 className="text-base font-semibold text-[#6B1E2E]">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-brand-deep">
           1. Fechas y habitación
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label
               htmlFor="checkIn"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Ingreso *
             </label>
@@ -196,14 +196,14 @@ export function NewReservationForm({
               required
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="checkOut"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Salida *
             </label>
@@ -214,14 +214,14 @@ export function NewReservationForm({
               required
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="roomTypeId"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Tipo de habitación *
             </label>
@@ -234,7 +234,7 @@ export function NewReservationForm({
                 setRoomTypeId(e.target.value);
                 setPreferredRoomId("");
               }}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               {roomTypes.map((rt) => (
                 <option key={rt.id} value={rt.id}>
@@ -247,7 +247,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="preferredRoomId"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Habitación específica (opcional)
             </label>
@@ -256,7 +256,7 @@ export function NewReservationForm({
               name="preferredRoomId"
               value={preferredRoomId}
               onChange={(e) => setPreferredRoomId(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="">Automática (menor número libre)</option>
               {roomsForType.map((rm) => (
@@ -271,7 +271,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="adults"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Adultos *
             </label>
@@ -283,14 +283,14 @@ export function NewReservationForm({
               max={6}
               defaultValue={2}
               required
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="children"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Niños
             </label>
@@ -301,14 +301,14 @@ export function NewReservationForm({
               min={0}
               max={6}
               defaultValue={0}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="channel"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Canal de origen *
             </label>
@@ -316,7 +316,7 @@ export function NewReservationForm({
               id="channel"
               name="channel"
               defaultValue="recepcion"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="recepcion">Presencial (Recepción)</option>
               <option value="telefono">Teléfono</option>
@@ -333,7 +333,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="arrivalTime"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Hora estimada de llegada
             </label>
@@ -342,15 +342,15 @@ export function NewReservationForm({
               name="arrivalTime"
               type="text"
               placeholder="Ej. 14:00"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
         </div>
 
         {/* Resumen de tarifa calculada */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FBF6EE] px-4 py-3 text-sm">
-          <span className="flex items-center gap-2 font-medium text-[#5A4448]">
-            <Calculator className="h-4 w-4 text-[#6B1E2E]" />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-4 py-3 text-sm">
+          <span className="flex items-center gap-2 font-medium text-text-secondary">
+            <Calculator className="h-4 w-4 text-brand-action" />
             {quote
               ? `${quote.nights} noche${quote.nights === 1 ? "" : "s"} × ${formatMoney(quote.rate)}${
                   quote.discount > 0
@@ -360,7 +360,7 @@ export function NewReservationForm({
               : "Selecciona fechas válidas para calcular el total"}
           </span>
           {quote ? (
-            <span className="text-base font-bold text-[#6B1E2E]">
+            <span className="text-base font-bold text-brand-action">
               Total: {formatMoney(quote.total)}
             </span>
           ) : null}
@@ -368,15 +368,15 @@ export function NewReservationForm({
       </section>
 
       {/* Sección 2: Huésped y Fidelización */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-[#6B1E2E]">
+          <h2 className="text-base font-semibold text-brand-deep">
             2. Datos del huésped
           </h2>
           <div className="w-full sm:w-80">
             <label
               htmlFor="guestSelect"
-              className="mb-1 block text-[11px] font-medium text-[#5A4448]"
+              className="mb-1 block text-[11px] font-medium text-text-secondary"
             >
               Huésped registrado (o crear nuevo abajo)
             </label>
@@ -384,7 +384,7 @@ export function NewReservationForm({
               id="guestSelect"
               value={selectedGuestId}
               onChange={(e) => handleGuestSelect(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-xs outline-none focus:border-[#6B1E2E]"
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-xs outline-none focus:border-brand-action"
             >
               <option value="">+ Nuevo huésped (o buscar por celular)</option>
               {guests.map((g) => (
@@ -400,24 +400,24 @@ export function NewReservationForm({
 
         {/* Beneficio disponible para cliente frecuente */}
         {activeGuest?.availableBenefitId && quote ? (
-          <div className="mt-4 rounded-xl border border-[#C9A227] bg-[#C9A227]/15 p-4 text-sm">
+          <div className="mt-4 rounded-xl border border-brand-light bg-brand-light/15 p-4 text-sm">
             <div className="flex items-start gap-2.5">
-              <Gift className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1E2E]" />
+              <Gift className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
               <div className="flex-1">
-                <p className="font-bold text-[#6B1E2E]">
+                <p className="font-bold text-brand-action">
                   Cliente frecuente ({activeGuest.staysCount} estancias) —
                   Beneficio disponible
                 </p>
-                <p className="mt-0.5 text-xs text-[#4B363A]">
+                <p className="mt-0.5 text-xs text-text-primary">
                   Este huésped cuenta con una noche de descuento sin usar (
                   -{formatMoney(Math.min(quote.subtotal, quote.rate))}).
                 </p>
-                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 font-semibold text-[#6B1E2E]">
+                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 font-semibold text-brand-action">
                   <input
                     type="checkbox"
                     checked={applyBenefit}
                     onChange={(e) => setApplyBenefit(e.target.checked)}
-                    className="h-4 w-4 accent-[#6B1E2E]"
+                    className="h-4 w-4 accent-brand-action"
                   />
                   Aplicar beneficio de 1 noche de descuento en esta reserva
                 </label>
@@ -430,7 +430,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="firstName"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Nombre *
             </label>
@@ -442,14 +442,14 @@ export function NewReservationForm({
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Ej. Juan"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="lastName"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Apellido *
             </label>
@@ -461,14 +461,14 @@ export function NewReservationForm({
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Ej. Pérez"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="phone"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Celular (E.164 recomendado)
             </label>
@@ -479,14 +479,14 @@ export function NewReservationForm({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+51999888777"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="docType"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Tipo de documento (opcional al reservar)
             </label>
@@ -495,7 +495,7 @@ export function NewReservationForm({
               name="docType"
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="">Pedir en check-in</option>
               <option value="DNI">DNI</option>
@@ -507,7 +507,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="docNumber"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Número de documento
             </label>
@@ -518,14 +518,14 @@ export function NewReservationForm({
               value={docNumber}
               onChange={(e) => setDocNumber(e.target.value)}
               placeholder="8 dígitos (DNI)"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="segment"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Motivo / Segmento
             </label>
@@ -534,7 +534,7 @@ export function NewReservationForm({
               name="segment"
               value={segment}
               onChange={(e) => setSegment(e.target.value as GuestSegment)}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="trabajo">Trabajo</option>
               <option value="pareja">Pareja</option>
@@ -547,7 +547,7 @@ export function NewReservationForm({
           <div>
             <label
               htmlFor="email"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Correo electrónico (opcional)
             </label>
@@ -558,14 +558,14 @@ export function NewReservationForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="huesped@correo.com"
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
 
           <div>
             <label
               htmlFor="invoiceType"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Comprobante
             </label>
@@ -576,7 +576,7 @@ export function NewReservationForm({
               onChange={(e) =>
                 setInvoiceType(e.target.value as "boleta" | "factura")
               }
-              className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="boleta">Boleta electrónica</option>
               <option value="factura">Factura electrónica</option>
@@ -587,7 +587,7 @@ export function NewReservationForm({
             <div>
               <label
                 htmlFor="ruc"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 RUC (11 dígitos) *
               </label>
@@ -598,7 +598,7 @@ export function NewReservationForm({
                 required
                 maxLength={11}
                 placeholder="20XXXXXXXXX"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
           ) : null}
@@ -607,7 +607,7 @@ export function NewReservationForm({
         <div className="mt-4">
           <label
             htmlFor="notes"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Notas internas
           </label>
@@ -616,20 +616,20 @@ export function NewReservationForm({
             name="notes"
             rows={2}
             placeholder="Preferencias, cochera, observaciones..."
-            className="w-full rounded-lg border border-[#E6D9C7] px-3 py-2 text-sm outline-none focus:border-[#6B1E2E]"
+            className="w-full rounded-lg border border-border-subtle px-3 py-2 text-sm outline-none focus:border-brand-action"
           />
         </div>
       </section>
 
       {/* Sección 3: Pago inicial opcional */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#6B1E2E]">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-brand-action">
           <input
             type="checkbox"
             name="registerInitialPayment"
             checked={registerPayment}
             onChange={(e) => setRegisterPayment(e.target.checked)}
-            className="h-4 w-4 accent-[#6B1E2E]"
+            className="h-4 w-4 accent-brand-action"
           />
           Registrar pago o adelanto ahora (confirma la reserva al instante)
         </label>
@@ -639,7 +639,7 @@ export function NewReservationForm({
             <div>
               <label
                 htmlFor="initialPaymentAmount"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Monto (S/)
               </label>
@@ -650,14 +650,14 @@ export function NewReservationForm({
                 step="0.01"
                 min="0"
                 defaultValue={quote ? Math.min(quote.rate, quote.total) : 50}
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
 
             <div>
               <label
                 htmlFor="initialPaymentMethod"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Método de pago
               </label>
@@ -665,7 +665,7 @@ export function NewReservationForm({
                 id="initialPaymentMethod"
                 name="initialPaymentMethod"
                 defaultValue="efectivo"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
               >
                 <option value="efectivo">Efectivo</option>
                 <option value="yape">Yape</option>
@@ -678,7 +678,7 @@ export function NewReservationForm({
             <div>
               <label
                 htmlFor="initialPaymentReference"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Referencia / N.° operación
               </label>
@@ -687,7 +687,7 @@ export function NewReservationForm({
                 name="initialPaymentReference"
                 type="text"
                 placeholder="Opcional en efectivo"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
           </div>
@@ -698,7 +698,7 @@ export function NewReservationForm({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#571724] disabled:opacity-60"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-brand-action px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:opacity-60"
         >
           <CheckCircle2 className="h-4 w-4" />
           {isPending ? "Guardando reserva..." : "Crear reserva"}

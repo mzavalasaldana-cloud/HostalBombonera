@@ -19,7 +19,7 @@ export function GuestCreateForm() {
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-xl border border-[#E6D9C7] bg-white p-6 shadow-xs"
+      className="space-y-5 rounded-xl border border-border-subtle bg-white p-6 shadow-xs"
     >
       {state.message && !state.ok ? (
         <div
@@ -34,7 +34,7 @@ export function GuestCreateForm() {
             <div className="mt-2.5">
               <Link
                 href={`/panel/huespedes/${state.existingGuestId}`}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#6B1E2E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#571724]"
+                className="inline-flex items-center gap-1 rounded-lg bg-brand-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-action-hover"
               >
                 Abrir ficha del huésped existente
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -48,7 +48,7 @@ export function GuestCreateForm() {
         <div>
           <label
             htmlFor="firstName"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Nombre *
           </label>
@@ -57,14 +57,14 @@ export function GuestCreateForm() {
             name="firstName"
             type="text"
             required
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="lastName"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Apellido *
           </label>
@@ -73,14 +73,14 @@ export function GuestCreateForm() {
             name="lastName"
             type="text"
             required
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="phone"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Celular (evita duplicados automáticamente)
           </label>
@@ -89,14 +89,14 @@ export function GuestCreateForm() {
             name="phone"
             type="tel"
             placeholder="906849277 o +51906849277"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="email"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Correo electrónico
           </label>
@@ -104,14 +104,14 @@ export function GuestCreateForm() {
             id="email"
             name="email"
             type="email"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="docType"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Tipo de documento
           </label>
@@ -119,7 +119,7 @@ export function GuestCreateForm() {
             id="docType"
             name="docType"
             defaultValue=""
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Opcional</option>
             <option value="DNI">DNI</option>
@@ -131,7 +131,7 @@ export function GuestCreateForm() {
         <div>
           <label
             htmlFor="docNumber"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Número de documento
           </label>
@@ -139,14 +139,14 @@ export function GuestCreateForm() {
             id="docNumber"
             name="docNumber"
             type="text"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="segment"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Segmento
           </label>
@@ -154,7 +154,7 @@ export function GuestCreateForm() {
             id="segment"
             name="segment"
             defaultValue="trabajo"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="trabajo">Trabajo</option>
             <option value="pareja">Pareja</option>
@@ -167,7 +167,7 @@ export function GuestCreateForm() {
         <div>
           <label
             htmlFor="sourceChannel"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Canal de origen
           </label>
@@ -175,7 +175,7 @@ export function GuestCreateForm() {
             id="sourceChannel"
             name="sourceChannel"
             defaultValue="recepcion"
-            className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="recepcion">Recepción</option>
             <option value="telefono">Teléfono</option>
@@ -192,12 +192,12 @@ export function GuestCreateForm() {
       </div>
 
       {/* Casilla de promociones sin premarcar (Ley N.° 29733 - SPEC §6.8) */}
-      <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-[#E6D9C7] bg-[#FBF6EE] p-3 text-xs text-[#4B363A]">
+      <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-lg border border-border-subtle bg-surface p-3 text-xs text-text-primary">
         <input
           type="checkbox"
           name="promoOptIn"
           defaultChecked={false}
-          className="mt-0.5 h-4 w-4 accent-[#6B1E2E]"
+          className="mt-0.5 h-4 w-4 accent-brand-action"
         />
         <span>
           El huésped autoriza recibir promociones del Hostal La Bombonera por
@@ -209,7 +209,7 @@ export function GuestCreateForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
         >
           <UserPlus className="h-4 w-4" />
           {isPending ? "Guardando..." : "Registrar huésped"}

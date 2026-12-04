@@ -19,7 +19,7 @@ export default function PanelLayout({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FBF6EE] text-sm text-[#6B1E2E]">
+        <div className="flex min-h-screen items-center justify-center bg-surface text-sm text-brand-action">
           Cargando panel...
         </div>
       }

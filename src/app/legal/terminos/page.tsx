@@ -13,8 +13,8 @@ export default async function TerminosPage() {
 
   return (
     <PublicShell>
-      <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-[#4B363A]">
-        <h1 className="text-3xl font-bold text-[#6B1E2E]">
+      <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-text-primary">
+        <h1 className="text-3xl font-bold text-brand-deep">
           Términos y Condiciones de Reserva
         </h1>
         <p>
@@ -22,7 +22,7 @@ export default async function TerminosPage() {
           <strong>{info.name}</strong> ({info.address}).
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           1. Horarios de ingreso y salida
         </h2>
         <p>
@@ -31,7 +31,7 @@ export default async function TerminosPage() {
           <strong>{info.checkOutTime}</strong>.
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           2. Bloqueo temporal y confirmación de pago
         </h2>
         <p>
@@ -44,7 +44,7 @@ export default async function TerminosPage() {
           {info.receptionPayHoldHours} horas posteriores a la hora indicada.
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           3. Política de cancelación
         </h2>
         <p>

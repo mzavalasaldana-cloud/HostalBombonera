@@ -13,8 +13,8 @@ export default async function PrivacidadPage() {
 
   return (
     <PublicShell>
-      <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-[#4B363A]">
-        <h1 className="text-3xl font-bold text-[#6B1E2E]">
+      <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-text-primary">
+        <h1 className="text-3xl font-bold text-brand-deep">
           Política de Privacidad
         </h1>
         <p>
@@ -24,7 +24,7 @@ export default async function PrivacidadPage() {
           del Perú.
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           1. Finalidad del tratamiento
         </h2>
         <p>
@@ -35,7 +35,7 @@ export default async function PrivacidadPage() {
           únicamente durante el check-in presencial.
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           2. Comunicaciones promocionales (opcional)
         </h2>
         <p>
@@ -46,7 +46,7 @@ export default async function PrivacidadPage() {
           recepción.
         </p>
 
-        <h2 className="pt-2 text-lg font-bold text-[#6B1E2E]">
+        <h2 className="pt-2 text-lg font-bold text-brand-deep">
           3. Derechos ARCO
         </h2>
         <p>

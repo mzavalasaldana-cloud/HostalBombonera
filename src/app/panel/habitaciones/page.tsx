@@ -57,8 +57,8 @@ async function HabitacionesContent({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#6B1E2E]">Habitaciones</h1>
-        <p className="text-sm text-[#5A4448]">
+        <h1 className="text-2xl font-bold text-brand-deep">Habitaciones</h1>
+        <p className="text-sm text-text-secondary">
           12 habitaciones en 3 pisos · Cambia rápidamente entre limpieza,
           disponible y mantenimiento.
         </p>
@@ -88,7 +88,7 @@ async function HabitacionesContent({
         const floorRooms = roomRows.filter((r) => r.floor === floor);
         return (
           <section key={floor} className="space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#5A4448]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
               Piso {floor}
             </h2>
 
@@ -98,17 +98,17 @@ async function HabitacionesContent({
                 return (
                   <article
                     key={rm.id}
-                    className="flex flex-col justify-between rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs"
+                    className="flex flex-col justify-between rounded-xl border border-border-subtle bg-white p-4 shadow-xs"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <BedDouble className="h-5 w-5 text-[#6B1E2E]" />
+                          <BedDouble className="h-5 w-5 text-brand-action" />
                           <div>
-                            <h3 className="text-lg font-bold text-[#6B1E2E]">
+                            <h3 className="text-lg font-bold text-brand-deep">
                               Hab. {rm.number}
                             </h3>
-                            <p className="text-xs text-[#5A4448]">
+                            <p className="text-xs text-text-secondary">
                               {rm.typeName} · {formatMoney(rm.basePrice)}/noche
                             </p>
                           </div>
@@ -122,13 +122,13 @@ async function HabitacionesContent({
                       </div>
 
                       {inHouse ? (
-                        <div className="mt-3 rounded-lg bg-[#FBF6EE] px-3 py-2 text-xs">
-                          <p className="font-semibold text-[#2A1B1E]">
+                        <div className="mt-3 rounded-lg bg-surface px-3 py-2 text-xs">
+                          <p className="font-semibold text-text-primary">
                             {inHouse.guestFirst} {inHouse.guestLast}
                           </p>
                           <Link
                             href={`/panel/reservas/${inHouse.reservationId}`}
-                            className="font-medium text-[#6B1E2E] hover:underline"
+                            className="font-medium text-brand-action hover:underline"
                           >
                             Ver reserva {inHouse.code} →
                           </Link>
@@ -136,13 +136,13 @@ async function HabitacionesContent({
                       ) : null}
 
                       {rm.notes ? (
-                        <p className="mt-2 text-xs text-[#5A4448]">
+                        <p className="mt-2 text-xs text-text-secondary">
                           {rm.notes}
                         </p>
                       ) : null}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#F1E8DA] pt-3">
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-border-subtle pt-3">
                       {rm.status === "ocupada" ? (
                         <Link
                           href={
@@ -150,7 +150,7 @@ async function HabitacionesContent({
                               ? `/panel/reservas/${inHouse.reservationId}#checkout`
                               : "/panel/reservas"
                           }
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg bg-[#C9A227] px-3 py-1.5 text-xs font-semibold text-[#2A1B1E] hover:bg-[#b8921f]"
+                          className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg bg-brand-light px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-brand-light/85"
                         >
                           Ir a Check-out
                         </Link>
@@ -238,7 +238,7 @@ export default function HabitacionesPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando habitaciones...
         </div>
       }

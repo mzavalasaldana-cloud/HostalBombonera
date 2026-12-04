@@ -112,7 +112,7 @@ export function WhatsAppSimulator({
   return (
     <div className="grid gap-5 lg:grid-cols-5">
       {/* Izquierda: Chat estilo WhatsApp */}
-      <section className="flex flex-col overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-xs lg:col-span-3">
+      <section className="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs lg:col-span-3">
         <div className="flex flex-wrap items-center justify-between gap-2 bg-[#1A7F4B] px-4 py-3 text-white">
           <div className="flex items-center gap-2">
             <Bot className="h-5 w-5" />
@@ -140,9 +140,9 @@ export function WhatsAppSimulator({
         {/* Selector de teléfono simulado */}
         <form
           onSubmit={handleSwitchPhone}
-          className="flex items-center gap-2 border-b border-[#E6D9C7] bg-[#FBF6EE] px-4 py-2.5 text-xs"
+          className="flex items-center gap-2 border-b border-border-subtle bg-surface px-4 py-2.5 text-xs"
         >
-          <label htmlFor="sim-phone" className="font-semibold text-[#5A4448]">
+          <label htmlFor="sim-phone" className="font-semibold text-text-secondary">
             Celular cliente:
           </label>
           <input
@@ -150,11 +150,11 @@ export function WhatsAppSimulator({
             type="tel"
             value={phoneInput}
             onChange={(e) => setPhoneInput(e.target.value)}
-            className="min-h-[36px] flex-1 rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-xs"
+            className="min-h-[36px] flex-1 rounded-lg border border-border-subtle bg-white px-2.5 text-xs"
           />
           <button
             type="submit"
-            className="min-h-[36px] rounded-lg border border-[#6B1E2E] px-3 font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+            className="min-h-[36px] rounded-lg border border-brand-action px-3 font-semibold text-brand-action hover:bg-brand-action hover:text-white"
           >
             Cargar chat
           </button>
@@ -163,7 +163,7 @@ export function WhatsAppSimulator({
         {/* Historial estilo WhatsApp */}
         <div className="flex-1 space-y-2.5 overflow-y-auto bg-[#EFEAE2] p-4 min-h-[360px] max-h-[460px]">
           {initialMessages.length === 0 ? (
-            <div className="mx-auto max-w-sm rounded-xl bg-white/90 p-4 text-center text-xs text-[#5A4448]">
+            <div className="mx-auto max-w-sm rounded-xl bg-white/90 p-4 text-center text-xs text-text-secondary">
               Envía <strong>“menú”</strong> o <strong>“hola”</strong> para
               iniciar la conversación con el asistente.
             </div>
@@ -233,14 +233,14 @@ export function WhatsAppSimulator({
         </div>
 
         {/* Atajos rápidos */}
-        <div className="flex flex-wrap gap-1.5 border-t border-[#E6D9C7] bg-[#FBF6EE] px-4 py-2">
+        <div className="flex flex-wrap gap-1.5 border-t border-border-subtle bg-surface px-4 py-2">
           {["menú", "2", "mañana", "BAJA", "asesor"].map((chip) => (
             <button
               key={chip}
               type="button"
               disabled={isPending}
               onClick={() => sendToBot(chip)}
-              className="rounded-full border border-[#E6D9C7] bg-white px-2.5 py-1 text-[11px] font-medium text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+              className="rounded-full border border-border-subtle bg-white px-2.5 py-1 text-[11px] font-medium text-brand-action hover:bg-brand-action hover:text-white"
             >
               {chip}
             </button>
@@ -255,7 +255,7 @@ export function WhatsAppSimulator({
 
         <form
           onSubmit={handleFormSubmit}
-          className="flex gap-2 border-t border-[#E6D9C7] bg-white p-3"
+          className="flex gap-2 border-t border-border-subtle bg-white p-3"
         >
           <input
             type="text"
@@ -263,7 +263,7 @@ export function WhatsAppSimulator({
             onChange={(e) => setMessageText(e.target.value)}
             placeholder="Escribe un mensaje como cliente..."
             aria-label="Mensaje para el simulador"
-            className="min-h-[44px] flex-1 rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#1A7F4B]"
+            className="min-h-[44px] flex-1 rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-[#1A7F4B]"
           />
           <button
             type="submit"
@@ -278,19 +278,19 @@ export function WhatsAppSimulator({
 
       {/* Derecha: Estado en tiempo real y reservas creadas */}
       <aside className="space-y-4 lg:col-span-2">
-        <div className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-[#6B1E2E]">
+        <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-brand-deep">
             Estado del motor en BD
           </h3>
           <dl className="mt-3 space-y-2 text-xs">
             <div className="flex justify-between">
-              <dt className="text-[#5A4448]">Estado actual:</dt>
-              <dd className="rounded bg-[#FBF6EE] px-2 py-0.5 font-mono font-bold text-[#6B1E2E]">
+              <dt className="text-text-secondary">Estado actual:</dt>
+              <dd className="rounded bg-surface px-2 py-0.5 font-mono font-bold text-brand-action">
                 {initialState}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#5A4448]">Derivado a recepción:</dt>
+              <dt className="text-text-secondary">Derivado a recepción:</dt>
               <dd
                 className={`font-bold ${
                   initialHandoff ? "text-amber-700" : "text-emerald-700"
@@ -300,11 +300,11 @@ export function WhatsAppSimulator({
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#5A4448]">Mensajes no entendidos:</dt>
+              <dt className="text-text-secondary">Mensajes no entendidos:</dt>
               <dd className="font-semibold">{initialUnknownCount} / 2</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-[#5A4448]">Promociones (Ley 29733):</dt>
+              <dt className="text-text-secondary">Promociones (Ley 29733):</dt>
               <dd>
                 {hasActivePromoConsent === true ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[#1A7F4B]">
@@ -315,22 +315,22 @@ export function WhatsAppSimulator({
                     <ShieldOff className="h-3.5 w-3.5" /> Revocado / Sin opt-in
                   </span>
                 ) : (
-                  <span className="text-[#5A4448]">Sin huésped aún</span>
+                  <span className="text-text-secondary">Sin huésped aún</span>
                 )}
               </dd>
             </div>
           </dl>
         </div>
 
-        <div className="rounded-2xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#6B1E2E]">
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-brand-deep">
               <CheckCircle2 className="h-4 w-4 text-[#1A7F4B]" />
               Reservas creadas ({reservations.length})
             </h3>
             <Link
               href="/panel/calendario"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1E2E] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-action hover:underline"
             >
               <CalendarDays className="h-3.5 w-3.5" />
               Calendario
@@ -338,7 +338,7 @@ export function WhatsAppSimulator({
           </div>
 
           {reservations.length === 0 ? (
-            <p className="mt-3 text-xs text-[#5A4448]">
+            <p className="mt-3 text-xs text-text-secondary">
               Completa el flujo de reserva en el chat para ver aparecer aquí la
               reserva con canal <strong>whatsapp</strong> al instante.
             </p>
@@ -347,12 +347,12 @@ export function WhatsAppSimulator({
               {reservations.map((r) => (
                 <li
                   key={r.id}
-                  className="rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-3 text-xs"
+                  className="rounded-xl border border-border-subtle bg-surface p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       href={`/panel/reservas/${r.id}`}
-                      className="font-bold text-[#6B1E2E] hover:underline"
+                      className="font-bold text-brand-action hover:underline"
                     >
                       {r.code} · Hab. {r.roomNumber}
                     </Link>
@@ -362,7 +362,7 @@ export function WhatsAppSimulator({
                       {RESERVATION_STATUS_LABELS[r.status]}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#5A4448]">
+                  <p className="mt-1 text-text-secondary">
                     {formatDateLima(r.checkIn)} al {formatDateLima(r.checkOut)}{" "}
                     · <strong>{formatMoney(r.total)}</strong> · Canal:{" "}
                     <strong>whatsapp</strong>

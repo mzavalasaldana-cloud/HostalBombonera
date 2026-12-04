@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { getPublicSiteUrl, isIndexingAllowed } from "@/lib/public-constants";
 import "./globals.css";
@@ -7,6 +7,10 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  themeColor: "#1E6FA8",
+};
 
 const allowIndexing = isIndexingAllowed();
 
@@ -35,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-PE" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#FBF6EE] text-[#2A1B1E] flex flex-col">
+      <body className="min-h-full bg-background text-text-primary flex flex-col">
         {children}
       </body>
     </html>

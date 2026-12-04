@@ -4,7 +4,7 @@ import { WhatsAppFloat } from "./whatsapp-float";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#FBF6EE] text-[#2A1B1E]">
+    <div className="flex min-h-screen flex-col bg-background text-text-primary">
       <PublicHeader />
       <main className="flex-1">{children}</main>
       <PublicFooter />

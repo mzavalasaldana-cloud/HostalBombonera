@@ -18,7 +18,7 @@ export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
 export const RESERVATION_STATUS_BADGE: Record<ReservationStatus, string> = {
   pendiente_pago: "bg-amber-100 text-amber-900 border-amber-300",
   confirmada: "bg-emerald-100 text-emerald-900 border-emerald-300",
-  en_casa: "bg-[#6B1E2E] text-white border-[#6B1E2E]",
+  en_casa: "bg-brand-deep text-white border-brand-deep",
   finalizada: "bg-stone-200 text-stone-800 border-stone-300",
   cancelada: "bg-red-100 text-red-800 border-red-200",
   no_show: "bg-orange-100 text-orange-900 border-orange-200",
@@ -33,7 +33,7 @@ export const ROOM_STATUS_LABELS: Record<RoomStatus, string> = {
 
 export const ROOM_STATUS_BADGE: Record<RoomStatus, string> = {
   disponible: "bg-emerald-100 text-emerald-900 border-emerald-200",
-  ocupada: "bg-[#6B1E2E]/15 text-[#6B1E2E] border-[#6B1E2E]/30",
+  ocupada: "bg-surface text-brand-deep border-brand-light",
   limpieza: "bg-amber-100 text-amber-900 border-amber-200",
   mantenimiento: "bg-stone-200 text-stone-800 border-stone-300",
 };

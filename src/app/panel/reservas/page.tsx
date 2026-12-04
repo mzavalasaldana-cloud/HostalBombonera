@@ -151,8 +151,8 @@ async function ReservasListContent({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">Reservas</h1>
-          <p className="text-sm text-[#5A4448]">
+          <h1 className="text-2xl font-bold text-brand-deep">Reservas</h1>
+          <p className="text-sm text-text-secondary">
             {totalCount} reserva(s) encontrada(s) · Página {currentPage} de{" "}
             {totalPages}
           </p>
@@ -160,7 +160,7 @@ async function ReservasListContent({
 
         <Link
           href="/panel/reservas/nueva"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
         >
           <Plus className="h-4 w-4" />
           Nueva reserva
@@ -171,24 +171,24 @@ async function ReservasListContent({
       <form
         method="GET"
         action="/panel/reservas"
-        className="grid gap-3 rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-6"
+        className="grid gap-3 rounded-xl border border-border-subtle bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-6"
       >
         <div className="lg:col-span-2">
           <label
             htmlFor="q"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Buscar (código, huésped o celular)
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B1E2E]/60" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
             <input
               id="q"
               name="q"
               type="search"
               defaultValue={q}
               placeholder="Ej. LB-7K3Q o Quispe..."
-              className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] pl-9 pr-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle pl-9 pr-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
         </div>
@@ -196,7 +196,7 @@ async function ReservasListContent({
         <div>
           <label
             htmlFor="status"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Estado
           </label>
@@ -204,7 +204,7 @@ async function ReservasListContent({
             id="status"
             name="status"
             defaultValue={statusFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             {VALID_STATUSES.map((st) => (
@@ -218,7 +218,7 @@ async function ReservasListContent({
         <div>
           <label
             htmlFor="channel"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Canal
           </label>
@@ -226,7 +226,7 @@ async function ReservasListContent({
             id="channel"
             name="channel"
             defaultValue={channelFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             {VALID_CHANNELS.map((ch) => (
@@ -240,7 +240,7 @@ async function ReservasListContent({
         <div>
           <label
             htmlFor="from"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Ingreso desde
           </label>
@@ -249,7 +249,7 @@ async function ReservasListContent({
             name="from"
             type="date"
             defaultValue={fromIso ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-2.5 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
@@ -257,7 +257,7 @@ async function ReservasListContent({
           <div>
             <label
               htmlFor="to"
-              className="mb-1 block text-xs font-medium text-[#5A4448]"
+              className="mb-1 block text-xs font-medium text-text-secondary"
             >
               Hasta
             </label>
@@ -266,7 +266,7 @@ async function ReservasListContent({
               name="to"
               type="date"
               defaultValue={toIso ?? ""}
-              className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle px-2.5 text-sm outline-none focus:border-brand-action"
             />
           </div>
         </div>
@@ -274,13 +274,13 @@ async function ReservasListContent({
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
           <button
             type="submit"
-            className="min-h-[42px] rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+            className="min-h-[42px] rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             Aplicar filtros
           </button>
           <Link
             href="/panel/reservas"
-            className="inline-flex min-h-[42px] items-center rounded-lg border border-[#E6D9C7] px-4 py-2 text-sm font-medium text-[#5A4448] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[42px] items-center rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface"
           >
             Limpiar
           </Link>
@@ -288,7 +288,7 @@ async function ReservasListContent({
       </form>
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-center text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-center text-sm text-text-secondary">
           No hay reservas que coincidan con los filtros seleccionados.
         </div>
       ) : (
@@ -301,17 +301,17 @@ async function ReservasListContent({
                 <Link
                   key={r.id}
                   href={`/panel/reservas/${r.id}`}
-                  className="block rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs transition hover:border-[#6B1E2E]/40"
+                  className="block rounded-xl border border-border-subtle bg-white p-4 shadow-xs transition hover:border-brand-action/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-bold text-[#6B1E2E]">
+                      <p className="text-sm font-bold text-brand-action">
                         {r.code} · Hab. {r.roomNumber}
                       </p>
-                      <p className="text-sm font-semibold text-[#2A1B1E]">
+                      <p className="text-sm font-semibold text-text-primary">
                         {r.guestFirst} {r.guestLast}
                       </p>
-                      <p className="text-xs text-[#5A4448]">
+                      <p className="text-xs text-text-secondary">
                         {formatDateLima(r.checkIn)} → {formatDateLima(r.checkOut)}{" "}
                         ({r.nights} noche{r.nights === 1 ? "" : "s"})
                       </p>
@@ -329,11 +329,11 @@ async function ReservasListContent({
                       ) : null}
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-[#F1E8DA] pt-2 text-xs">
-                    <span className="text-[#5A4448]">
+                  <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2 text-xs">
+                    <span className="text-text-secondary">
                       Canal: {CHANNEL_LABELS[r.channel]}
                     </span>
-                    <span className="font-semibold text-[#2A1B1E]">
+                    <span className="font-semibold text-text-primary">
                       Total {formatMoney(r.total)} ·{" "}
                       <span
                         className={
@@ -350,10 +350,10 @@ async function ReservasListContent({
           </div>
 
           {/* Tabla escritorio / tablet */}
-          <div className="hidden overflow-x-auto rounded-xl border border-[#E6D9C7] bg-white shadow-xs md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-border-subtle bg-white shadow-xs md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E6D9C7] bg-[#FBF6EE] text-xs font-semibold uppercase text-[#5A4448]">
+                <tr className="border-b border-border-subtle bg-surface text-xs font-semibold uppercase text-text-secondary">
                   <th className="px-4 py-3">Código</th>
                   <th className="px-4 py-3">Huésped</th>
                   <th className="px-4 py-3">Habitación</th>
@@ -364,31 +364,31 @@ async function ReservasListContent({
                   <th className="px-4 py-3 text-right">Acción</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1E8DA]">
+              <tbody className="divide-y divide-border-subtle">
                 {rows.map((r) => {
                   const balance = computeReservationBalance(r.total, r.paid);
                   return (
-                    <tr key={r.id} className="hover:bg-[#FBF6EE]/60">
-                      <td className="px-4 py-3 font-bold text-[#6B1E2E]">
+                    <tr key={r.id} className="hover:bg-surface/60">
+                      <td className="px-4 py-3 font-bold text-brand-action">
                         {r.code}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-[#2A1B1E]">
+                        <p className="font-medium text-text-primary">
                           {r.guestFirst} {r.guestLast}
                         </p>
                         {r.guestPhone ? (
-                          <p className="text-xs text-[#5A4448]">
+                          <p className="text-xs text-text-secondary">
                             {r.guestPhone}
                           </p>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
                         <span className="font-semibold">Hab. {r.roomNumber}</span>
-                        <p className="text-xs text-[#5A4448]">{r.typeName}</p>
+                        <p className="text-xs text-text-secondary">{r.typeName}</p>
                       </td>
                       <td className="px-4 py-3 text-xs">
                         <p>{formatDateLima(r.checkIn)}</p>
-                        <p className="text-[#5A4448]">
+                        <p className="text-text-secondary">
                           al {formatDateLima(r.checkOut)} ({r.nights} n.)
                         </p>
                       </td>
@@ -396,7 +396,7 @@ async function ReservasListContent({
                         {CHANNEL_LABELS[r.channel]}
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <p className="font-semibold text-[#2A1B1E]">
+                        <p className="font-semibold text-text-primary">
                           {formatMoney(r.total)}
                         </p>
                         <p
@@ -424,7 +424,7 @@ async function ReservasListContent({
                       <td className="px-4 py-3 text-right">
                         <Link
                           href={`/panel/reservas/${r.id}`}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#6B1E2E] px-3 py-1 text-xs font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-brand-action px-3 py-1 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
                         >
                           Gestionar
                         </Link>
@@ -440,15 +440,15 @@ async function ReservasListContent({
 
       {/* Paginación */}
       {totalPages > 1 ? (
-        <div className="flex items-center justify-between rounded-xl border border-[#E6D9C7] bg-white px-4 py-3 text-sm">
-          <span className="text-xs text-[#5A4448]">
+        <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-white px-4 py-3 text-sm">
+          <span className="text-xs text-text-secondary">
             Página {currentPage} de {totalPages}
           </span>
           <div className="flex gap-2">
             {currentPage > 1 ? (
               <Link
                 href={buildPageHref(params, currentPage - 1)}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E6D9C7] px-3 py-1.5 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border-subtle px-3 py-1.5 text-xs font-medium text-brand-action hover:bg-surface"
               >
                 <ChevronLeft className="h-4 w-4" /> Anterior
               </Link>
@@ -456,7 +456,7 @@ async function ReservasListContent({
             {currentPage < totalPages ? (
               <Link
                 href={buildPageHref(params, currentPage + 1)}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E6D9C7] px-3 py-1.5 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border-subtle px-3 py-1.5 text-xs font-medium text-brand-action hover:bg-surface"
               >
                 Siguiente <ChevronRight className="h-4 w-4" />
               </Link>
@@ -483,7 +483,7 @@ export default function ReservasPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando reservas...
         </div>
       }

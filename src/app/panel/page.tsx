@@ -195,22 +195,22 @@ async function HoyContent({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">Resumen de Hoy</h1>
-          <p className="text-sm text-[#5A4448]">
+          <h1 className="text-2xl font-bold text-brand-deep">Resumen de Hoy</h1>
+          <p className="text-sm text-text-secondary">
             Operación diaria del hostal · {formatDateLima(today)} (hora Lima)
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/panel/calendario"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E6D9C7] bg-white px-4 py-2 text-sm font-semibold text-[#6B1E2E] transition hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border-subtle bg-white px-4 py-2 text-sm font-semibold text-brand-action transition hover:bg-surface"
           >
             <CalendarDays className="h-4 w-4" />
             Calendario
           </Link>
           <Link
             href="/panel/reservas/nueva"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#571724]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
           >
             <Plus className="h-4 w-4" />
             Nueva reserva
@@ -222,55 +222,55 @@ async function HoyContent({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <a
           href="#llegadas"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs transition hover:border-[#6B1E2E]/40"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs transition hover:border-brand-action/40"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5A4448]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Llegadas hoy
             </span>
-            <LogIn className="h-4 w-4 text-[#6B1E2E]" />
+            <LogIn className="h-4 w-4 text-brand-action" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-[#6B1E2E]">
+          <p className="mt-2 text-3xl font-bold text-brand-action">
             {arrivals.length}
           </p>
         </a>
 
         <a
           href="#salidas"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs transition hover:border-[#6B1E2E]/40"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs transition hover:border-brand-action/40"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5A4448]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Salidas hoy
             </span>
-            <LogOut className="h-4 w-4 text-[#C9A227]" />
+            <LogOut className="h-4 w-4 text-brand-deep" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-[#6B1E2E]">
+          <p className="mt-2 text-3xl font-bold text-brand-action">
             {departures.length}
           </p>
         </a>
 
         <a
           href="#en-casa"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs transition hover:border-[#6B1E2E]/40"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs transition hover:border-brand-action/40"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5A4448]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Huéspedes en casa
             </span>
-            <Users className="h-4 w-4 text-[#6B1E2E]" />
+            <Users className="h-4 w-4 text-brand-action" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-[#6B1E2E]">
+          <p className="mt-2 text-3xl font-bold text-brand-action">
             {inHouse.length}
           </p>
         </a>
 
         <Link
           href="/panel/whatsapp"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs transition hover:border-[#1A7F4B]/50"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs transition hover:border-[#1A7F4B]/50"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#5A4448]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               WhatsApp derivados
             </span>
             <MessageCircle className="h-4 w-4 text-[#1A7F4B]" />
@@ -282,15 +282,15 @@ async function HoyContent({
       </div>
 
       {/* Habitaciones por estado + acción rápida de limpieza */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
             <BedDouble className="h-4 w-4" />
             Habitaciones por estado
           </h2>
           <Link
             href="/panel/habitaciones"
-            className="text-xs font-semibold text-[#6B1E2E] hover:underline"
+            className="text-xs font-semibold text-brand-action hover:underline"
           >
             Ver las 12 habitaciones →
           </Link>
@@ -306,7 +306,7 @@ async function HoyContent({
           </Link>
           <Link
             href="/panel/habitaciones"
-            className="rounded-lg bg-[#6B1E2E]/10 p-3 text-[#6B1E2E] transition hover:bg-[#6B1E2E]/15"
+            className="rounded-lg bg-brand-action/10 p-3 text-brand-action transition hover:bg-brand-action/15"
           >
             <p className="text-xs font-medium">Ocupadas</p>
             <p className="text-2xl font-bold">{statusCounts.ocupada}</p>
@@ -328,8 +328,8 @@ async function HoyContent({
         </div>
 
         {cleaningRooms.length > 0 ? (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F1E8DA] pt-3">
-            <span className="text-xs font-medium text-[#5A4448]">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
+            <span className="text-xs font-medium text-text-secondary">
               Listas para habilitar:
             </span>
             {cleaningRooms.map((rm) => (
@@ -353,27 +353,27 @@ async function HoyContent({
         {/* Llegadas hoy */}
         <section
           id="llegadas"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
         >
-          <h2 className="text-base font-semibold text-[#6B1E2E]">
+          <h2 className="text-base font-semibold text-brand-deep">
             Llegadas programadas para hoy ({arrivals.length})
           </h2>
           {arrivals.length === 0 ? (
-            <p className="mt-3 text-sm text-[#5A4448]">
+            <p className="mt-3 text-sm text-text-secondary">
               No hay llegadas pendientes para hoy.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-[#F1E8DA]">
+            <ul className="mt-3 divide-y divide-border-subtle">
               {arrivals.map((item) => (
                 <li
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                 >
                   <div>
-                    <p className="font-semibold text-[#2A1B1E]">
+                    <p className="font-semibold text-text-primary">
                       Hab. {item.roomNumber} · {item.guestFirst} {item.guestLast}
                     </p>
-                    <p className="text-xs text-[#5A4448]">
+                    <p className="text-xs text-text-secondary">
                       {item.code} · {CHANNEL_LABELS[item.channel]}
                       {item.arrivalTime ? ` · Llegada ${item.arrivalTime}` : ""}
                     </p>
@@ -386,7 +386,7 @@ async function HoyContent({
                     </span>
                     <Link
                       href={`/panel/reservas/${item.id}#checkin`}
-                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[#6B1E2E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#571724]"
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-brand-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-action-hover"
                     >
                       Check-in
                     </Link>
@@ -400,17 +400,17 @@ async function HoyContent({
         {/* Salidas hoy */}
         <section
           id="salidas"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
         >
-          <h2 className="text-base font-semibold text-[#6B1E2E]">
+          <h2 className="text-base font-semibold text-brand-deep">
             Salidas programadas para hoy ({departures.length})
           </h2>
           {departures.length === 0 ? (
-            <p className="mt-3 text-sm text-[#5A4448]">
+            <p className="mt-3 text-sm text-text-secondary">
               No hay salidas pendientes para hoy.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-[#F1E8DA]">
+            <ul className="mt-3 divide-y divide-border-subtle">
               {departures.map((item) => {
                 const balance = computeReservationBalance(item.total, item.paid);
                 return (
@@ -419,11 +419,11 @@ async function HoyContent({
                     className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                   >
                     <div>
-                      <p className="font-semibold text-[#2A1B1E]">
+                      <p className="font-semibold text-text-primary">
                         Hab. {item.roomNumber} · {item.guestFirst}{" "}
                         {item.guestLast}
                       </p>
-                      <p className="text-xs text-[#5A4448]">
+                      <p className="text-xs text-text-secondary">
                         {item.code} ·{" "}
                         {balance > 0
                           ? `Saldo pendiente: ${formatMoney(balance)}`
@@ -432,7 +432,7 @@ async function HoyContent({
                     </div>
                     <Link
                       href={`/panel/reservas/${item.id}#checkout`}
-                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[#C9A227] px-3 py-1.5 text-xs font-semibold text-[#2A1B1E] hover:bg-[#b8921f]"
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-brand-light px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-brand-light/85"
                     >
                       Check-out
                     </Link>
@@ -444,24 +444,24 @@ async function HoyContent({
         </section>
 
         {/* Pendientes de verificar pago */}
-        <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
-            <Clock className="h-4 w-4 text-[#C9A227]" />
+        <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
+            <Clock className="h-4 w-4 text-brand-deep" />
             Pagos por verificar ({pendingPayments.length})
           </h2>
           {pendingPayments.length === 0 ? (
-            <p className="mt-3 text-sm text-[#5A4448]">
+            <p className="mt-3 text-sm text-text-secondary">
               No hay reservas esperando verificación de pago.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-[#F1E8DA]">
+            <ul className="mt-3 divide-y divide-border-subtle">
               {pendingPayments.slice(0, 6).map((item) => (
                 <li
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                 >
                   <div>
-                    <p className="flex flex-wrap items-center gap-1.5 font-semibold text-[#2A1B1E]">
+                    <p className="flex flex-wrap items-center gap-1.5 font-semibold text-text-primary">
                       <span>
                         {item.code} · {item.guestFirst} {item.guestLast}
                       </span>
@@ -471,7 +471,7 @@ async function HoyContent({
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-xs text-[#5A4448]">
+                    <p className="text-xs text-text-secondary">
                       Hab. {item.roomNumber} · Ingreso{" "}
                       {formatDateLima(item.checkIn)} · Adelanto{" "}
                       {formatMoney(item.deposit)}
@@ -479,7 +479,7 @@ async function HoyContent({
                   </div>
                   <Link
                     href={`/panel/reservas/${item.id}#pago`}
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#6B1E2E] px-3 py-1.5 text-xs font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-brand-action px-3 py-1.5 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
                   >
                     Verificar pago
                   </Link>
@@ -493,34 +493,34 @@ async function HoyContent({
         <div className="space-y-6">
           <section
             id="en-casa"
-            className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs"
+            className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
           >
-            <h2 className="text-base font-semibold text-[#6B1E2E]">
+            <h2 className="text-base font-semibold text-brand-deep">
               Huéspedes en casa ({inHouse.length})
             </h2>
             {inHouse.length === 0 ? (
-              <p className="mt-3 text-sm text-[#5A4448]">
+              <p className="mt-3 text-sm text-text-secondary">
                 No hay huéspedes alojados en este momento.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-[#F1E8DA]">
+              <ul className="mt-3 divide-y divide-border-subtle">
                 {inHouse.map((item) => (
                   <li
                     key={item.id}
                     className="flex items-center justify-between gap-2 py-2.5 text-sm"
                   >
                     <div>
-                      <p className="font-medium text-[#2A1B1E]">
+                      <p className="font-medium text-text-primary">
                         Hab. {item.roomNumber} · {item.guestFirst}{" "}
                         {item.guestLast}
                       </p>
-                      <p className="text-xs text-[#5A4448]">
+                      <p className="text-xs text-text-secondary">
                         {item.code} · Salida {formatDateLima(item.checkOut)}
                       </p>
                     </div>
                     <Link
                       href={`/panel/reservas/${item.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1E2E] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-action hover:underline"
                     >
                       Abrir <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -530,25 +530,25 @@ async function HoyContent({
             )}
           </section>
 
-          <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
+          <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
             <h2 className="flex items-center gap-2 text-base font-semibold text-[#1A7F4B]">
               <MessageCircle className="h-4 w-4" />
               Conversaciones derivadas ({handoffConvs.length})
             </h2>
             {handoffConvs.length === 0 ? (
-              <p className="mt-3 text-sm text-[#5A4448]">
+              <p className="mt-3 text-sm text-text-secondary">
                 No hay chats pendientes de atención manual.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-[#F1E8DA]">
+              <ul className="mt-3 divide-y divide-border-subtle">
                 {handoffConvs.map((conv) => (
                   <li
                     key={conv.id}
                     className="flex items-center justify-between gap-2 py-2.5 text-sm"
                   >
                     <div>
-                      <p className="font-medium text-[#2A1B1E]">{conv.phone}</p>
-                      <p className="text-xs text-[#5A4448]">
+                      <p className="font-medium text-text-primary">{conv.phone}</p>
+                      <p className="text-xs text-text-secondary">
                         {conv.lastMessageAt
                           ? `Último mensaje: ${formatDateTimeLima(conv.lastMessageAt)}`
                           : "Pendiente de atención"}
@@ -579,7 +579,7 @@ export default function PanelHoyPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando resumen del día...
         </div>
       }

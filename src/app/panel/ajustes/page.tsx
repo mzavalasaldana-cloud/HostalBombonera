@@ -49,10 +49,10 @@ async function AjustesContent() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#6B1E2E]">
+        <h1 className="text-2xl font-bold text-brand-deep">
           Ajustes del Hostal (Solo propietario)
         </h1>
-        <p className="text-sm text-[#5A4448]">
+        <p className="text-sm text-text-secondary">
           Configura metas de KPI, datos del establecimiento, horarios, tarifas y
           consulta usuarios del panel.
         </p>
@@ -92,7 +92,7 @@ export default function AjustesPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando ajustes...
         </div>
       }

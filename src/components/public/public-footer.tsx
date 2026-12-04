@@ -6,25 +6,25 @@ export async function PublicFooter() {
   const { info } = await getPublicHostelData();
 
   return (
-    <footer className="mt-auto border-t border-[#E6D9C7] bg-[#6B1E2E] text-[#FBF6EE]">
+    <footer className="mt-auto border-t border-border-subtle bg-brand-deep text-surface">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <h2 className="text-base font-bold text-white">{info.name}</h2>
-          <p className="mt-1 text-xs text-[#FBF6EE]/85">
+          <p className="mt-1 text-xs text-surface/90">
             “{info.slogan}”
           </p>
-          <p className="mt-3 flex items-start gap-2 text-xs text-[#FBF6EE]/90">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" />
+          <p className="mt-3 flex items-start gap-2 text-xs text-surface/90">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-light" />
             <span>{info.address}</span>
           </p>
-          <p className="mt-1.5 flex items-center gap-2 text-xs text-[#FBF6EE]/90">
-            <Phone className="h-4 w-4 shrink-0 text-[#C9A227]" />
+          <p className="mt-1.5 flex items-center gap-2 text-xs text-surface/90">
+            <Phone className="h-4 w-4 shrink-0 text-brand-light" />
             <span>{info.phoneDisplay} · Recepción 24 h</span>
           </p>
         </div>
 
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#C9A227]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
             Explorar
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
@@ -52,7 +52,7 @@ export async function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#C9A227]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
             Legal y consumidor
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
@@ -69,7 +69,7 @@ export async function PublicFooter() {
             <li>
               <Link
                 href="/libro-de-reclamaciones"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#C9A227] hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-brand-light hover:underline"
               >
                 <BookText className="h-4 w-4" />
                 Libro de Reclamaciones
@@ -79,16 +79,16 @@ export async function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#C9A227]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
             Reservas y gestión
           </h3>
-          <p className="mt-3 text-xs text-[#FBF6EE]/85">
+          <p className="mt-3 text-xs text-surface/90">
             Emitimos boleta y factura electrónica. Proyecto académico (UNT).
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/reservar"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#C9A227] px-4 py-2 text-xs font-bold text-[#2A1B1E] hover:bg-[#b8921f]"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-light px-4 py-2 text-xs font-bold text-brand-deep hover:bg-brand-light/90"
             >
               Reservar en línea
             </Link>
@@ -102,7 +102,7 @@ export async function PublicFooter() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#FBF6EE]/80">
+      <div className="border-t border-white/15 px-4 py-4 text-center text-xs text-surface/90">
         © 2026 {info.name} · RUC {info.ruc} (de ejemplo) · {info.email} (de
         ejemplo) · Chepén, La Libertad, Perú.
       </div>

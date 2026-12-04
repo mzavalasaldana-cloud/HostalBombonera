@@ -107,7 +107,7 @@ function UserRowActions({
         <button
           type="button"
           onClick={() => setShowPasswordForm((prev) => !prev)}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E6D9C7] px-2.5 py-1 text-xs font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1 text-xs font-semibold text-brand-action hover:bg-surface"
         >
           <KeyRound className="h-3.5 w-3.5" />
           Cambiar clave
@@ -117,7 +117,7 @@ function UserRowActions({
       {showPasswordForm ? (
         <form
           action={passAction}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E6D9C7] bg-[#FBF6EE] p-2.5"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border-subtle bg-surface p-2.5"
         >
           <input type="hidden" name="userId" value={user.id} />
           <label htmlFor={`pwd-${user.id}`} className="sr-only">
@@ -130,12 +130,12 @@ function UserRowActions({
             minLength={8}
             required
             placeholder="Nueva clave (mín. 8 caracteres)"
-            className="min-h-[36px] flex-1 rounded-md border border-[#E6D9C7] bg-white px-2.5 text-xs"
+            className="min-h-[36px] flex-1 rounded-md border border-border-subtle bg-white px-2.5 text-xs"
           />
           <button
             type="submit"
             disabled={passPending}
-            className="min-h-[36px] rounded-md bg-[#6B1E2E] px-3 py-1 text-xs font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+            className="min-h-[36px] rounded-md bg-brand-action px-3 py-1 text-xs font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
           >
             {passPending ? "Guardando..." : "Actualizar"}
           </button>
@@ -161,13 +161,13 @@ export function UsersManagementPanel({
   );
 
   return (
-    <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs space-y-5">
+    <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs space-y-5">
       <div>
-        <h2 className="flex items-center gap-2 text-base font-bold text-[#6B1E2E]">
-          <Users className="h-4 w-4 text-[#C9A227]" />
+        <h2 className="flex items-center gap-2 text-base font-bold text-brand-deep">
+          <Users className="h-4 w-4 text-brand-deep" />
           Gestión de usuarios del sistema ({usersList.length})
         </h2>
-        <p className="mt-1 text-xs text-[#5A4448]">
+        <p className="mt-1 text-xs text-text-secondary">
           Crea cuentas nuevas para recepción o propietario, cambia contraseñas o
           desactiva accesos. Todas las acciones quedan en el registro de
           auditoría.
@@ -176,12 +176,12 @@ export function UsersManagementPanel({
 
       <form
         action={createAction}
-        className="grid gap-3 rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] p-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="grid gap-3 rounded-xl border border-border-subtle bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5"
       >
         <div>
           <label
             htmlFor="new-user-name"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Nombre completo
           </label>
@@ -192,14 +192,14 @@ export function UsersManagementPanel({
             required
             minLength={2}
             placeholder="Ej. Ana Torres"
-            className="min-h-[40px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+            className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="new-user-email"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Correo
           </label>
@@ -209,14 +209,14 @@ export function UsersManagementPanel({
             type="email"
             required
             placeholder="usuario@bombonera.test"
-            className="min-h-[40px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+            className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           />
         </div>
 
         <div>
           <label
             htmlFor="new-user-role"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Rol
           </label>
@@ -224,7 +224,7 @@ export function UsersManagementPanel({
             id="new-user-role"
             name="role"
             defaultValue="recepcion"
-            className="min-h-[40px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+            className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           >
             <option value="recepcion">Recepción</option>
             <option value="propietario">Propietario</option>
@@ -234,7 +234,7 @@ export function UsersManagementPanel({
         <div>
           <label
             htmlFor="new-user-password"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Contraseña inicial
           </label>
@@ -245,7 +245,7 @@ export function UsersManagementPanel({
             required
             minLength={8}
             placeholder="Mín. 8 caracteres"
-            className="min-h-[40px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm"
+            className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           />
         </div>
 
@@ -253,7 +253,7 @@ export function UsersManagementPanel({
           <button
             type="submit"
             disabled={createPending}
-            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
           >
             <UserPlus className="h-4 w-4" />
             {createPending ? "Creando..." : "Crear usuario"}
@@ -265,7 +265,7 @@ export function UsersManagementPanel({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#E6D9C7] text-xs uppercase text-[#5A4448]">
+            <tr className="border-b border-border-subtle text-xs uppercase text-text-secondary">
               <th className="py-2 pr-4">Nombre</th>
               <th className="py-2 pr-4">Correo</th>
               <th className="py-2 pr-4">Rol</th>
@@ -273,19 +273,19 @@ export function UsersManagementPanel({
               <th className="py-2">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F1E8DA]">
+          <tbody className="divide-y divide-border-subtle">
             {usersList.map((u) => (
               <tr key={u.id} className="align-top">
                 <td className="py-3 pr-4 font-medium">
                   {u.name}
                   {u.id === currentUserId ? (
-                    <span className="ml-1.5 rounded bg-[#FBF6EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B1E2E]">
+                    <span className="ml-1.5 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-brand-action">
                       Tu sesión
                     </span>
                   ) : null}
                 </td>
                 <td className="py-3 pr-4 text-xs">{u.email}</td>
-                <td className="py-3 pr-4 text-xs font-semibold uppercase text-[#6B1E2E]">
+                <td className="py-3 pr-4 text-xs font-semibold uppercase text-brand-action">
                   {u.role}
                 </td>
                 <td className="py-3 pr-4 text-xs">

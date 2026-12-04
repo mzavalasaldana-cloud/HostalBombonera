@@ -8,12 +8,12 @@ export default function NuevoHuespedPage() {
       <div>
         <Link
           href="/panel/huespedes"
-          className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B1E2E] hover:underline"
+          className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-brand-action hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Volver a huéspedes
         </Link>
-        <h1 className="text-2xl font-bold text-[#6B1E2E]">Nuevo huésped</h1>
-        <p className="text-sm text-[#5A4448]">
+        <h1 className="text-2xl font-bold text-brand-deep">Nuevo huésped</h1>
+        <p className="text-sm text-text-secondary">
           Al ingresar el celular se verifica si ya existe en el sistema para
           evitar registros duplicados.
         </p>

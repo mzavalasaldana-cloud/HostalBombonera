@@ -16,10 +16,10 @@ export default async function LibroReclamacionesPage() {
     <PublicShell>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
         <div>
-          <h1 className="text-3xl font-bold text-[#6B1E2E]">
+          <h1 className="text-3xl font-bold text-brand-deep">
             Libro de Reclamaciones Virtual
           </h1>
-          <p className="mt-2 text-sm text-[#4B363A]">
+          <p className="mt-2 text-sm text-text-primary">
             {info.name} · RUC {info.ruc} (dato de ejemplo) · {info.address}.
             Conforme al Código de Protección y Defensa del Consumidor (Ley N.°
             29571).

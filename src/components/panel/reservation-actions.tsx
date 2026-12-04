@@ -117,10 +117,10 @@ export function ReservationActions({
       {canPay ? (
         <section
           id="pago"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
         >
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
-            <CreditCard className="h-4 w-4 text-[#C9A227]" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
+            <CreditCard className="h-4 w-4 text-brand-deep" />
             {status === "pendiente_pago"
               ? "Verificar / Registrar abono"
               : "Registrar pago adicional"}
@@ -132,7 +132,7 @@ export function ReservationActions({
             <div>
               <label
                 htmlFor="pay-amount"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Monto (S/) *
               </label>
@@ -144,14 +144,14 @@ export function ReservationActions({
                 min="0.10"
                 required
                 defaultValue={suggestedPayment.toFixed(2)}
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
 
             <div>
               <label
                 htmlFor="pay-method"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Método *
               </label>
@@ -159,7 +159,7 @@ export function ReservationActions({
                 id="pay-method"
                 name="method"
                 defaultValue="yape"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
               >
                 <option value="yape">Yape</option>
                 <option value="plin">Plin</option>
@@ -172,7 +172,7 @@ export function ReservationActions({
             <div>
               <label
                 htmlFor="pay-ref"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Referencia / Operación
               </label>
@@ -181,7 +181,7 @@ export function ReservationActions({
                 name="reference"
                 type="text"
                 placeholder="Ej. YAPE-849201"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
 
@@ -189,7 +189,7 @@ export function ReservationActions({
               <button
                 type="submit"
                 disabled={payPending}
-                className="min-h-[44px] rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+                className="min-h-[44px] rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
               >
                 {payPending
                   ? "Registrando..."
@@ -207,13 +207,13 @@ export function ReservationActions({
       {canCheckIn ? (
         <section
           id="checkin"
-          className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
         >
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
             <LogIn className="h-4 w-4" />
             Check-in (Ingreso del huésped)
           </h2>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             Solicita y valida el documento de identidad antes de entregar la
             llave.
           </p>
@@ -223,7 +223,7 @@ export function ReservationActions({
             <div>
               <label
                 htmlFor="docType"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Tipo documento *
               </label>
@@ -231,7 +231,7 @@ export function ReservationActions({
                 id="docType"
                 name="docType"
                 defaultValue={guestDocType ?? "DNI"}
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
               >
                 <option value="DNI">DNI</option>
                 <option value="CE">Carnet de Extranjería</option>
@@ -242,7 +242,7 @@ export function ReservationActions({
             <div>
               <label
                 htmlFor="docNumber"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Número de documento *
               </label>
@@ -253,7 +253,7 @@ export function ReservationActions({
                 required
                 defaultValue={guestDocNumber ?? ""}
                 placeholder="8 dígitos (DNI)"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
 
@@ -261,7 +261,7 @@ export function ReservationActions({
               <button
                 type="submit"
                 disabled={inPending}
-                className="min-h-[44px] w-full rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+                className="min-h-[44px] w-full rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
               >
                 {inPending ? "Procesando..." : "Confirmar Check-in"}
               </button>
@@ -275,13 +275,13 @@ export function ReservationActions({
       {canCheckOut ? (
         <section
           id="checkout"
-          className="rounded-xl border border-[#C9A227]/60 bg-white p-5 shadow-xs"
+          className="rounded-xl border border-brand-light/60 bg-white p-5 shadow-xs"
         >
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
-            <LogOut className="h-4 w-4 text-[#C9A227]" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
+            <LogOut className="h-4 w-4 text-brand-deep" />
             Check-out (Salida del huésped)
           </h2>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             Exige saldo en cero. Al completar, la habitación pasa a limpieza y se
             suma 1 estancia al huésped.
           </p>
@@ -306,7 +306,7 @@ export function ReservationActions({
                     onChange={(e) =>
                       setPayRemainingOnCheckout(e.target.checked)
                     }
-                    className="h-4 w-4 accent-[#6B1E2E]"
+                    className="h-4 w-4 accent-brand-action"
                   />
                   Registrar el pago del saldo ahora para completar el check-out
                 </label>
@@ -377,7 +377,7 @@ export function ReservationActions({
             <button
               type="submit"
               disabled={outPending}
-              className="min-h-[44px] rounded-lg bg-[#C9A227] px-5 py-2 text-sm font-semibold text-[#2A1B1E] hover:bg-[#b8921f] disabled:opacity-60"
+              className="min-h-[44px] rounded-lg bg-brand-light px-5 py-2 text-sm font-semibold text-text-primary hover:bg-brand-light/85 disabled:opacity-60"
             >
               {outPending ? "Finalizando..." : "Completar Check-out"}
             </button>
@@ -388,12 +388,12 @@ export function ReservationActions({
 
       {/* 4. Cambiar habitación */}
       {canChangeRoom ? (
-        <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B1E2E]">
+        <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-brand-deep">
             <ArrowLeftRight className="h-4 w-4" />
             Cambiar habitación
           </h2>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             La base de datos impide reasignar a una habitación que tenga cruce en
             estas fechas.
           </p>
@@ -404,7 +404,7 @@ export function ReservationActions({
               aria-label="Nueva habitación"
               defaultValue=""
               required
-              className="min-h-[44px] flex-1 rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[44px] flex-1 rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
             >
               <option value="" disabled>
                 Selecciona nueva habitación...
@@ -420,7 +420,7 @@ export function ReservationActions({
             <button
               type="submit"
               disabled={roomPending}
-              className="min-h-[44px] rounded-lg border border-[#6B1E2E] px-4 py-2 text-sm font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white disabled:opacity-60"
+              className="min-h-[44px] rounded-lg border border-brand-action px-4 py-2 text-sm font-semibold text-brand-action hover:bg-brand-action hover:text-white disabled:opacity-60"
             >
               {roomPending ? "Cambiando..." : "Reasignar habitación"}
             </button>
@@ -436,7 +436,7 @@ export function ReservationActions({
             <Ban className="h-4 w-4" />
             Anular reserva o marcar No Show
           </h2>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             No se eliminan registros; la anulación requiere motivo y queda en
             auditoría.
           </p>
@@ -445,7 +445,7 @@ export function ReservationActions({
             <div>
               <label
                 htmlFor="targetStatus"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Acción *
               </label>
@@ -453,7 +453,7 @@ export function ReservationActions({
                 id="targetStatus"
                 name="targetStatus"
                 defaultValue="cancelada"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-red-600"
               >
                 <option value="cancelada">Cancelar reserva</option>
                 <option value="no_show">Marcar No Show</option>
@@ -463,7 +463,7 @@ export function ReservationActions({
             <div className="sm:col-span-2">
               <label
                 htmlFor="reason"
-                className="mb-1 block text-xs font-medium text-[#5A4448]"
+                className="mb-1 block text-xs font-medium text-text-secondary"
               >
                 Motivo obligatorio *
               </label>
@@ -474,7 +474,7 @@ export function ReservationActions({
                 required
                 minLength={3}
                 placeholder="Ej. Huésped reprogramó viaje / No se presentó"
-                className="min-h-[44px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-red-600"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-red-600"
               />
             </div>
 

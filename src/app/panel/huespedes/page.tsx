@@ -133,8 +133,8 @@ async function HuespedesListContent({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">Huéspedes (CRM)</h1>
-          <p className="text-sm text-[#5A4448]">
+          <h1 className="text-2xl font-bold text-brand-deep">Huéspedes (CRM)</h1>
+          <p className="text-sm text-text-secondary">
             {filteredGuests.length} huésped(es) · Programa de cliente frecuente
             (5+ estancias) y consentimientos Ley N.° 29733.
           </p>
@@ -151,7 +151,7 @@ async function HuespedesListContent({
           {session.role === "propietario" ? (
             <Link
               href="/panel/huespedes/duplicados"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E6D9C7] bg-white px-4 py-2 text-sm font-semibold text-[#6B1E2E] transition hover:bg-[#FBF6EE]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border-subtle bg-white px-4 py-2 text-sm font-semibold text-brand-action transition hover:bg-surface"
             >
               <GitMerge className="h-4 w-4" />
               Duplicados
@@ -159,7 +159,7 @@ async function HuespedesListContent({
           ) : null}
           <Link
             href="/panel/huespedes/nuevo"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#571724]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
           >
             <Plus className="h-4 w-4" />
             Nuevo huésped
@@ -171,24 +171,24 @@ async function HuespedesListContent({
       <form
         method="GET"
         action="/panel/huespedes"
-        className="grid gap-3 rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-6"
+        className="grid gap-3 rounded-xl border border-border-subtle bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-6"
       >
         <div className="lg:col-span-2">
           <label
             htmlFor="q"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Buscar (nombre, celular o documento)
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B1E2E]/60" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
             <input
               id="q"
               name="q"
               type="search"
               defaultValue={q}
               placeholder="Ej. Quispe, +519..."
-              className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] pl-9 pr-3 text-sm outline-none focus:border-[#6B1E2E]"
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle pl-9 pr-3 text-sm outline-none focus:border-brand-action"
             />
           </div>
         </div>
@@ -196,7 +196,7 @@ async function HuespedesListContent({
         <div>
           <label
             htmlFor="segment"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Segmento
           </label>
@@ -204,7 +204,7 @@ async function HuespedesListContent({
             id="segment"
             name="segment"
             defaultValue={segmentFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             {VALID_SEGMENTS.map((seg) => (
@@ -218,7 +218,7 @@ async function HuespedesListContent({
         <div>
           <label
             htmlFor="channel"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Canal de origen
           </label>
@@ -226,7 +226,7 @@ async function HuespedesListContent({
             id="channel"
             name="channel"
             defaultValue={channelFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             {VALID_CHANNELS.map((ch) => (
@@ -240,7 +240,7 @@ async function HuespedesListContent({
         <div>
           <label
             htmlFor="frequent"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Fidelización
           </label>
@@ -248,7 +248,7 @@ async function HuespedesListContent({
             id="frequent"
             name="frequent"
             defaultValue={frequentFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             <option value="si">Solo frecuentes (5+)</option>
@@ -259,7 +259,7 @@ async function HuespedesListContent({
         <div>
           <label
             htmlFor="promo"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Promociones
           </label>
@@ -267,7 +267,7 @@ async function HuespedesListContent({
             id="promo"
             name="promo"
             defaultValue={promoFilter ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-2.5 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-2.5 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Todos</option>
             <option value="vigente">Consentimiento vigente</option>
@@ -278,13 +278,13 @@ async function HuespedesListContent({
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
           <button
             type="submit"
-            className="min-h-[42px] rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+            className="min-h-[42px] rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             Filtrar
           </button>
           <Link
             href="/panel/huespedes"
-            className="inline-flex min-h-[42px] items-center rounded-lg border border-[#E6D9C7] px-4 py-2 text-sm font-medium text-[#5A4448] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[42px] items-center rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface"
           >
             Limpiar
           </Link>
@@ -292,7 +292,7 @@ async function HuespedesListContent({
       </form>
 
       {filteredGuests.length === 0 ? (
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-center text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-center text-sm text-text-secondary">
           No hay huéspedes que coincidan con los filtros seleccionados.
         </div>
       ) : (
@@ -306,26 +306,26 @@ async function HuespedesListContent({
                 <Link
                   key={g.id}
                   href={`/panel/huespedes/${g.id}`}
-                  className="block rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs transition hover:border-[#6B1E2E]/40"
+                  className="block rounded-xl border border-border-subtle bg-white p-4 shadow-xs transition hover:border-brand-action/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-bold text-[#6B1E2E]">
+                      <p className="font-bold text-brand-action">
                         {g.firstName} {g.lastName}
                       </p>
-                      <p className="text-xs text-[#5A4448]">
+                      <p className="text-xs text-text-secondary">
                         {g.phone ?? "Sin celular"} · {SEGMENT_LABELS[g.segment]}{" "}
                         · {CHANNEL_LABELS[g.sourceChannel]}
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#FBF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#6B1E2E]">
+                    <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand-action">
                       {g.staysCount} est.
                     </span>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
                     {g.isFrequent ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A227]/20 px-2 py-0.5 font-semibold text-[#6B1E2E]">
-                        <Star className="h-3 w-3 text-[#C9A227]" /> Frecuente
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-light/20 px-2 py-0.5 font-semibold text-brand-action">
+                        <Star className="h-3 w-3 text-brand-deep" /> Frecuente
                       </span>
                     ) : null}
                     {availableBenefits > 0 ? (
@@ -345,10 +345,10 @@ async function HuespedesListContent({
           </div>
 
           {/* Tabla escritorio */}
-          <div className="hidden overflow-x-auto rounded-xl border border-[#E6D9C7] bg-white shadow-xs md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-border-subtle bg-white shadow-xs md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E6D9C7] bg-[#FBF6EE] text-xs font-semibold uppercase text-[#5A4448]">
+                <tr className="border-b border-border-subtle bg-surface text-xs font-semibold uppercase text-text-secondary">
                   <th className="px-4 py-3">Huésped</th>
                   <th className="px-4 py-3">Celular / Doc.</th>
                   <th className="px-4 py-3">Segmento / Canal</th>
@@ -357,20 +357,20 @@ async function HuespedesListContent({
                   <th className="px-4 py-3 text-right">Ficha</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1E8DA]">
+              <tbody className="divide-y divide-border-subtle">
                 {filteredGuests.map((g) => {
                   const hasPromo = activePromoSet.has(g.id);
                   const availableBenefits = benefitCountByGuest.get(g.id) ?? 0;
                   return (
-                    <tr key={g.id} className="hover:bg-[#FBF6EE]/60">
+                    <tr key={g.id} className="hover:bg-surface/60">
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-[#2A1B1E]">
+                          <span className="font-semibold text-text-primary">
                             {g.firstName} {g.lastName}
                           </span>
                           {g.isFrequent ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A227]/20 px-2 py-0.5 text-[11px] font-bold text-[#6B1E2E]">
-                              <Star className="h-3 w-3 text-[#C9A227]" />{" "}
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-light/20 px-2 py-0.5 text-[11px] font-bold text-brand-action">
+                              <Star className="h-3 w-3 text-brand-deep" />{" "}
                               Frecuente
                             </span>
                           ) : null}
@@ -382,10 +382,10 @@ async function HuespedesListContent({
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs">
-                        <p className="font-medium text-[#2A1B1E]">
+                        <p className="font-medium text-text-primary">
                           {g.phone ?? "—"}
                         </p>
-                        <p className="text-[#5A4448]">
+                        <p className="text-text-secondary">
                           {g.docType && g.docNumber
                             ? `${g.docType}: ${g.docNumber}`
                             : "Sin documento"}
@@ -395,11 +395,11 @@ async function HuespedesListContent({
                         <p className="font-medium">
                           {SEGMENT_LABELS[g.segment]}
                         </p>
-                        <p className="text-[#5A4448]">
+                        <p className="text-text-secondary">
                           {CHANNEL_LABELS[g.sourceChannel]}
                         </p>
                       </td>
-                      <td className="px-4 py-3 font-semibold text-[#6B1E2E]">
+                      <td className="px-4 py-3 font-semibold text-brand-action">
                         {g.staysCount}
                       </td>
                       <td className="px-4 py-3">
@@ -416,7 +416,7 @@ async function HuespedesListContent({
                       <td className="px-4 py-3 text-right">
                         <Link
                           href={`/panel/huespedes/${g.id}`}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[#6B1E2E] px-3 py-1 text-xs font-semibold text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-white"
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-brand-action px-3 py-1 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
                         >
                           Ver ficha
                         </Link>
@@ -447,7 +447,7 @@ export default function HuespedesPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando lista de huéspedes...
         </div>
       }

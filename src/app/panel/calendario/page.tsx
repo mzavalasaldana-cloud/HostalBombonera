@@ -17,9 +17,9 @@ import { RESERVATION_STATUS_LABELS } from "@/lib/ui-labels";
 const CALENDAR_DAYS = 14;
 
 const BLOCK_COLORS: Record<string, string> = {
-  en_casa: "bg-[#6B1E2E] text-white hover:bg-[#571724]",
+  en_casa: "bg-brand-action text-white hover:bg-brand-action-hover",
   confirmada: "bg-emerald-600 text-white hover:bg-emerald-700",
-  pendiente_pago: "bg-amber-500 text-[#2A1B1E] hover:bg-amber-600",
+  pendiente_pago: "bg-amber-500 text-text-primary hover:bg-amber-600",
   finalizada: "bg-stone-300 text-stone-800 hover:bg-stone-400",
 };
 
@@ -106,10 +106,10 @@ async function CalendarioContent({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">
+          <h1 className="text-2xl font-bold text-brand-deep">
             Calendario (14 días)
           </h1>
-          <p className="text-sm text-[#5A4448]">
+          <p className="text-sm text-text-secondary">
             Del {formatDateLima(windowStart)} al{" "}
             {formatDateLima(addDaysISO(windowEnd, -1))} · Toca una celda libre
             para crear reserva o un bloque para abrirla.
@@ -119,28 +119,28 @@ async function CalendarioContent({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/panel/calendario?start=${prevWeek}`}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#E6D9C7] bg-white px-3 py-2 text-sm font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-border-subtle bg-white px-3 py-2 text-sm font-medium text-brand-action hover:bg-surface"
           >
             <ChevronLeft className="h-4 w-4" />
             Semana ant.
           </Link>
           <Link
             href={`/panel/calendario?start=${today}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E6D9C7] bg-white px-3 py-2 text-sm font-semibold text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 py-2 text-sm font-semibold text-brand-action hover:bg-surface"
           >
             <Calendar className="h-4 w-4" />
             Hoy
           </Link>
           <Link
             href={`/panel/calendario?start=${nextWeek}`}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#E6D9C7] bg-white px-3 py-2 text-sm font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-border-subtle bg-white px-3 py-2 text-sm font-medium text-brand-action hover:bg-surface"
           >
             Semana sig.
             <ChevronRight className="h-4 w-4" />
           </Link>
           <Link
             href="/panel/reservas/nueva"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             <Plus className="h-4 w-4" />
             Nueva reserva
@@ -149,9 +149,9 @@ async function CalendarioContent({
       </div>
 
       {/* Leyenda */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E6D9C7] bg-white px-4 py-2.5 text-xs font-medium">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-white px-4 py-2.5 text-xs font-medium">
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-[#6B1E2E]" /> En casa
+          <span className="h-3 w-3 rounded bg-brand-action" /> En casa
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded bg-emerald-600" /> Confirmada
@@ -165,11 +165,11 @@ async function CalendarioContent({
       </div>
 
       {/* Cuadrícula horizontalmente desplazable */}
-      <div className="overflow-x-auto rounded-xl border border-[#E6D9C7] bg-white shadow-xs">
+      <div className="overflow-x-auto rounded-xl border border-border-subtle bg-white shadow-xs">
         <table className="w-full min-w-[960px] border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#E6D9C7] bg-[#FBF6EE]">
-              <th className="sticky left-0 z-10 w-36 border-r border-[#E6D9C7] bg-[#FBF6EE] px-3 py-3 text-left font-semibold text-[#6B1E2E]">
+            <tr className="border-b border-border-subtle bg-surface">
+              <th className="sticky left-0 z-10 w-36 border-r border-border-subtle bg-surface px-3 py-3 text-left font-semibold text-brand-action">
                 Habitación
               </th>
               {days.map((day) => {
@@ -178,10 +178,10 @@ async function CalendarioContent({
                 return (
                   <th
                     key={day}
-                    className={`min-w-[64px] border-r border-[#F1E8DA] px-1.5 py-2 text-center font-medium ${
+                    className={`min-w-[64px] border-r border-border-subtle px-1.5 py-2 text-center font-medium ${
                       isToday
-                        ? "bg-[#6B1E2E]/10 font-bold text-[#6B1E2E]"
-                        : "text-[#5A4448]"
+                        ? "bg-brand-action/10 font-bold text-brand-action"
+                        : "text-text-secondary"
                     }`}
                   >
                     <div className="text-[10px] uppercase">
@@ -196,7 +196,7 @@ async function CalendarioContent({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#F1E8DA]">
+          <tbody className="divide-y divide-border-subtle">
             {allRooms.map((room) => {
               const roomRes = byRoom.get(room.id) ?? [];
               const cells: React.ReactNode[] = [];
@@ -225,7 +225,7 @@ async function CalendarioContent({
                     <td
                       key={`${room.id}-${day}`}
                       colSpan={span}
-                      className="border-r border-[#F1E8DA] p-1 align-middle"
+                      className="border-r border-border-subtle p-1 align-middle"
                     >
                       <Link
                         href={`/panel/reservas/${matching.id}`}
@@ -248,8 +248,8 @@ async function CalendarioContent({
                   cells.push(
                     <td
                       key={`${room.id}-${day}`}
-                      className={`border-r border-[#F1E8DA] p-1 text-center ${
-                        isToday ? "bg-[#6B1E2E]/[0.03]" : ""
+                      className={`border-r border-border-subtle p-1 text-center ${
+                        isToday ? "bg-brand-action/[0.03]" : ""
                       }`}
                     >
                       {room.status === "mantenimiento" ? (
@@ -264,7 +264,7 @@ async function CalendarioContent({
                           href={`/panel/reservas/nueva?roomId=${room.id}&checkIn=${day}`}
                           aria-label={`Nueva reserva en habitación ${room.number} el ${formatDateLima(day)}`}
                           title={`Reservar Hab. ${room.number} desde ${formatDateLima(day)}`}
-                          className="flex min-h-[38px] w-full items-center justify-center rounded-md text-transparent transition hover:bg-[#C9A227]/25 hover:text-[#6B1E2E]"
+                          className="flex min-h-[38px] w-full items-center justify-center rounded-md text-transparent transition hover:bg-brand-light/25 hover:text-brand-action"
                         >
                           +
                         </Link>
@@ -276,16 +276,16 @@ async function CalendarioContent({
               }
 
               return (
-                <tr key={room.id} className="hover:bg-[#FBF6EE]/60">
+                <tr key={room.id} className="hover:bg-surface/60">
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 border-r border-[#E6D9C7] bg-white px-3 py-2 text-left"
+                    className="sticky left-0 z-10 border-r border-border-subtle bg-white px-3 py-2 text-left"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[#6B1E2E]">
+                      <span className="font-bold text-brand-action">
                         Hab. {room.number}
                       </span>
-                      <span className="rounded bg-[#FBF6EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#5A4448]">
+                      <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-text-secondary">
                         {room.typeCode}
                       </span>
                     </div>
@@ -318,7 +318,7 @@ export default function CalendarioPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando calendario...
         </div>
       }

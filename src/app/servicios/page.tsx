@@ -60,10 +60,10 @@ export default function ServiciosPage() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <h1 className="text-3xl font-bold text-[#6B1E2E]">
+        <h1 className="text-3xl font-bold text-brand-deep">
           Servicios incluidos
         </h1>
-        <p className="mt-2 text-sm text-[#4B363A]">
+        <p className="mt-2 text-sm text-text-primary">
           Todo lo necesario para descansar o trabajar en Chepén sin cargos
           adicionales.
         </p>
@@ -72,12 +72,12 @@ export default function ServiciosPage() {
           <ReferentialPhoto
             src="/fotos/cochera.jpg"
             alt="Cochera gratuita referencial del Hostal La Bombonera"
-            className="h-52 w-full rounded-2xl border border-[#E6D9C7]"
+            className="h-52 w-full rounded-2xl border border-border-subtle"
           />
           <ReferentialPhoto
             src="/fotos/recepcion.jpg"
             alt="Recepción 24 horas referencial del Hostal La Bombonera"
-            className="h-52 w-full rounded-2xl border border-[#E6D9C7]"
+            className="h-52 w-full rounded-2xl border border-border-subtle"
           />
         </div>
 
@@ -87,15 +87,15 @@ export default function ServiciosPage() {
             return (
               <article
                 key={svc.title}
-                className="rounded-2xl border border-[#E6D9C7] bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-border-subtle bg-white p-6 shadow-xs"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B1E2E] text-[#C9A227]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-action text-brand-deep">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h2 className="mt-4 text-lg font-bold text-[#6B1E2E]">
+                <h2 className="mt-4 text-lg font-bold text-brand-deep">
                   {svc.title}
                 </h2>
-                <p className="mt-1.5 text-sm text-[#4B363A]">{svc.desc}</p>
+                <p className="mt-1.5 text-sm text-text-primary">{svc.desc}</p>
               </article>
             );
           })}
@@ -104,7 +104,7 @@ export default function ServiciosPage() {
         <div className="mt-10 text-center">
           <Link
             href="/reservar"
-            className="inline-flex min-h-[48px] items-center rounded-lg bg-[#6B1E2E] px-6 py-3 text-sm font-semibold text-white hover:bg-[#571724]"
+            className="inline-flex min-h-[48px] items-center rounded-lg bg-brand-action px-6 py-3 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             Ver disponibilidad y reservar
           </Link>

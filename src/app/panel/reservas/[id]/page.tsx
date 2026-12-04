@@ -104,12 +104,12 @@ async function ReservaDetailContent({
         <div>
           <Link
             href="/panel/reservas"
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B1E2E] hover:underline"
+            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-brand-action hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Volver a reservas
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-[#6B1E2E]">
+            <h1 className="text-2xl font-bold text-brand-deep">
               Reserva {reservation.code}
             </h1>
             <span
@@ -124,13 +124,13 @@ async function ReservaDetailContent({
               </span>
             ) : null}
           </div>
-          <p className="text-sm text-[#5A4448]">
+          <p className="text-sm text-text-secondary">
             Habitación {room.number} ({roomType.name}) · Piso {room.floor}
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E6D9C7] bg-white px-4 py-3 text-right">
-          <p className="text-xs text-[#5A4448]">Saldo pendiente</p>
+        <div className="rounded-xl border border-border-subtle bg-white px-4 py-3 text-right">
+          <p className="text-xs text-text-secondary">Saldo pendiente</p>
           <p
             className={`text-xl font-bold ${
               balance > 0 ? "text-amber-700" : "text-emerald-700"
@@ -143,15 +143,15 @@ async function ReservaDetailContent({
 
       {/* Tarjetas de resumen */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-text-secondary">
             Estancia
           </p>
-          <p className="mt-2 text-sm font-semibold text-[#2A1B1E]">
+          <p className="mt-2 text-sm font-semibold text-text-primary">
             {formatDateLima(reservation.checkIn)} →{" "}
             {formatDateLima(reservation.checkOut)}
           </p>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             {reservation.nights} noche{reservation.nights === 1 ? "" : "s"} ·{" "}
             {reservation.adults} adulto{reservation.adults === 1 ? "" : "s"}
             {reservation.children > 0
@@ -159,50 +159,50 @@ async function ReservaDetailContent({
               : ""}
           </p>
           {reservation.arrivalTime ? (
-            <p className="mt-1 text-xs text-[#5A4448]">
+            <p className="mt-1 text-xs text-text-secondary">
               Llegada estimada: {reservation.arrivalTime}
             </p>
           ) : null}
         </div>
 
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-text-secondary">
             Huésped
           </p>
-          <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-[#2A1B1E]">
+          <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-text-primary">
             {guest.firstName} {guest.lastName}
             {guest.isFrequent ? (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C9A227]/20 px-2 py-0.5 text-[10px] font-bold text-[#6B1E2E]">
-                <Star className="h-3 w-3 text-[#C9A227]" /> Frecuente
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-light/20 px-2 py-0.5 text-[10px] font-bold text-brand-action">
+                <Star className="h-3 w-3 text-brand-deep" /> Frecuente
               </span>
             ) : null}
           </p>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             {guest.phone ?? "Sin celular"} ·{" "}
             {guest.docType && guest.docNumber
               ? `${guest.docType}: ${guest.docNumber}`
               : "Documento pendiente"}
           </p>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             Estancias completadas: {guest.staysCount}
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-text-secondary">
             Montos y origen
           </p>
           <p className="mt-2 text-sm">
             Total:{" "}
-            <strong className="text-[#6B1E2E]">
+            <strong className="text-brand-action">
               {formatMoney(reservation.total)}
             </strong>
           </p>
-          <p className="text-xs text-[#5A4448]">
+          <p className="text-xs text-text-secondary">
             Pagado: {formatMoney(reservation.paid)} · Adelanto ref.:{" "}
             {formatMoney(reservation.deposit)}
           </p>
-          <p className="mt-1 text-xs text-[#5A4448]">
+          <p className="mt-1 text-xs text-text-secondary">
             Canal: {CHANNEL_LABELS[reservation.channel]} ·{" "}
             {reservation.invoiceType === "factura"
               ? `Factura (${reservation.ruc ?? "-"})`
@@ -212,8 +212,8 @@ async function ReservaDetailContent({
       </div>
 
       {reservation.notes ? (
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-4 text-sm text-[#4B363A]">
-          <strong className="text-xs uppercase text-[#5A4448]">Notas:</strong>
+        <div className="rounded-xl border border-border-subtle bg-white p-4 text-sm text-text-primary">
+          <strong className="text-xs uppercase text-text-secondary">Notas:</strong>
           <p className="mt-1 whitespace-pre-line">{reservation.notes}</p>
         </div>
       ) : null}
@@ -238,19 +238,19 @@ async function ReservaDetailContent({
       />
 
       {/* Historial de pagos (sin botón borrar según SPEC §6.10) */}
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-        <h2 className="text-base font-semibold text-[#6B1E2E]">
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-brand-deep">
           Pagos registrados ({paymentRows.length})
         </h2>
         {paymentRows.length === 0 ? (
-          <p className="mt-2 text-sm text-[#5A4448]">
+          <p className="mt-2 text-sm text-text-secondary">
             Aún no hay pagos registrados para esta reserva.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E6D9C7] text-xs uppercase text-[#5A4448]">
+                <tr className="border-b border-border-subtle text-xs uppercase text-text-secondary">
                   <th className="py-2 pr-4">Fecha y hora</th>
                   <th className="py-2 pr-4">Método</th>
                   <th className="py-2 pr-4">Referencia</th>
@@ -258,7 +258,7 @@ async function ReservaDetailContent({
                   <th className="py-2 text-right">Monto</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1E8DA]">
+              <tbody className="divide-y divide-border-subtle">
                 {paymentRows.map((p) => (
                   <tr key={p.id}>
                     <td className="py-2.5 pr-4 text-xs">
@@ -267,13 +267,13 @@ async function ReservaDetailContent({
                     <td className="py-2.5 pr-4 font-medium">
                       {PAYMENT_METHOD_LABELS[p.method]}
                     </td>
-                    <td className="py-2.5 pr-4 text-xs text-[#5A4448]">
+                    <td className="py-2.5 pr-4 text-xs text-text-secondary">
                       {p.reference ?? "—"}
                     </td>
-                    <td className="py-2.5 pr-4 text-xs text-[#5A4448]">
+                    <td className="py-2.5 pr-4 text-xs text-text-secondary">
                       {p.verifierName ?? "Sistema"}
                     </td>
-                    <td className="py-2.5 text-right font-semibold text-[#6B1E2E]">
+                    <td className="py-2.5 text-right font-semibold text-brand-action">
                       {formatMoney(p.amount)}
                     </td>
                   </tr>
@@ -297,7 +297,7 @@ export default function ReservaDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando detalle de reserva...
         </div>
       }

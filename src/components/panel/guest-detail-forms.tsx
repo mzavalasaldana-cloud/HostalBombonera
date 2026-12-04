@@ -35,7 +35,7 @@ function Feedback({ state }: { state: GuestActionFeedback }) {
       {state.existingGuestId ? (
         <Link
           href={`/panel/huespedes/${state.existingGuestId}`}
-          className="mt-1.5 inline-block font-semibold text-[#6B1E2E] underline"
+          className="mt-1.5 inline-block font-semibold text-brand-action underline"
         >
           Ver ficha del otro huésped →
         </Link>
@@ -65,8 +65,8 @@ export function GuestEditForm({
   );
 
   return (
-    <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-      <h2 className="text-base font-semibold text-[#6B1E2E]">
+    <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+      <h2 className="text-base font-semibold text-brand-deep">
         Datos del huésped (editables)
       </h2>
       <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -75,7 +75,7 @@ export function GuestEditForm({
         <div>
           <label
             htmlFor="edit-firstName"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Nombre *
           </label>
@@ -85,14 +85,14 @@ export function GuestEditForm({
             type="text"
             required
             defaultValue={guest.firstName}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="edit-lastName"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Apellido *
           </label>
@@ -102,14 +102,14 @@ export function GuestEditForm({
             type="text"
             required
             defaultValue={guest.lastName}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="edit-phone"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Celular
           </label>
@@ -118,14 +118,14 @@ export function GuestEditForm({
             name="phone"
             type="tel"
             defaultValue={guest.phone ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="edit-email"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Correo
           </label>
@@ -134,14 +134,14 @@ export function GuestEditForm({
             name="email"
             type="email"
             defaultValue={guest.email ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="edit-docType"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Tipo documento
           </label>
@@ -149,7 +149,7 @@ export function GuestEditForm({
             id="edit-docType"
             name="docType"
             defaultValue={guest.docType ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="">Sin especificar</option>
             <option value="DNI">DNI</option>
@@ -161,7 +161,7 @@ export function GuestEditForm({
         <div>
           <label
             htmlFor="edit-docNumber"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             N.° documento
           </label>
@@ -170,14 +170,14 @@ export function GuestEditForm({
             name="docNumber"
             type="text"
             defaultValue={guest.docNumber ?? ""}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>
 
         <div>
           <label
             htmlFor="edit-segment"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Segmento
           </label>
@@ -185,7 +185,7 @@ export function GuestEditForm({
             id="edit-segment"
             name="segment"
             defaultValue={guest.segment}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="trabajo">Trabajo</option>
             <option value="pareja">Pareja</option>
@@ -198,7 +198,7 @@ export function GuestEditForm({
         <div>
           <label
             htmlFor="edit-sourceChannel"
-            className="mb-1 block text-xs font-medium text-[#5A4448]"
+            className="mb-1 block text-xs font-medium text-text-secondary"
           >
             Canal de origen
           </label>
@@ -206,7 +206,7 @@ export function GuestEditForm({
             id="edit-sourceChannel"
             name="sourceChannel"
             defaultValue={guest.sourceChannel}
-            className="min-h-[42px] w-full rounded-lg border border-[#E6D9C7] bg-white px-3 text-sm outline-none focus:border-[#6B1E2E]"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="web">Web</option>
             <option value="whatsapp">WhatsApp</option>
@@ -225,7 +225,7 @@ export function GuestEditForm({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#6B1E2E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#571724] disabled:opacity-60"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             {isPending ? "Guardando..." : "Guardar cambios"}

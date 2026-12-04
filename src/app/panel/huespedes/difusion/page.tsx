@@ -19,14 +19,14 @@ async function DifusionContent() {
         <div>
           <Link
             href="/panel/huespedes"
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B1E2E] hover:underline"
+            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-brand-action hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Volver a huéspedes
           </Link>
-          <h1 className="text-2xl font-bold text-[#6B1E2E]">
+          <h1 className="text-2xl font-bold text-brand-deep">
             Lista de difusión (Promociones vigentes)
           </h1>
-          <p className="text-sm text-[#5A4448]">
+          <p className="text-sm text-text-secondary">
             {rows.length} contacto(s) con autorización vigente para recibir
             promociones.
           </p>
@@ -45,11 +45,11 @@ async function DifusionContent() {
       {/* Aviso obligatorio sobre límite mensual y Ley N.° 29733 */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-xl border border-[#C9A227] bg-[#C9A227]/15 p-4 text-sm text-[#4B363A]"
+        className="flex items-start gap-3 rounded-xl border border-brand-light bg-brand-light/15 p-4 text-sm text-text-primary"
       >
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1E2E]" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
         <div>
-          <p className="font-bold text-[#6B1E2E]">
+          <p className="font-bold text-brand-action">
             Regla de envíos promocionales (Ley N.° 29733)
           </p>
           <p className="mt-0.5 text-xs leading-relaxed">
@@ -63,15 +63,15 @@ async function DifusionContent() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-center text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-center text-sm text-text-secondary">
           No hay contactos con consentimiento de promociones vigente en este
           momento.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#E6D9C7] bg-white shadow-xs">
+        <div className="overflow-x-auto rounded-xl border border-border-subtle bg-white shadow-xs">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E6D9C7] bg-[#FBF6EE] text-xs font-semibold uppercase text-[#5A4448]">
+              <tr className="border-b border-border-subtle bg-surface text-xs font-semibold uppercase text-text-secondary">
                 <th className="px-4 py-3">Huésped</th>
                 <th className="px-4 py-3">Celular</th>
                 <th className="px-4 py-3">Segmento / Canal</th>
@@ -79,21 +79,21 @@ async function DifusionContent() {
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1E8DA]">
+            <tbody className="divide-y divide-border-subtle">
               {rows.map((r) => {
                 const waUrl = buildWhatsAppChatUrl(r.phone, r.firstName);
                 return (
-                  <tr key={r.guestId} className="hover:bg-[#FBF6EE]/60">
+                  <tr key={r.guestId} className="hover:bg-surface/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/panel/huespedes/${r.guestId}`}
-                          className="font-semibold text-[#6B1E2E] hover:underline"
+                          className="font-semibold text-brand-action hover:underline"
                         >
                           {r.firstName} {r.lastName}
                         </Link>
                         {r.isFrequent ? (
-                          <Star className="h-3.5 w-3.5 text-[#C9A227]" />
+                          <Star className="h-3.5 w-3.5 text-brand-deep" />
                         ) : null}
                       </div>
                     </td>
@@ -104,7 +104,7 @@ async function DifusionContent() {
                       {SEGMENT_LABELS[r.segment]} ·{" "}
                       {CHANNEL_LABELS[r.sourceChannel]}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#5A4448]">
+                    <td className="px-4 py-3 text-xs text-text-secondary">
                       {formatDateTimeLima(r.grantedAt)} ({r.medium})
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -122,7 +122,7 @@ async function DifusionContent() {
                         ) : null}
                         <Link
                           href={`/panel/huespedes/${r.guestId}`}
-                          className="inline-flex min-h-[34px] items-center rounded-lg border border-[#E6D9C7] px-2.5 py-1 text-xs font-medium text-[#6B1E2E] hover:bg-[#FBF6EE]"
+                          className="inline-flex min-h-[34px] items-center rounded-lg border border-border-subtle px-2.5 py-1 text-xs font-medium text-brand-action hover:bg-surface"
                         >
                           Ficha
                         </Link>
@@ -143,7 +143,7 @@ export default function DifusionPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-[#E6D9C7] bg-white p-8 text-sm text-[#5A4448]">
+        <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
           Cargando lista de difusión...
         </div>
       }
