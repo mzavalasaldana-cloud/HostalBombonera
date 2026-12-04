@@ -184,7 +184,7 @@ export async function verifyWebBookingPhoneAction(
     targetUrl =
       parsed.data.redirectTo === "step4"
         ? `/reservar?step=4&code=${encodeURIComponent(parsed.data.code)}`
-        : `/reservar/confirmacion/${encodeURIComponent(parsed.data.code)}`;
+        : `/reservar/confirmacion?codigo=${encodeURIComponent(parsed.data.code)}`;
   } catch (err) {
     return { ok: false, error: mapBookingError(err) };
   }
@@ -267,5 +267,5 @@ export async function confirmWebPaymentAction(
     return { ok: false, error: mapBookingError(err) };
   }
 
-  redirect(`/reservar/confirmacion/${encodeURIComponent(code)}`);
+  redirect(`/reservar/confirmacion?codigo=${encodeURIComponent(code)}`);
 }

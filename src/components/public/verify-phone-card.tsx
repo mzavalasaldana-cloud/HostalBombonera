@@ -13,13 +13,14 @@ export function VerifyBookingPhoneCard({
   code,
   redirectTo = "confirmacion",
 }: {
-  code: string;
+  code?: string;
   redirectTo?: "confirmacion" | "step4";
 }) {
   const [state, formAction, isPending] = useActionState(
     verifyWebBookingPhoneAction,
     initialState
   );
+  const trimmedCode = code?.trim() ?? "";
 
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-border-subtle bg-white p-6 shadow-sm sm:p-8">
@@ -32,14 +33,14 @@ export function VerifyBookingPhoneCard({
             Verificación de seguridad
           </p>
           <h1 className="text-xl font-bold text-brand-deep">
-            Reserva {code}
+            {trimmedCode ? `Reserva ${trimmedCode}` : "Consultar tu reserva"}
           </h1>
         </div>
       </div>
 
       <p className="mt-4 text-sm text-text-primary">
-        Para proteger tus datos personales y permitir gestionar o cambiar el pago
-        de esta reserva, ingresa los{" "}
+        Para proteger tus datos personales y mostrar el resumen de tu reserva,
+        ingresa {trimmedCode ? "" : "tu código de reserva y "}los{" "}
         <strong>últimos 4 dígitos del celular</strong> registrado al reservar.
       </p>
 
@@ -54,8 +55,27 @@ export function VerifyBookingPhoneCard({
       ) : null}
 
       <form action={formAction} className="mt-5 space-y-4">
-        <input type="hidden" name="code" value={code} />
         <input type="hidden" name="redirectTo" value={redirectTo} />
+        {trimmedCode ? (
+          <input type="hidden" name="code" value={trimmedCode} />
+        ) : (
+          <div>
+            <label
+              htmlFor="bookingCodeInput"
+              className="mb-1 block text-xs font-semibold text-text-secondary"
+            >
+              Código de reserva *
+            </label>
+            <input
+              id="bookingCodeInput"
+              name="code"
+              type="text"
+              required
+              placeholder="Ej. LB-7K3Q9M2P"
+              className="min-h-[46px] w-full rounded-lg border border-border-subtle px-3 font-mono text-sm uppercase outline-none focus:border-brand-action"
+            />
+          </div>
+        )}
 
         <div>
           <label

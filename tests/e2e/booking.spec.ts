@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Flujo completo de reserva web (375px mobile)", () => {
-  test("permite buscar fechas con UTM, completar los 4 pasos y confirmar en /reservar/confirmacion/[code]", async ({
+  test("permite buscar fechas con UTM, completar los 4 pasos y confirmar en /reservar/confirmacion", async ({
     page,
     browser,
   }) => {
@@ -61,7 +61,7 @@ test.describe("Flujo completo de reserva web (375px mobile)", () => {
       .click();
 
     // Confirmación final (en la misma sesión verificada)
-    await expect(page).toHaveURL(/\/reservar\/confirmacion\/LB-/);
+    await expect(page).toHaveURL(/\/reservar\/confirmacion\?codigo=LB-/);
     await expect(
       page.getByRole("heading", { level: 1, name: /Código LB-/i })
     ).toBeVisible();

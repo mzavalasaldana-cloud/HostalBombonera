@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/panel/", "/api/", "/reservar/confirmacion/"],
+        disallow: ["/panel/", "/api/", "/reservar/confirmacion"],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

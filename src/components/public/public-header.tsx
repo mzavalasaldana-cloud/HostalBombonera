@@ -9,9 +9,8 @@ const LINKS = [
   { label: "Habitaciones", href: "/habitaciones" },
   { label: "Servicios", href: "/servicios" },
   { label: "Ubicación", href: "/ubicacion" },
-  { label: "Blog", href: "/blog" },
+  { label: "Guía de Chepén", href: "/blog" },
   { label: "Reseñas", href: "/resenas" },
-  { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
 ];
 
 export function PublicHeader() {
@@ -55,7 +54,7 @@ export function PublicHeader() {
             href="/reservar"
             className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-action-hover"
           >
-            Reservar ahora
+            Reservar
           </Link>
         </nav>
 

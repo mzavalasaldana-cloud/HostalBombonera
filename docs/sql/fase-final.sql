@@ -38,34 +38,43 @@ CREATE TABLE IF NOT EXISTS reviews (
 CREATE INDEX IF NOT EXISTS reviews_approved_idx
   ON reviews (approved, created_at);
 
--- 4. Tres entradas iniciales del blog sobre Chepén y el hostal (sin datos inventados)
+-- 4. Cuatro entradas iniciales de Guía de Chepén (sin datos inventados)
 INSERT INTO posts (title, slug, summary, content, image, published, published_at)
 VALUES
   (
-    'Qué visitar en Chepén: guía práctica desde el centro',
-    'que-visitar-en-chepen-guia-practica',
-    'Lugares imperdibles cerca del hostal: Plaza de Armas, el mirador del Cerro Chepén y el complejo San José de Moro.',
-    E'Chepén combina historia mochica, tradición norteña y un clima cálido ideal para recorrer la ciudad a pie desde el centro.\n\nA pocas cuadras del Hostal La Bombonera puedes iniciar tu recorrido en la Plaza de Armas de Chepén, punto de encuentro rodeado de comercios, cafés y restaurantes locales.\n\nPara quienes buscan vistas panorámicas, el ascenso al Cerro Chepén y su Vía Crucis regala una vista completa del valle del Jequetepeque, especialmente recomendable al atardecer.\n\nSi te interesa la arqueología, a pocos minutos en auto se encuentra el Complejo Arqueológico San José de Moro, reconocido por las tumbas de las sacerdotisas mochicas.',
+    'Qué hacer en Chepén',
+    'que-hacer-en-chepen',
+    'Recorridos recomendados cerca del centro: Plaza de Armas, mirador del Cerro Chepén, Vía Crucis y gastronomía norteña.',
+    E'Chepén es una ciudad acogedora del valle del Jequetepeque ideal para recorrer a pie desde el centro, combinando tradición norteña, miradores y descanso.\n\nPuedes iniciar tu recorrido en la Plaza de Armas de Chepén, rodeada de comercios, cafés y restaurantes típicos donde probar platos del norte peruano.\n\nAl caer la tarde, una visita infaltable es el Cerro Chepén y su Vía Crucis, desde donde se obtiene una vista panorámica de toda la ciudad y sus alrededores.\n\nSi viajas por trabajo o en familia, alojarte en Calle Arequipa 712 te permite moverte con facilidad por el centro sin perder tiempo en traslados.',
     '/fotos/recepcion.jpg',
     true,
-    '2026-11-15T15:00:00Z'
+    '2026-11-10T15:00:00Z'
   ),
   (
-    'Cómo llegar a Chepén y moverte por la ciudad',
-    'como-llegar-a-chepen-y-moverte-por-la-ciudad',
-    'Rutas por la Panamericana Norte desde Trujillo y Chiclayo, ubicación céntrica en Calle Arequipa 712 y cochera gratuita.',
-    E'Chepén está ubicado estratégicamente sobre la Panamericana Norte (kilómetro 694 aproximadamente), lo que facilita el acceso por carretera tanto desde Trujillo (al sur) como desde Chiclayo (al norte).\n\nSi viajas en bus interprovincial, los terminales se encuentran a pocos minutos en mototaxi o taxi de Calle Arequipa 712, donde está ubicado el Hostal La Bombonera.\n\nSi llegas en vehículo propio o de trabajo, contamos con cochera gratuita dentro del establecimiento (sujeta a orden de llegada) y recepción las 24 horas para coordinar tu ingreso sin contratiempos.\n\nDesde nuestra ubicación céntrica puedes desplazarte caminando hacia bancos, farmacias, notarías y restaurantes del centro de Chepén.',
+    'Hotel con cochera en Chepén',
+    'hotel-con-cochera-en-chepen',
+    'Viaja tranquilo con vehículo propio: conoce nuestra cochera gratuita, recepción 24 horas y habitaciones en el centro.',
+    E'Encontrar un hospedaje céntrico con estacionamiento incluido marca la diferencia cuando viajas en auto particular o movilidad de trabajo por el norte del país.\n\nEn el Hostal La Bombonera ofrecemos cochera gratuita para huéspedes dentro del establecimiento (sujeta a orden de llegada), cámaras de seguridad y atención en recepción las 24 horas.\n\nAdemás, todas nuestras habitaciones incluyen Wi-Fi en los 3 pisos, agua caliente y TV con streaming. Conoce el detalle completo en [Servicios incluidos](/servicios).\n\n¿Ya tienes fechas definidas? Consulta disponibilidad en línea y separa tu habitación directamente desde [Reservar en línea](/reservar).',
     '/fotos/cochera.jpg',
     true,
-    '2026-11-22T15:00:00Z'
+    '2026-11-18T15:00:00Z'
   ),
   (
-    'Cómo elegir tu habitación en Hostal La Bombonera',
-    'habitaciones-y-servicios-hostal-la-bombonera',
-    'Compara nuestra Habitación Matrimonial y Habitación Doble, conoce nuestros horarios y reserva directo sin comisiones.',
-    E'Contamos con 12 habitaciones distribuidas en 3 pisos, pensadas para viajes de trabajo, parejas o familias que visitan Chepén.\n\nLa Habitación Matrimonial (capacidad hasta 2 personas) ofrece cama de dos plazas, baño privado con agua caliente, Wi-Fi en los 3 pisos y TV con Netflix, Disney Plus y YouTube.\n\nLa Habitación Doble (capacidad hasta 4 personas) dispone de dos camas amplias para estadías familiares o compartidas, manteniendo todos los servicios incluidos.\n\nNuestro horario estándar de ingreso (check-in) es a las 13:00 y de salida (check-out) a las 12:00. Puedes consultar disponibilidad en línea o por WhatsApp y reservar directo con tarifa transparente.',
+    'Fiestas de Chepén',
+    'fiestas-de-chepen',
+    'Calendario cultural y celebraciones tradicionales de la provincia de Chepén para planificar tu visita con anticipación.',
+    E'A lo largo del año, Chepén celebra festividades cívicas, religiosas y patronales que reúnen a visitantes de todo La Libertad y Lambayeque.\n\nEntre las fechas más representativas destacan la Semana Turística y aniversario provincial de Chepén en septiembre, así como las celebraciones de Semana Santa con el tradicional ascenso al Vía Crucis del Cerro Chepén.\n\nDurante estas temporadas la demanda de alojamiento en el centro aumenta, por lo que recomendamos reservar con anticipación para asegurar habitación y cochera.',
+    '/fotos/hero-hostal.jpg',
+    true,
+    '2026-11-24T15:00:00Z'
+  ),
+  (
+    'Cómo llegar a San José de Moro',
+    'como-llegar-a-san-jose-de-moro',
+    'Indicaciones prácticas para visitar el Complejo Arqueológico San José de Moro desde el centro de Chepén.',
+    E'El Complejo Arqueológico San José de Moro, famoso por los hallazgos de la cultura Mochica y sus sacerdotisas, es uno de los atractivos culturales más importantes de la provincia.\n\nDesde el centro de Chepén se accede tomando la ruta hacia el norte por la Panamericana Norte y el desvío hacia el centro poblado de San José de Moro, en un trayecto corto en auto particular o movilidad local.\n\nSe recomienda ir por la mañana, llevar sombrero, agua y bloqueador solar, y consultar en recepción las referencias locales antes de salir.\n\nRevisa nuestra ubicación exacta en Calle Arequipa 712 y cómo desplazarte desde [Ubicación y cómo llegar](/ubicacion).',
     '/fotos/matrimonial-1.jpg',
     true,
-    '2026-11-29T15:00:00Z'
+    '2026-12-01T15:00:00Z'
   )
 ON CONFLICT (slug) DO NOTHING;

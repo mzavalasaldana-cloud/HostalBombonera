@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
+import { getPublishedPosts } from "@/lib/blog";
 import { getPublicSiteUrl } from "@/lib/public-constants";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getPublicSiteUrl();
-  const routes = [
+  const posts = await getPublishedPosts();
+
+  const staticRoutes = [
     "",
     "/habitaciones",
     "/habitaciones/matrimonial",
@@ -16,10 +19,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/reservar",
     "/legal/privacidad",
     "/legal/terminos",
+    "/legal/cookies",
     "/libro-de-reclamaciones",
   ];
 
-  return routes.map((route) => ({
+  const postRoutes = posts.map((p) => `/blog/${p.slug}`);
+  const allRoutes = [...staticRoutes, ...postRoutes];
+
+  return allRoutes.map((route) => ({
     url: `${base}${route}`,
     changeFrequency: route === "" || route === "/reservar" ? "daily" : "monthly",
     priority: route === "" ? 1 : route === "/reservar" ? 0.9 : 0.7,

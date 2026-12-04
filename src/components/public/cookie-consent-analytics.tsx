@@ -101,7 +101,7 @@ fbq('track', 'PageView');`}
                 analítica (Google Analytics y Meta Pixel) solo si aceptas. Lee
                 nuestra{" "}
                 <Link
-                  href="/legal/privacidad#cookies"
+                  href="/legal/cookies"
                   className="font-semibold text-brand-action underline hover:text-brand-action-hover"
                 >
                   política de cookies

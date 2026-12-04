@@ -6,9 +6,9 @@ import { ReferentialPhoto } from "@/components/public/referential-photo";
 import { getPublishedPosts } from "@/lib/blog";
 
 export const metadata: Metadata = {
-  title: "Blog de Chepén y del hostal | Hostal La Bombonera",
+  title: "Guía de Chepén | Hostal La Bombonera",
   description:
-    "Guías prácticas sobre qué visitar en Chepén, cómo llegar y consejos para tu estadía en el Hostal La Bombonera.",
+    "Guía de Chepén: qué hacer, fiestas locales, cómo llegar a San José de Moro y consejos para tu estadía en el Hostal La Bombonera.",
 };
 
 function formatPostDate(iso: string | null): string {
@@ -29,10 +29,10 @@ export default async function BlogPage() {
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-brand-deep">
             <BookOpen className="h-3.5 w-3.5 text-brand-action" />
-            Blog informativo
+            Guía de Chepén
           </span>
           <h1 className="mt-3 text-3xl font-bold text-brand-deep">
-            Guías de Chepén y del hostal
+            Guía de Chepén
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
             Información útil para planificar tu viaje de trabajo, turismo o

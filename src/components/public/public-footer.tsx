@@ -45,7 +45,7 @@ export async function PublicFooter() {
             </li>
             <li>
               <Link href="/blog" className="hover:underline">
-                Blog de Chepén
+                Guía de Chepén
               </Link>
             </li>
             <li>
@@ -67,13 +67,18 @@ export async function PublicFooter() {
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/legal/privacidad" className="hover:underline">
-                Política de privacidad
+              <Link href="/legal/terminos" className="hover:underline">
+                Términos de reserva
               </Link>
             </li>
             <li>
-              <Link href="/legal/terminos" className="hover:underline">
-                Términos y condiciones
+              <Link href="/legal/privacidad" className="hover:underline">
+                Privacidad
+              </Link>
+            </li>
+            <li>
+              <Link href="/legal/cookies" className="hover:underline">
+                Cookies
               </Link>
             </li>
             <li>

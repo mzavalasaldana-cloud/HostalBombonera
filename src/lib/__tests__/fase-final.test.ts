@@ -16,10 +16,15 @@ describe("fase final: blog, reseñas y 2FA TOTP", () => {
     );
   });
 
-  it("incluye exactamente 3 entradas de blog de ejemplo sobre Chepén y el hostal", () => {
-    expect(SAMPLE_BLOG_POSTS).toHaveLength(3);
+  it("incluye exactamente 4 entradas de Guía de Chepén con los slugs requeridos", () => {
+    expect(SAMPLE_BLOG_POSTS).toHaveLength(4);
+    expect(SAMPLE_BLOG_POSTS.map((p) => p.slug)).toEqual([
+      "que-hacer-en-chepen",
+      "hotel-con-cochera-en-chepen",
+      "fiestas-de-chepen",
+      "como-llegar-a-san-jose-de-moro",
+    ]);
     for (const post of SAMPLE_BLOG_POSTS) {
-      expect(post.slug.length).toBeGreaterThan(5);
       expect(post.summary.length).toBeGreaterThan(10);
       expect(post.content.length).toBeGreaterThan(50);
     }

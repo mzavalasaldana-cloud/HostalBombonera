@@ -3,9 +3,9 @@ import { PublicShell } from "@/components/public/public-shell";
 import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
-  title: "Términos y condiciones | Hostal La Bombonera",
+  title: "Términos de reserva | Hostal La Bombonera",
   description:
-    "Horarios de check-in y check-out, política de cancelación, bloqueo temporal y condiciones de reserva en Hostal La Bombonera.",
+    "Horarios de check-in y check-out, política de cancelación, bloqueo temporal y términos de reserva en Hostal La Bombonera.",
 };
 
 export default async function TerminosPage() {

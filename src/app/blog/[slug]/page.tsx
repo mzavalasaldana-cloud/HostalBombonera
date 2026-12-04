@@ -29,6 +29,25 @@ export async function generateMetadata({
   };
 }
 
+function renderParagraphWithLinks(text: string) {
+  const parts = text.split(/(\[[^\]]+\]\(\/[a-z0-9\-/]+\))/gi);
+  return parts.map((part, idx) => {
+    const match = /^\[([^\]]+)\]\((\/[a-z0-9\-/]+)\)$/i.exec(part);
+    if (match) {
+      return (
+        <Link
+          key={idx}
+          href={match[2]}
+          className="font-semibold text-brand-action underline underline-offset-4 hover:text-brand-action-hover"
+        >
+          {match[1]}
+        </Link>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -51,7 +70,7 @@ export default async function BlogPostPage({
           className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-brand-action hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Volver al blog
+          Volver a Guía de Chepén
         </Link>
 
         {post.publishedAt ? (
@@ -81,7 +100,7 @@ export default async function BlogPostPage({
 
         <div className="mt-8 space-y-4 text-base leading-relaxed text-text-primary">
           {paragraphs.map((p, idx) => (
-            <p key={idx}>{p}</p>
+            <p key={idx}>{renderParagraphWithLinks(p)}</p>
           ))}
         </div>
 

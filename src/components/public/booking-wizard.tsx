@@ -57,22 +57,22 @@ const initialFeedback: PublicBookingFeedback = { ok: false, error: null };
 
 function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
   const steps = [
-    { num: 1, label: "Fechas" },
-    { num: 2, label: "Habitación" },
-    { num: 3, label: "Tus datos" },
-    { num: 4, label: "Pago" },
+    { num: 1, label: "1. Fechas y huéspedes" },
+    { num: 2, label: "2. Habitación y resumen" },
+    { num: 3, label: "3. Datos y consentimiento" },
+    { num: 4, label: "4. Pago" },
   ] as const;
 
   return (
     <nav aria-label="Progreso de reserva" className="mb-6">
-      <ol className="grid grid-cols-4 gap-2">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {steps.map((s) => {
           const isDone = s.num < currentStep;
           const isCurrent = s.num === currentStep;
           return (
             <li
               key={s.num}
-              className={`flex flex-col items-center rounded-xl border px-2 py-2.5 text-center text-xs font-semibold ${
+              className={`flex items-center justify-center rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold leading-tight ${
                 isCurrent
                   ? "border-brand-action bg-brand-action text-white"
                   : isDone
@@ -80,8 +80,7 @@ function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
                     : "border-border-subtle bg-white text-text-secondary"
               }`}
             >
-              <span className="text-[11px]">Paso {s.num}</span>
-              <span className="mt-0.5 truncate">{s.label}</span>
+              <span>{s.label}</span>
             </li>
           );
         })}

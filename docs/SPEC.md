@@ -81,8 +81,8 @@ Vistas SQL para KPI (ver §9).
 ## 7. Pantallas
 ### Web pública (`/`)
 - Inicio: foto principal, lema, buscador de fechas (llegada, salida, personas) → “Ver disponibilidad”, 3 beneficios (cochera gratis, recepción 24 h, Wi-Fi y Netflix), tarjetas de habitaciones con precio “desde”, reseñas (solo reales; si no hay, no mostrar números inventados), mapa (iframe de Google Maps), preguntas frecuentes, pie con datos legales y enlace al **Libro de Reclamaciones**, botón flotante de WhatsApp con mensaje prellenado.
-- `/habitaciones`, `/habitaciones/[tipo]`, `/servicios`, `/ubicacion`, `/blog`, `/blog/[slug]`, `/resenas`, `/preguntas-frecuentes`, `/legal/privacidad`, `/legal/terminos`, `/libro-de-reclamaciones` (formulario que guarda el reclamo con código). Banner de cookies con consentimiento previo para GA4 y Meta Pixel.
-- `/reservar`: paso 1 fechas y personas → paso 2 tipo de habitación con total → paso 3 datos mínimos (nombre, celular, hora estimada de llegada, boleta/factura + RUC opcional) y consentimientos → paso 4 pago (Yape/Plin simulado con QR de ejemplo, o pagar en recepción) → `/reservar/confirmacion/[code]` (noindex) con código, total, adelanto, saldo, botones a WhatsApp y Google Maps.
+- `/habitaciones`, `/habitaciones/[tipo]`, `/servicios`, `/ubicacion`, `/blog` (Guía de Chepén), `/blog/[slug]`, `/resenas`, `/preguntas-frecuentes`, `/legal/privacidad`, `/legal/terminos`, `/legal/cookies`, `/libro-de-reclamaciones` (formulario que guarda el reclamo con código). Banner de cookies con consentimiento previo para GA4 y Meta Pixel.
+- `/reservar`: 1. Fechas y huéspedes → 2. Habitación y resumen → 3. Datos y consentimiento → 4. Pago (Yape/Plin simulado con QR de ejemplo, o pagar en recepción) → `/reservar/confirmacion?codigo=LB-XXXX` (noindex) con código, total, adelanto, saldo, botones a WhatsApp y Google Maps.
 - Mobile first, accesible (contraste 4,5:1, objetivos táctiles de 44 px, `alt` en imágenes), metadatos SEO por página, `sitemap.xml`, `robots.txt`, JSON-LD `LodgingBusiness`. Capturar `utm_*` de la URL y guardarlos en la reserva.
 - Fotos: usar marcadores `/public/fotos/*.jpg` con un aviso “Imagen referencial”.
 
