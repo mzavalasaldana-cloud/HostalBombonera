@@ -9,6 +9,8 @@ const LINKS = [
   { label: "Habitaciones", href: "/habitaciones" },
   { label: "Servicios", href: "/servicios" },
   { label: "Ubicación", href: "/ubicacion" },
+  { label: "Blog", href: "/blog" },
+  { label: "Reseñas", href: "/resenas" },
   { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
 ];
 
@@ -38,13 +40,13 @@ export function PublicHeader() {
         {/* Navegación escritorio */}
         <nav
           aria-label="Navegación principal"
-          className="hidden items-center gap-5 lg:flex"
+          className="hidden items-center gap-4 lg:flex"
         >
           {LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-text-primary transition hover:text-brand-action"
+              className="whitespace-nowrap text-sm font-medium text-text-primary transition hover:text-brand-action"
             >
               {item.label}
             </Link>

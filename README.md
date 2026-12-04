@@ -199,6 +199,7 @@ erDiagram
 | `npm run db:migrate` | Aplica migraciones SQL de `/drizzle` |
 | `npm run db:seed` | Inserta los datos de demostración |
 | `npm run db:reset` | Reinicia el esquema, migra y ejecuta el seed |
+| `npm run db:backup` | Exporta todas las tablas de PostgreSQL a JSON en `/backups` |
 
 ---
 
@@ -253,3 +254,11 @@ Las capturas de la interfaz se almacenan en `docs/capturas/` (puedes regenerar t
 
 - **Despliegue paso a paso (Supabase + Vercel + Meta):** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)
 - **Guion de demo (7 minutos):** [docs/GUION_DEMO.md](docs/GUION_DEMO.md)
+- **SQL incremental fase final (Supabase SQL Editor):** [docs/sql/fase-final.sql](docs/sql/fase-final.sql)
+
+### Respaldos y prueba de restauración mensual
+
+1. Ejecuta `npm run db:backup` con `DATABASE_URL` configurado en `.env.local`. El script exportará todas las tablas a un archivo fechado en `backups/backup-*.json` (carpeta ignorada por Git).
+2. Una vez al mes, verifica la integridad del respaldo en un entorno local aislado (`npm run db:up`):
+   - Abre el archivo JSON generado y comprueba que `tables` refleje el conteo esperado de `reservations`, `guests`, `payments`, `posts` y `reviews`.
+   - Restaura en la base local de pruebas (o valida mediante script que el esquema local acepta los registros exportados sin errores de integridad referencial) y confirma que la app levanta correctamente con los datos restaurados.

@@ -44,6 +44,16 @@ export async function PublicFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/blog" className="hover:underline">
+                Blog de Chepén
+              </Link>
+            </li>
+            <li>
+              <Link href="/resenas" className="hover:underline">
+                Reseñas de huéspedes
+              </Link>
+            </li>
+            <li>
               <Link href="/preguntas-frecuentes" className="hover:underline">
                 Preguntas frecuentes
               </Link>

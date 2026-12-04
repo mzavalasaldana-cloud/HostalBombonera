@@ -5,6 +5,7 @@ import { count, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
+import { SAMPLE_BLOG_POSTS } from "@/lib/blog-data";
 import { addDaysISO, todayLimaISO, diffNights } from "@/lib/dates";
 
 config({ path: ".env.local" });
@@ -773,7 +774,23 @@ export async function runSeed(externalDb?: ReturnType<typeof drizzle<typeof sche
       );
     }
 
-    // 12. Registro inicial en audit_log
+    // 12. Entradas iniciales del blog (sin datos inventados de clientes)
+    await db
+      .insert(schema.posts)
+      .values(
+        SAMPLE_BLOG_POSTS.map((p) => ({
+          title: p.title,
+          slug: p.slug,
+          summary: p.summary,
+          content: p.content,
+          image: p.image,
+          published: true,
+          publishedAt: new Date(p.publishedAt),
+        }))
+      )
+      .onConflictDoNothing();
+
+    // 13. Registro inicial en audit_log
     await db.insert(schema.auditLog).values({
       userId: ownerUser.id,
       action: "seed_inicial",

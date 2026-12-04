@@ -14,6 +14,7 @@ export class PermissionError extends Error {
 export const OWNER_ONLY_ROUTES = [
   "/panel/kpi",
   "/panel/ajustes",
+  "/panel/blog",
   "/panel/huespedes/duplicados",
 ] as const;
 
@@ -25,6 +26,7 @@ export const RECEPTION_ALLOWED_ROUTES = [
   "/panel/huespedes",
   "/panel/caja",
   "/panel/whatsapp",
+  "/panel/resenas",
 ] as const;
 
 /**

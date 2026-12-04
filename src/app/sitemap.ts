@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/habitaciones/doble",
     "/servicios",
     "/ubicacion",
+    "/blog",
+    "/resenas",
     "/preguntas-frecuentes",
     "/reservar",
     "/legal/privacidad",

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { auditLog, users } from "@/db/schema";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
+import { verifyTotpCode } from "@/lib/totp";
 import {
   checkLoginRateLimit,
   clearLoginAttempts,
@@ -17,11 +18,13 @@ import {
 const loginSchema = z.object({
   email: z.string().trim().email("Ingresa un correo electrónico válido."),
   password: z.string().min(1, "Ingresa tu contraseña."),
+  totpCode: z.string().optional(),
   next: z.string().optional(),
 });
 
 export interface LoginState {
   error: string | null;
+  requiresTotp?: boolean;
 }
 
 function getSafeNextPath(nextPath: string | undefined): string {
@@ -46,6 +49,7 @@ export async function loginAction(
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    totpCode: formData.get("totpCode") ?? undefined,
     next: formData.get("next") ?? undefined,
   });
 
@@ -91,6 +95,27 @@ export async function loginAction(
       };
     }
     return { error: "Correo o contraseña incorrectos." };
+  }
+
+  if (user.role === "propietario" && user.totpEnabled && user.totpSecret) {
+    const code = parsed.data.totpCode?.trim() ?? "";
+    if (!code) {
+      return { error: null, requiresTotp: true };
+    }
+    if (!verifyTotpCode(code, user.totpSecret)) {
+      const afterFail = recordFailedLoginAttempt(rateKey);
+      if (!afterFail.allowed) {
+        return {
+          error:
+            "Has superado el límite de intentos. Espera 15 minutos antes de volver a intentar.",
+          requiresTotp: true,
+        };
+      }
+      return {
+        error: "Código 2FA inválido. Verifica tu app autenticadora.",
+        requiresTotp: true,
+      };
+    }
   }
 
   clearLoginAttempts(rateKey);

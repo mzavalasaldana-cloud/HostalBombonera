@@ -1,19 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
-import { Lock, Mail, LogIn, AlertCircle } from "lucide-react";
+import { useActionState, useState } from "react";
+import { Lock, Mail, LogIn, AlertCircle, ShieldCheck } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 
-const initialState: LoginState = { error: null };
+const initialState: LoginState = { error: null, requiresTotp: false };
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [totpCancelled, setTotpCancelled] = useState(false);
+
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState
   );
 
+  const showTotpStep = Boolean(state.requiresTotp) && !totpCancelled;
+
   return (
-    <form action={formAction} className="space-y-5">
+    <form
+      action={formAction}
+      onSubmit={() => setTotpCancelled(false)}
+      className="space-y-5"
+    >
       {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
 
       {state.error ? (
@@ -26,56 +36,120 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         </div>
       ) : null}
 
-      <div>
-        <label
-          htmlFor="email"
-          className="mb-1.5 block text-sm font-medium text-text-primary"
-        >
-          Correo electrónico
-        </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="usuario@bombonera.test"
-            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
-          />
-        </div>
-      </div>
+      {showTotpStep ? (
+        <>
+          <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="password" value={password} />
 
-      <div>
-        <label
-          htmlFor="password"
-          className="mb-1.5 block text-sm font-medium text-text-primary"
-        >
-          Contraseña
-        </label>
-        <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            placeholder="••••••••"
-            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
-          />
-        </div>
-      </div>
+          <div className="rounded-xl border border-brand-light bg-surface p-3.5 text-xs text-brand-deep">
+            <p className="flex items-center gap-1.5 font-semibold">
+              <ShieldCheck className="h-4 w-4 text-brand-action" />
+              Verificación en dos pasos (2FA)
+            </p>
+            <p className="mt-1 text-text-secondary">
+              Ingresa el código de 6 dígitos generado por tu app autenticadora
+              para <strong>{email}</strong>.
+            </p>
+          </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <LogIn className="h-4 w-4" />
-        {isPending ? "Ingresando..." : "Ingresar al panel"}
-      </button>
+          <div>
+            <label
+              htmlFor="totpCode"
+              className="mb-1.5 block text-sm font-medium text-text-primary"
+            >
+              Código 2FA (6 dígitos)
+            </label>
+            <input
+              id="totpCode"
+              name="totpCode"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+              autoFocus
+              placeholder="123456"
+              className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-center text-lg font-mono tracking-widest text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setTotpCancelled(true)}
+              className="min-h-[44px] rounded-lg border border-border-subtle bg-white px-4 py-2.5 text-sm font-semibold text-brand-deep hover:bg-surface"
+            >
+              Volver
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <LogIn className="h-4 w-4" />
+              {isPending ? "Verificando..." : "Verificar e ingresar"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-1.5 block text-sm font-medium text-text-primary"
+            >
+              Correo electrónico
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="usuario@bombonera.test"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="password"
+              className="mb-1.5 block text-sm font-medium text-text-primary"
+            >
+              Contraseña
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-action/60" />
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogIn className="h-4 w-4" />
+            {isPending ? "Ingresando..." : "Ingresar al panel"}
+          </button>
+        </>
+      )}
     </form>
   );
 }

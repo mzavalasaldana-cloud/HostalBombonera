@@ -54,6 +54,18 @@ export default async function PrivacidadPage() {
           oposición escribiendo a {info.email} (correo de ejemplo) o
           comunicándote al {info.phoneDisplay}.
         </p>
+
+        <h2 id="cookies" className="pt-2 text-lg font-bold text-brand-deep">
+          4. Política de cookies y analítica
+        </h2>
+        <p>
+          Este sitio utiliza cookies técnicas esenciales para recordar las fechas
+          de tu reserva en curso, los parámetros de campaña (UTM) de tu visita y
+          tu preferencia de consentimiento. Las herramientas de medición de
+          audiencia (Google Analytics 4 y Meta Pixel) se encuentran desactivadas
+          por defecto y solo se cargan si seleccionas{" "}
+          <strong>«Aceptar»</strong> en el aviso de cookies.
+        </p>
       </article>
     </PublicShell>
   );

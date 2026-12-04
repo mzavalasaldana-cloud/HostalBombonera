@@ -10,6 +10,7 @@ import {
   KpiGoalsForm,
 } from "@/components/panel/ajustes-forms";
 import { UsersManagementPanel } from "@/components/panel/ajustes-users";
+import { TwoFactorSettingsCard } from "@/components/panel/ajustes-totp";
 
 async function AjustesContent() {
   const session = await requireRole(["propietario"]);
@@ -25,6 +26,7 @@ async function AjustesContent() {
         email: users.email,
         role: users.role,
         active: users.active,
+        totpEnabled: users.totpEnabled,
       })
       .from(users)
       .orderBy(asc(users.createdAt)),
@@ -83,6 +85,12 @@ async function AjustesContent() {
       <UsersManagementPanel
         usersList={userRows}
         currentUserId={session.userId}
+      />
+
+      <TwoFactorSettingsCard
+        initialEnabled={
+          userRows.find((u) => u.id === session.userId)?.totpEnabled ?? false
+        }
       />
     </div>
   );

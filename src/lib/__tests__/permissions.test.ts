@@ -18,14 +18,18 @@ describe("permisos por rol (SPEC §4, §6.10 y §11)", () => {
     expect(canAccessPanelRoute("recepcion", "/panel/huespedes")).toBe(true);
     expect(canAccessPanelRoute("recepcion", "/panel/caja")).toBe(true);
     expect(canAccessPanelRoute("recepcion", "/panel/whatsapp")).toBe(true);
+    expect(canAccessPanelRoute("recepcion", "/panel/resenas")).toBe(true);
 
     expect(canAccessPanelRoute("recepcion", "/panel/kpi")).toBe(false);
     expect(canAccessPanelRoute("recepcion", "/panel/kpi/detalle")).toBe(false);
     expect(canAccessPanelRoute("recepcion", "/panel/ajustes")).toBe(false);
+    expect(canAccessPanelRoute("recepcion", "/panel/blog")).toBe(false);
     expect(canAccessPanelRoute("recepcion", "/panel/huespedes/duplicados")).toBe(false);
 
     expect(canAccessPanelRoute("propietario", "/panel/kpi")).toBe(true);
     expect(canAccessPanelRoute("propietario", "/panel/ajustes")).toBe(true);
+    expect(canAccessPanelRoute("propietario", "/panel/blog")).toBe(true);
+    expect(canAccessPanelRoute("propietario", "/panel/resenas")).toBe(true);
     expect(canAccessPanelRoute("propietario", "/panel/huespedes/duplicados")).toBe(true);
   });
 

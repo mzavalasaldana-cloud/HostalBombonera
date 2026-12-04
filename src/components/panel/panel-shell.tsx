@@ -13,6 +13,8 @@ import {
   MessageCircle,
   BarChart3,
   Settings,
+  FileText,
+  MessageSquareQuote,
   LogOut,
   Menu,
   X,
@@ -34,6 +36,8 @@ interface NavItem {
     | "huespedes"
     | "caja"
     | "whatsapp"
+    | "blog"
+    | "resenas"
     | "kpi"
     | "ajustes";
   roles: readonly UserRole[];
@@ -78,6 +82,18 @@ const NAV_ITEMS: readonly NavItem[] = [
     roles: ["propietario", "recepcion"],
   },
   {
+    label: "Reseñas",
+    href: "/panel/resenas",
+    iconName: "resenas",
+    roles: ["propietario", "recepcion"],
+  },
+  {
+    label: "Blog",
+    href: "/panel/blog",
+    iconName: "blog",
+    roles: ["propietario"],
+  },
+  {
     label: "KPI",
     href: "/panel/kpi",
     iconName: "kpi",
@@ -119,6 +135,10 @@ function NavIcon({
       return <Wallet className={cls} />;
     case "whatsapp":
       return <MessageCircle className={cls} />;
+    case "blog":
+      return <FileText className={cls} />;
+    case "resenas":
+      return <MessageSquareQuote className={cls} />;
     case "kpi":
       return <BarChart3 className={cls} />;
     case "ajustes":
