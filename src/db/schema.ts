@@ -98,6 +98,38 @@ export const complaintTypeEnum = pgEnum("complaint_type", [
   "queja",
 ]);
 
+export const complaintStatusEnum = pgEnum("complaint_status", [
+  "nuevo",
+  "en_atencion",
+  "respondido",
+]);
+
+export const complaintResponseMediumEnum = pgEnum(
+  "complaint_response_medium",
+  ["correo", "carta"]
+);
+
+export const orderChannelEnum = pgEnum("order_channel", [
+  "web",
+  "mostrador",
+  "whatsapp",
+]);
+
+export const orderStatusEnum = pgEnum("order_status", [
+  "pendiente",
+  "preparando",
+  "entregado",
+  "cancelado",
+]);
+
+export const bookingFunnelStepEnum = pgEnum("booking_funnel_step", [
+  "busqueda",
+  "habitacion",
+  "datos",
+  "pago",
+  "confirmada",
+]);
+
 // =============================================================================
 // Tablas (SPEC §5)
 // =============================================================================
@@ -410,11 +442,21 @@ export const complaints = pgTable(
     serviceDetail: text("service_detail").notNull(),
     description: text("description").notNull(),
     request: text("request").notNull(),
+    status: complaintStatusEnum("status").notNull().default("nuevo"),
+    responseText: text("response_text"),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    responseMedium: complaintResponseMediumEnum("response_medium"),
+    respondedBy: uuid("responded_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("complaints_created_at_idx").on(table.createdAt)]
+  (table) => [
+    index("complaints_created_at_idx").on(table.createdAt),
+    index("complaints_status_idx").on(table.status),
+  ]
 );
 
 export const posts = pgTable(
@@ -448,6 +490,8 @@ export const reviews = pgTable(
     rating: integer("rating").notNull(),
     comment: text("comment").notNull(),
     approved: boolean("approved").notNull().default(false),
+    ownerReply: text("owner_reply"),
+    ownerRepliedAt: timestamp("owner_replied_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -455,6 +499,175 @@ export const reviews = pgTable(
   (table) => [
     index("reviews_approved_idx").on(table.approved, table.createdAt),
     check("reviews_rating_range", sql`${table.rating} >= 1 AND ${table.rating} <= 5`),
+  ]
+);
+
+export const productCategories = pgTable("product_categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => productCategories.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull().unique(),
+    description: text("description").notNull().default(""),
+    priceCents: integer("price_cents").notNull(),
+    stock: integer("stock").notNull().default(0),
+    minStock: integer("min_stock").notNull().default(3),
+    photo: text("photo").notNull().default("/fotos/hero-hostal.jpg"),
+    isAlcohol: boolean("is_alcohol").notNull().default(false),
+    isReservationExtra: boolean("is_reservation_extra").notNull().default(false),
+    isReferentialPrice: boolean("is_referential_price").notNull().default(true),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("products_category_idx").on(table.categoryId),
+    index("products_active_idx").on(table.active),
+    check("products_price_cents_non_negative", sql`${table.priceCents} >= 0`),
+    check("products_stock_non_negative", sql`${table.stock} >= 0`),
+    check("products_min_stock_non_negative", sql`${table.minStock} >= 0`),
+  ]
+);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(),
+    reservationId: uuid("reservation_id").references(() => reservations.id, {
+      onDelete: "set null",
+    }),
+    channel: orderChannelEnum("channel").notNull(),
+    status: orderStatusEnum("status").notNull().default("pendiente"),
+    paymentMethod: paymentMethodEnum("payment_method"),
+    chargedToRoom: boolean("charged_to_room").notNull().default(false),
+    totalCents: integer("total_cents").notNull(),
+    notes: text("notes"),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("orders_status_idx").on(table.status, table.createdAt),
+    index("orders_reservation_idx").on(table.reservationId),
+    check("orders_total_cents_non_negative", sql`${table.totalCents} >= 0`),
+  ]
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "restrict" }),
+    productName: text("product_name").notNull(),
+    quantity: integer("quantity").notNull(),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    subtotalCents: integer("subtotal_cents").notNull(),
+  },
+  (table) => [
+    index("order_items_order_idx").on(table.orderId),
+    check("order_items_qty_positive", sql`${table.quantity} > 0`),
+    check("order_items_price_non_negative", sql`${table.unitPriceCents} >= 0`),
+  ]
+);
+
+export const stockMovements = pgTable(
+  "stock_movements",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    delta: integer("delta").notNull(),
+    reason: text("reason").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("stock_movements_product_idx").on(table.productId, table.createdAt),
+  ]
+);
+
+export const promotions = pgTable(
+  "promotions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    title: text("title").notNull(),
+    text: text("text").notNull(),
+    image: text("image").notNull().default("/fotos/hero-hostal.jpg"),
+    link: text("link").notNull().default("/reservar"),
+    startsAt: date("starts_at", { mode: "string" }).notNull(),
+    endsAt: date("ends_at", { mode: "string" }).notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("promotions_active_dates_idx").on(
+      table.active,
+      table.startsAt,
+      table.endsAt
+    ),
+    check(
+      "promotions_ends_after_starts",
+      sql`${table.endsAt} >= ${table.startsAt}`
+    ),
+  ]
+);
+
+export const bookingFunnelEvents = pgTable(
+  "booking_funnel_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionId: text("session_id").notNull(),
+    step: bookingFunnelStepEnum("step").notNull(),
+    channel: channelEnum("channel").notNull().default("web"),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("booking_funnel_step_created_idx").on(table.step, table.createdAt),
+    index("booking_funnel_session_idx").on(table.sessionId),
   ]
 );
 
@@ -468,3 +681,10 @@ export type ReservationStatus = (typeof reservationStatusEnum.enumValues)[number
 export type PaymentMethod = (typeof paymentMethodEnum.enumValues)[number];
 export type ConsentMedium = (typeof consentMediumEnum.enumValues)[number];
 export type ComplaintType = (typeof complaintTypeEnum.enumValues)[number];
+export type ComplaintStatus = (typeof complaintStatusEnum.enumValues)[number];
+export type ComplaintResponseMedium =
+  (typeof complaintResponseMediumEnum.enumValues)[number];
+export type OrderChannel = (typeof orderChannelEnum.enumValues)[number];
+export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];
+export type BookingFunnelStep =
+  (typeof bookingFunnelStepEnum.enumValues)[number];

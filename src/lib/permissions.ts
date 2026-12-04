@@ -15,6 +15,7 @@ export const OWNER_ONLY_ROUTES = [
   "/panel/kpi",
   "/panel/ajustes",
   "/panel/blog",
+  "/panel/promociones",
   "/panel/huespedes/duplicados",
 ] as const;
 
@@ -25,6 +26,9 @@ export const RECEPTION_ALLOWED_ROUTES = [
   "/panel/habitaciones",
   "/panel/huespedes",
   "/panel/caja",
+  "/panel/productos",
+  "/panel/pedidos",
+  "/panel/reclamaciones",
   "/panel/whatsapp",
   "/panel/resenas",
 ] as const;

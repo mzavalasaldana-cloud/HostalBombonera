@@ -15,8 +15,62 @@ export interface ReviewModerationResult {
 
 function invalidateReviewsCache() {
   updateTag(PUBLIC_REVIEWS_CACHE_TAG);
+  revalidatePath("/");
   revalidatePath("/resenas");
   revalidatePath("/panel/resenas");
+}
+
+export async function replyToReviewAction(
+  id: string,
+  replyText: string
+): Promise<ReviewModerationResult> {
+  try {
+    const session = assertAuthorizedSession(await getSession(), [
+      "propietario",
+    ]);
+
+    const trimmed = replyText.trim();
+    if (trimmed.length < 3 || trimmed.length > 600) {
+      return {
+        ok: false,
+        message: "La respuesta debe tener entre 3 y 600 caracteres.",
+      };
+    }
+
+    const [existing] = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return { ok: false, message: "Reseña no encontrada." };
+    }
+
+    await db
+      .update(reviews)
+      .set({
+        ownerReply: trimmed,
+        ownerRepliedAt: new Date(),
+      })
+      .where(eq(reviews.id, id));
+
+    await db.insert(auditLog).values({
+      userId: session.userId,
+      action: "responder_resena",
+      entity: "reviews",
+      entityId: id,
+      detail: { name: existing.name },
+    });
+
+    invalidateReviewsCache();
+    return { ok: true, message: "Respuesta pública guardada." };
+  } catch (err) {
+    if (err instanceof PermissionError) {
+      return { ok: false, message: err.message };
+    }
+    return { ok: false, message: "No se pudo guardar la respuesta." };
+  }
 }
 
 export async function setReviewApprovalAction(

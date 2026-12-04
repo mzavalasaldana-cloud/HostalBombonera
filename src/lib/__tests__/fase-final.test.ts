@@ -40,6 +40,8 @@ describe("fase final: blog, reseñas y 2FA TOTP", () => {
           rating: 5,
           comment: "Excelente descanso.",
           approved: true,
+          ownerReply: null,
+          ownerRepliedAt: null,
           createdAt: "2026-12-01T12:00:00Z",
         },
         {
@@ -48,6 +50,8 @@ describe("fase final: blog, reseñas y 2FA TOTP", () => {
           rating: 4,
           comment: "Muy buena ubicación.",
           approved: true,
+          ownerReply: null,
+          ownerRepliedAt: null,
           createdAt: "2026-12-02T12:00:00Z",
         },
       ])

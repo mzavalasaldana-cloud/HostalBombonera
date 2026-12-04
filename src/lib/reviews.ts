@@ -11,6 +11,8 @@ export interface PublicReview {
   rating: number;
   comment: string;
   approved: boolean;
+  ownerReply: string | null;
+  ownerRepliedAt: string | null;
   createdAt: string;
 }
 
@@ -21,6 +23,10 @@ function mapReviewRow(row: typeof reviews.$inferSelect): PublicReview {
     rating: row.rating,
     comment: row.comment,
     approved: row.approved,
+    ownerReply: row.ownerReply ?? null,
+    ownerRepliedAt: row.ownerRepliedAt
+      ? row.ownerRepliedAt.toISOString()
+      : null,
     createdAt: row.createdAt.toISOString(),
   };
 }

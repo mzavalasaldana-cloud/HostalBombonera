@@ -14,7 +14,7 @@ import {
   getKpiDashboardData,
   type TrafficLightColor,
 } from "@/lib/kpi";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, formatPercentPe } from "@/lib/money";
 import { KpiCharts } from "@/components/panel/kpi-charts";
 
 const SEMAPHORE_STYLES: Record<
@@ -247,7 +247,7 @@ async function KpiDashboardContent({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Ocupación %"
-          valueText={`${current.occupancyPct.toFixed(1)} %`}
+          valueText={formatPercentPe(current.occupancyPct)}
           formula={`Noches vendidas (${current.nightsSold}) ÷ noches disponibles (${current.nightsAvailable}) × 100`}
           deltaText={formatDelta(current.occupancyPct, previous.occupancyPct, "%")}
           goalText={`Meta ${goals.occupancyPct}%`}
@@ -281,7 +281,7 @@ async function KpiDashboardContent({
 
         <KpiCard
           title="% Reservas digitales"
-          valueText={`${current.digitalReservationsPct.toFixed(1)} %`}
+          valueText={formatPercentPe(current.digitalReservationsPct)}
           formula={`Reservas por Web, WhatsApp y redes (${current.digitalReservationsCount}) ÷ reservas válidas (${current.validReservationsCount}) × 100`}
           deltaText={formatDelta(
             current.digitalReservationsPct,
@@ -308,7 +308,7 @@ async function KpiDashboardContent({
 
         <KpiCard
           title="Conversión WA → Reserva"
-          valueText={`${current.waConversionPct.toFixed(1)} %`}
+          valueText={formatPercentPe(current.waConversionPct)}
           formula={`Reservas con canal WhatsApp (${current.waBookingCount}) ÷ conversaciones WhatsApp (${current.waConversationsCount}) × 100`}
           deltaText={formatDelta(
             current.waConversionPct,
@@ -324,7 +324,7 @@ async function KpiDashboardContent({
 
         <KpiCard
           title="% Resueltas por el bot"
-          valueText={`${current.waBotResolvedPct.toFixed(1)} %`}
+          valueText={formatPercentPe(current.waBotResolvedPct)}
           formula={`Conversaciones resueltas sin derivar (${current.waBotResolvedCount}) ÷ conversaciones totales (${current.waConversationsCount}) × 100`}
           deltaText={formatDelta(
             current.waBotResolvedPct,
@@ -340,7 +340,7 @@ async function KpiDashboardContent({
 
         <KpiCard
           title="Cancelaciones y No Show"
-          valueText={`${current.cancelAndNoShowPct.toFixed(1)} %`}
+          valueText={formatPercentPe(current.cancelAndNoShowPct)}
           formula={`Canceladas + No Show (${current.cancelAndNoShowCount}) ÷ total reservas registradas (${current.totalReservationsCount}) × 100. Menor es mejor.`}
           deltaText={formatDelta(
             current.cancelAndNoShowPct,
@@ -357,7 +357,7 @@ async function KpiDashboardContent({
 
         <KpiCard
           title="Tasa de recompra"
-          valueText={`${crm.repeatRatePct.toFixed(1)} %`}
+          valueText={formatPercentPe(crm.repeatRatePct)}
           formula={`Huéspedes con 2+ estancias (${crm.repeatGuestsCount}) ÷ huéspedes con al menos 1 estancia (${crm.guestsWithStays}) × 100`}
           goalText={`Meta ${goals.repeatRatePct}%`}
           light={evaluateTrafficLight(crm.repeatRatePct, goals.repeatRatePct)}
@@ -387,6 +387,119 @@ async function KpiDashboardContent({
         byChannel={data.byChannel}
         funnel={data.funnel}
       />
+
+      {/* KPIs de Bar y Tienda (A.6) */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs space-y-4">
+        <h2 className="text-base font-bold text-brand-deep">
+          Bar y Tienda (mostrador y habitación)
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-4">
+          <div className="rounded-xl bg-surface p-4">
+            <p className="text-xs font-semibold text-text-secondary">Ingresos totales</p>
+            <p className="mt-1 text-xl font-bold text-brand-action">
+              {formatMoney(data.store.revenue)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-4">
+            <p className="text-xs font-semibold text-text-secondary">Pedidos</p>
+            <p className="mt-1 text-xl font-bold text-brand-deep">
+              {data.store.ordersCount}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-4">
+            <p className="text-xs font-semibold text-text-secondary">Ticket promedio</p>
+            <p className="mt-1 text-xl font-bold text-brand-action">
+              {formatMoney(data.store.avgTicket)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-surface p-4">
+            <p className="text-xs font-semibold text-text-secondary">
+              Ingreso por hab. ocupada
+            </p>
+            <p className="mt-1 text-xl font-bold text-brand-action">
+              {formatMoney(data.store.revPerOccupiedRoom)}
+            </p>
+          </div>
+        </div>
+
+        {data.store.topProducts.length > 0 ? (
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
+              Top 5 productos más vendidos
+            </h3>
+            <ul className="mt-2 divide-y divide-border-subtle text-xs">
+              {data.store.topProducts.map((p) => (
+                <li key={p.productName} className="flex justify-between py-2">
+                  <span className="font-semibold text-text-primary">
+                    {p.productName} ({p.quantity} und.)
+                  </span>
+                  <span className="font-bold text-brand-action">
+                    {formatMoney(p.revenue)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="text-xs text-text-secondary">
+            Aún no hay ventas de Bar y tienda en el periodo seleccionado.
+          </p>
+        )}
+      </section>
+
+      {/* Embudo propio de reserva web (D.1) */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs space-y-4">
+        <h2 className="text-base font-bold text-brand-deep">
+          Embudo propio de reserva web (conversión y caída por paso)
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-border-subtle uppercase text-text-secondary">
+                <th className="py-2 pr-4">Paso</th>
+                <th className="py-2 pr-4">Sesiones</th>
+                <th className="py-2 pr-4">Conversión del paso</th>
+                <th className="py-2">Caída</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {data.webFunnel.steps.map((s) => (
+                <tr key={s.step}>
+                  <td className="py-2 pr-4 font-semibold text-brand-deep">
+                    {s.label}
+                  </td>
+                  <td className="py-2 pr-4">{s.count}</td>
+                  <td className="py-2 pr-4 font-semibold text-brand-action">
+                    {formatPercentPe(s.conversionPct)}
+                  </td>
+                  <td className="py-2 text-text-secondary">
+                    {formatPercentPe(s.dropOffPct)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {data.webFunnel.byChannel.length > 0 ? (
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-text-secondary">
+              Por canal / campaña UTM
+            </h3>
+            <ul className="mt-2 divide-y divide-border-subtle text-xs">
+              {data.webFunnel.byChannel.map((c) => (
+                <li key={c.channel} className="flex justify-between py-1.5">
+                  <span className="font-medium text-text-primary">{c.channel}</span>
+                  <span>
+                    {c.searches} búsquedas → {c.confirmed} confirmadas (
+                    <strong>{formatPercentPe(c.conversionPct)}</strong>)
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
 
       {/* Tabla de desglose por canal */}
       <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">

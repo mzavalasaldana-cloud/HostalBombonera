@@ -11,6 +11,10 @@ import {
 } from "@/components/panel/ajustes-forms";
 import { UsersManagementPanel } from "@/components/panel/ajustes-users";
 import { TwoFactorSettingsCard } from "@/components/panel/ajustes-totp";
+import { ExtraSettingsForms } from "@/components/panel/ajustes-extra";
+import { DEFAULT_NATIONAL_HOLIDAYS } from "@/lib/complaints";
+import { DEFAULT_CAMPAIGN_VARIANTS, type CampaignVariant } from "@/lib/public-data";
+import { DEFAULT_BAR_SCHEDULE, type BarSchedule } from "@/lib/store";
 
 async function AjustesContent() {
   const session = await requireRole(["propietario"]);
@@ -47,6 +51,19 @@ async function AjustesContent() {
 
   const mat = typeRows.find((t) => t.code === "MAT");
   const dob = typeRows.find((t) => t.code === "DOB");
+
+  const barSchedule: BarSchedule = {
+    ...DEFAULT_BAR_SCHEDULE,
+    ...((map.get("bar_schedule") ?? {}) as Partial<BarSchedule>),
+  };
+  const rawHolidays = map.get("national_holidays");
+  const holidays = Array.isArray(rawHolidays)
+    ? rawHolidays.filter((x): x is string => typeof x === "string")
+    : [...DEFAULT_NATIONAL_HOLIDAYS];
+  const campaignVariants: Record<string, CampaignVariant> = {
+    ...DEFAULT_CAMPAIGN_VARIANTS,
+    ...((map.get("campaign_variants") ?? {}) as Record<string, CampaignVariant>),
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -91,6 +108,12 @@ async function AjustesContent() {
         initialEnabled={
           userRows.find((u) => u.id === session.userId)?.totpEnabled ?? false
         }
+      />
+
+      <ExtraSettingsForms
+        barSchedule={barSchedule}
+        holidays={holidays}
+        campaignVariants={campaignVariants}
       />
     </div>
   );

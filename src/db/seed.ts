@@ -6,6 +6,10 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "@/db/schema";
 import { SAMPLE_BLOG_POSTS } from "@/lib/blog-data";
+import {
+  SAMPLE_PRODUCT_CATEGORIES,
+  SAMPLE_PRODUCTS,
+} from "@/lib/store-data";
 import { addDaysISO, todayLimaISO, diffNights } from "@/lib/dates";
 
 config({ path: ".env.local" });
@@ -141,6 +145,58 @@ export async function runSeed(externalDb?: ReturnType<typeof drizzle<typeof sche
           cancelNoShowMaxPct: 10,
           repeatRatePct: 20,
           optInContacts: 120,
+        },
+      },
+      {
+        key: "bar_schedule",
+        value: {
+          openTime: "08:00",
+          closeTime: "23:00",
+          enabled: true,
+        },
+      },
+      {
+        key: "national_holidays",
+        value: [
+          "2026-01-01",
+          "2026-04-02",
+          "2026-04-03",
+          "2026-05-01",
+          "2026-06-07",
+          "2026-06-29",
+          "2026-07-23",
+          "2026-07-28",
+          "2026-07-29",
+          "2026-08-06",
+          "2026-08-30",
+          "2026-10-08",
+          "2026-11-01",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-25",
+        ],
+      },
+      {
+        key: "campaign_variants",
+        value: {
+          cochera: {
+            title: "Viaja tranquilo: cochera gratis en el centro de Chepén",
+            subtitle:
+              "Estaciona dentro del hostal sin costo adicional, a pasos de la Plaza de Armas.",
+            image: "/fotos/cochera.jpg",
+          },
+          fiestas: {
+            title: "Vive las fiestas de Chepén descansando en el centro",
+            subtitle:
+              "Reserva directo sin comisiones y asegura tu habitación con recepción 24 h.",
+            image: "/fotos/recepcion.jpg",
+          },
+          parejas: {
+            title: "Escapada en pareja en el centro de Chepén",
+            subtitle:
+              "Habitaciones matrimoniales desde S/ 50,00 con TV con Netflix y agua caliente.",
+            image: "/fotos/matrimonial-1.jpg",
+          },
         },
       },
       {
@@ -790,7 +846,43 @@ export async function runSeed(externalDb?: ReturnType<typeof drizzle<typeof sche
       )
       .onConflictDoNothing();
 
-    // 13. Registro inicial en audit_log
+    // 13. Bar y Tienda: categorías y 15 productos con precio referencial
+    const insertedCats = await db
+      .insert(schema.productCategories)
+      .values(
+        SAMPLE_PRODUCT_CATEGORIES.map((c) => ({
+          name: c.name,
+          slug: c.slug,
+          sortOrder: c.sortOrder,
+        }))
+      )
+      .onConflictDoNothing()
+      .returning();
+
+    const catBySlug = new Map(insertedCats.map((c) => [c.slug, c.id]));
+    if (catBySlug.size > 0) {
+      await db
+        .insert(schema.products)
+        .values(
+          SAMPLE_PRODUCTS.map((p) => ({
+            categoryId: catBySlug.get(p.categorySlug)!,
+            name: p.name,
+            slug: p.slug,
+            description: p.description,
+            priceCents: p.priceCents,
+            stock: p.stock,
+            minStock: p.minStock,
+            photo: p.photo,
+            isAlcohol: p.isAlcohol,
+            isReservationExtra: p.isReservationExtra,
+            isReferentialPrice: p.isReferentialPrice,
+            active: true,
+          }))
+        )
+        .onConflictDoNothing();
+    }
+
+    // 14. Registro inicial en audit_log
     await db.insert(schema.auditLog).values({
       userId: ownerUser.id,
       action: "seed_inicial",

@@ -16,6 +16,7 @@ import {
 } from "@/lib/public-booking";
 import { getPublicHostelData } from "@/lib/public-data";
 import { ReservationRuleError } from "@/lib/reservations";
+import { createStoreOrder, StoreError } from "@/lib/store";
 import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 
 export interface PublicBookingFeedback {
@@ -26,7 +27,8 @@ export interface PublicBookingFeedback {
 function mapBookingError(err: unknown): string {
   if (
     err instanceof ReservationRuleError ||
-    err instanceof AvailabilityError
+    err instanceof AvailabilityError ||
+    err instanceof StoreError
   ) {
     return err.message;
   }
@@ -65,6 +67,7 @@ const createWebHoldSchema = z.object({
     .transform((v) => (v && v.length > 0 ? v : null)),
   acceptPrivacy: z.boolean(),
   acceptPromotions: z.boolean(),
+  extraItems: z.string().optional(),
 });
 
 export async function createWebHoldAction(
@@ -89,6 +92,7 @@ export async function createWebHoldAction(
       ruc: formData.get("ruc") ?? undefined,
       acceptPrivacy: formData.get("acceptPrivacy") === "on",
       acceptPromotions: formData.get("acceptPromotions") === "on",
+      extraItems: (formData.get("extraItems") as string | null) ?? undefined,
     });
 
     if (!parsed.success) {
@@ -129,6 +133,36 @@ export async function createWebHoldAction(
     });
 
     createdCode = result.reservation.code;
+
+    if (parsed.data.extraItems) {
+      try {
+        const rawExtras = JSON.parse(parsed.data.extraItems) as Array<{
+          productId: string;
+          quantity: number;
+        }>;
+        const validExtras = Array.isArray(rawExtras)
+          ? rawExtras.filter(
+              (x) =>
+                typeof x?.productId === "string" &&
+                Number.isInteger(x?.quantity) &&
+                x.quantity > 0
+            )
+          : [];
+        if (validExtras.length > 0) {
+          await createStoreOrder({
+            items: validExtras,
+            channel: "web",
+            reservationId: result.reservation.id,
+            chargedToRoom: true,
+            status: "pendiente",
+            notes: "Extras agregados al reservar",
+          });
+        }
+      } catch {
+        // Ignora extras inválidos sin abortar la reserva principal
+      }
+    }
+
     await grantVerifiedBookingAccess(createdCode);
   } catch (err) {
     return { ok: false, error: mapBookingError(err) };

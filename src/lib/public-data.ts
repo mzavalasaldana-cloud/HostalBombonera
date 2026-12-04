@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { roomTypes, settings } from "@/db/schema";
+import { roomTypes, settings, type RoomTypeCode } from "@/db/schema";
+import { getAvailabilityByRoomType } from "@/lib/availability";
+import { addDaysISO, todayLimaISO } from "@/lib/dates";
 import {
   DEFAULT_FAQ_ITEMS,
   DEFAULT_HOSTEL_INFO,
@@ -173,4 +175,104 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
     console.warn("Usando datos públicos de respaldo (BD no disponible):", err);
     return buildFallbackPublicData();
   }
+}
+
+export interface LiveHomeAvailability {
+  totalAvailableToday: number;
+  byCode: Record<RoomTypeCode, number>;
+}
+
+/**
+ * C.1: Disponibilidad en vivo para la portada (caché de 5 minutos).
+ */
+export async function getLiveHomeAvailability(): Promise<LiveHomeAvailability> {
+  "use cache";
+  cacheTag("public-live-availability");
+  cacheLife({ revalidate: 300 });
+
+  if (!process.env.DATABASE_URL) {
+    return {
+      totalAvailableToday: 12,
+      byCode: { MAT: 10, DOB: 2 },
+    };
+  }
+
+  try {
+    const today = todayLimaISO();
+    const tomorrow = addDaysISO(today, 1);
+    const list = await getAvailabilityByRoomType({
+      checkIn: today,
+      checkOut: tomorrow,
+      guestsCount: 1,
+    });
+    const byCode: Record<RoomTypeCode, number> = { MAT: 0, DOB: 0 };
+    let totalAvailableToday = 0;
+    for (const item of list) {
+      byCode[item.code] = item.availableCount;
+      totalAvailableToday += item.availableCount;
+    }
+    return { totalAvailableToday, byCode };
+  } catch {
+    return {
+      totalAvailableToday: 0,
+      byCode: { MAT: 0, DOB: 0 },
+    };
+  }
+}
+
+export interface CampaignVariant {
+  title: string;
+  subtitle: string;
+  image: string;
+}
+
+export const DEFAULT_CAMPAIGN_VARIANTS: Record<string, CampaignVariant> = {
+  cochera: {
+    title: "Viaja tranquilo: cochera gratis en el centro de Chepén",
+    subtitle:
+      "Estaciona dentro del hostal sin costo adicional, a pasos de la Plaza de Armas.",
+    image: "/fotos/cochera.jpg",
+  },
+  fiestas: {
+    title: "Vive las fiestas de Chepén descansando en el centro",
+    subtitle:
+      "Reserva directo sin comisiones y asegura tu habitación con recepción 24 h.",
+    image: "/fotos/recepcion.jpg",
+  },
+  parejas: {
+    title: "Escapada en pareja en el centro de Chepén",
+    subtitle:
+      "Habitaciones matrimoniales desde S/ 50,00 con TV con Netflix y agua caliente.",
+    image: "/fotos/matrimonial-1.jpg",
+  },
+};
+
+export async function getCampaignVariants(): Promise<
+  Record<string, CampaignVariant>
+> {
+  "use cache";
+  cacheTag(PUBLIC_HOSTEL_CACHE_TAG);
+  cacheLife("hours");
+
+  if (!process.env.DATABASE_URL) {
+    return DEFAULT_CAMPAIGN_VARIANTS;
+  }
+
+  try {
+    const [row] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, "campaign_variants"))
+      .limit(1);
+
+    if (row && row.value && typeof row.value === "object") {
+      return {
+        ...DEFAULT_CAMPAIGN_VARIANTS,
+        ...(row.value as Record<string, CampaignVariant>),
+      };
+    }
+  } catch {
+    // fallback
+  }
+  return DEFAULT_CAMPAIGN_VARIANTS;
 }

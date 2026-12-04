@@ -1,9 +1,12 @@
-import { and, desc, eq, gte, isNull, lte, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
 import { fromZonedTime } from "date-fns-tz";
 import { db, type Database } from "@/lib/db";
 import {
+  bookingFunnelEvents,
   consents,
   guests,
+  orderItems,
+  orders,
   reservations,
   rooms,
   settings,
@@ -159,6 +162,32 @@ export interface KpiDashboardData {
     repeatRatePct: number;
     optInContactsCount: number;
     frequentGuestsCount: number;
+  };
+  store: {
+    revenue: number;
+    ordersCount: number;
+    avgTicket: number;
+    revPerOccupiedRoom: number;
+    topProducts: Array<{
+      productName: string;
+      quantity: number;
+      revenue: number;
+    }>;
+  };
+  webFunnel: {
+    steps: Array<{
+      step: string;
+      label: string;
+      count: number;
+      conversionPct: number;
+      dropOffPct: number;
+    }>;
+    byChannel: Array<{
+      channel: string;
+      searches: number;
+      confirmed: number;
+      conversionPct: number;
+    }>;
   };
   byChannel: ChannelMetricRow[];
   dailyOccupancy: DailyOccupancyPoint[];
@@ -389,6 +418,8 @@ export async function getKpiDashboardData(
     allConvs,
     allGuests,
     activeOptInRows,
+    periodOrders,
+    funnelRows,
   ] = await Promise.all([
     getKpiGoals(database),
     database
@@ -434,7 +465,127 @@ export async function getKpiDashboardData(
           isNull(consents.revokedAt)
         )
       ),
+    database
+      .select({
+        id: orders.id,
+        totalCents: orders.totalCents,
+      })
+      .from(orders)
+      .where(
+        and(
+          ne(orders.status, "cancelado"),
+          gte(orders.createdAt, curStartTs),
+          lt(orders.createdAt, curEndTs)
+        )
+      ),
+    database
+      .select({
+        sessionId: bookingFunnelEvents.sessionId,
+        step: bookingFunnelEvents.step,
+        channel: bookingFunnelEvents.channel,
+        utmCampaign: bookingFunnelEvents.utmCampaign,
+      })
+      .from(bookingFunnelEvents)
+      .where(
+        and(
+          gte(bookingFunnelEvents.createdAt, curStartTs),
+          lt(bookingFunnelEvents.createdAt, curEndTs)
+        )
+      ),
   ]);
+
+  const orderIds = periodOrders.map((o) => o.id);
+  const periodOrderItems =
+    orderIds.length > 0
+      ? await database
+          .select({
+            productName: orderItems.productName,
+            quantity: orderItems.quantity,
+            subtotalCents: orderItems.subtotalCents,
+          })
+          .from(orderItems)
+          .where(inArray(orderItems.orderId, orderIds))
+      : [];
+
+  const productAgg = new Map<
+    string,
+    { productName: string; quantity: number; revenue: number }
+  >();
+  for (const item of periodOrderItems) {
+    const cur = productAgg.get(item.productName) ?? {
+      productName: item.productName,
+      quantity: 0,
+      revenue: 0,
+    };
+    cur.quantity += item.quantity;
+    cur.revenue = roundMoney(cur.revenue + item.subtotalCents / 100);
+    productAgg.set(item.productName, cur);
+  }
+  const topProducts = Array.from(productAgg.values())
+    .sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue)
+    .slice(0, 5);
+
+  const storeRevenue = roundMoney(
+    periodOrders.reduce((sum, o) => sum + o.totalCents / 100, 0)
+  );
+  const storeOrdersCount = periodOrders.length;
+  const storeAvgTicket =
+    storeOrdersCount > 0 ? roundMoney(storeRevenue / storeOrdersCount) : 0;
+
+  const FUNNEL_STEPS = [
+    { key: "busqueda", label: "1. Búsqueda" },
+    { key: "habitacion", label: "2. Elegir habitación" },
+    { key: "datos", label: "3. Datos" },
+    { key: "pago", label: "4. Pago" },
+    { key: "confirmada", label: "5. Confirmada" },
+  ] as const;
+
+  const sessionsByStep = new Map<string, Set<string>>();
+  for (const s of FUNNEL_STEPS) sessionsByStep.set(s.key, new Set());
+  const funnelByChannel = new Map<
+    string,
+    { channel: string; busqueda: Set<string>; confirmada: Set<string> }
+  >();
+
+  for (const ev of funnelRows) {
+    sessionsByStep.get(ev.step)?.add(ev.sessionId);
+    const key = ev.utmCampaign ? `${ev.channel} (${ev.utmCampaign})` : ev.channel;
+    const ch = funnelByChannel.get(key) ?? {
+      channel: key,
+      busqueda: new Set<string>(),
+      confirmada: new Set<string>(),
+    };
+    if (ev.step === "busqueda") ch.busqueda.add(ev.sessionId);
+    if (ev.step === "confirmada") ch.confirmada.add(ev.sessionId);
+    funnelByChannel.set(key, ch);
+  }
+
+  const webFunnelSteps = FUNNEL_STEPS.map((s, idx) => {
+    const count = sessionsByStep.get(s.key)?.size ?? 0;
+    const prevCount =
+      idx === 0 ? count : (sessionsByStep.get(FUNNEL_STEPS[idx - 1].key)?.size ?? 0);
+    const conversionPct =
+      prevCount > 0 ? roundMoney((count / prevCount) * 100) : 0;
+    const dropOffPct =
+      prevCount > 0 ? roundMoney(Math.max(0, 100 - conversionPct)) : 0;
+    return {
+      step: s.key,
+      label: s.label,
+      count,
+      conversionPct,
+      dropOffPct,
+    };
+  });
+
+  const webFunnelChannels = Array.from(funnelByChannel.values()).map((c) => ({
+    channel: c.channel,
+    searches: c.busqueda.size,
+    confirmed: c.confirmada.size,
+    conversionPct:
+      c.busqueda.size > 0
+        ? roundMoney((c.confirmada.size / c.busqueda.size) * 100)
+        : 0,
+  }));
 
   const activeRoomsCount = activeRooms.length;
 
@@ -473,6 +624,11 @@ export async function getKpiDashboardData(
   const optInContactsCount = new Set(activeOptInRows.map((r) => r.guestId))
     .size;
 
+  const storeRevPerOccupiedRoom =
+    curComputed.metrics.nightsSold > 0
+      ? roundMoney(storeRevenue / curComputed.metrics.nightsSold)
+      : 0;
+
   return {
     current: curComputed.metrics,
     previous: prevComputed.metrics,
@@ -483,6 +639,17 @@ export async function getKpiDashboardData(
       repeatRatePct,
       optInContactsCount,
       frequentGuestsCount,
+    },
+    store: {
+      revenue: storeRevenue,
+      ordersCount: storeOrdersCount,
+      avgTicket: storeAvgTicket,
+      revPerOccupiedRoom: storeRevPerOccupiedRoom,
+      topProducts,
+    },
+    webFunnel: {
+      steps: webFunnelSteps,
+      byChannel: webFunnelChannels,
     },
     byChannel: curComputed.byChannel,
     dailyOccupancy: curComputed.dailyOccupancy,

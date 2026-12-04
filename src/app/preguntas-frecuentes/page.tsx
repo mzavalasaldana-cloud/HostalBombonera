@@ -12,8 +12,25 @@ export const metadata: Metadata = {
 export default async function FaqPage() {
   const { faq } = await getPublicHostelData();
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <PublicShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-3xl font-bold text-brand-deep">
           Preguntas frecuentes

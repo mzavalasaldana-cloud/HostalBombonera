@@ -4,14 +4,15 @@ import { formatMoney } from "@/lib/money";
 
 export async function LodgingJsonLd() {
   const siteUrl = getPublicSiteUrl();
-  const { info, minPrice, maxPrice } = await getPublicHostelData();
+  const { info, roomTypes, minPrice, maxPrice } = await getPublicHostelData();
 
   const data = {
     "@context": "https://schema.org",
-    "@type": "LodgingBusiness",
+    "@type": "Hotel",
     name: info.name,
     description: `${info.slogan}. Habitaciones matrimoniales y dobles con cochera gratis, Wi-Fi, TV con Netflix y recepción 24 horas en Chepén.`,
     url: siteUrl,
+    image: `${siteUrl}/fotos/hero-hostal.jpg`,
     telephone: `+${info.whatsappNumber}`,
     priceRange: `${formatMoney(minPrice)} - ${formatMoney(maxPrice)}`,
     address: {
@@ -23,6 +24,15 @@ export async function LodgingJsonLd() {
     },
     checkinTime: info.checkInTime,
     checkoutTime: info.checkOutTime,
+    makesOffer: roomTypes.map((rt) => ({
+      "@type": "Offer",
+      name: rt.name,
+      description: rt.description,
+      priceCurrency: "PEN",
+      price: rt.basePrice.toFixed(2),
+      url: `${siteUrl}/habitaciones/${rt.slug}`,
+      availability: "https://schema.org/InStock",
+    })),
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "Cochera gratis", value: true },
       { "@type": "LocationFeatureSpecification", name: "Wi-Fi gratis", value: true },

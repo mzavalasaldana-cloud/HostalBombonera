@@ -10,7 +10,7 @@ import {
   type RoomStatus,
   type RoomTypeCode,
 } from "@/db/schema";
-import { diffNights } from "@/lib/dates";
+import { addDaysISO, diffNights, todayLimaISO } from "@/lib/dates";
 import { roundMoney, toNumber } from "@/lib/money";
 
 export const ACTIVE_BLOCKING_STATUSES: readonly ReservationStatus[] = [
@@ -174,14 +174,21 @@ export function filterAvailableRooms(
     }
   }
 
+  const preferDisponible = checkIn === todayLimaISO(now);
+
   return candidateRooms
     .filter(
       (room) =>
         room.status !== "mantenimiento" && !blockedRoomIds.has(room.id)
     )
-    .sort((a, b) =>
-      a.number.localeCompare(b.number, "es", { numeric: true })
-    );
+    .sort((a, b) => {
+      if (preferDisponible) {
+        const aAvail = a.status === "disponible" ? 0 : 1;
+        const bAvail = b.status === "disponible" ? 0 : 1;
+        if (aAvail !== bAvail) return aAvail - bAvail;
+      }
+      return a.number.localeCompare(b.number, "es", { numeric: true });
+    });
 }
 
 /**
@@ -323,6 +330,96 @@ export async function getAvailabilityByRoomType(
         availableRooms,
       };
     });
+}
+
+export interface DailyCalendarSlot {
+  date: string;
+  availableCount: number;
+  minNightlyRate: number;
+}
+
+/**
+ * C.2: Calendario de disponibilidad con tarifa mínima por noche para los próximos N días.
+ */
+export async function getDailyAvailabilityCalendar(
+  params: {
+    days?: number;
+    guestsCount?: number;
+    startDate?: string;
+  } = {},
+  database: Database = db
+): Promise<DailyCalendarSlot[]> {
+  const days = params.days ?? 14;
+  const guestsCount = params.guestsCount ?? 1;
+  const startDate = params.startDate ?? todayLimaISO();
+  const endDate = addDaysISO(startDate, days);
+
+  if (!process.env.DATABASE_URL) {
+    const out: DailyCalendarSlot[] = [];
+    for (let i = 0; i < days; i++) {
+      out.push({
+        date: addDaysISO(startDate, i),
+        availableCount: 5,
+        minNightlyRate: guestsCount > 2 ? 70 : 50,
+      });
+    }
+    return out;
+  }
+
+  const [typeRows, roomRows, reservationRows] = await Promise.all([
+    database.select().from(roomTypes),
+    database.select().from(rooms),
+    database
+      .select({
+        id: reservations.id,
+        roomId: reservations.roomId,
+        checkIn: reservations.checkIn,
+        checkOut: reservations.checkOut,
+        status: reservations.status,
+        holdExpiresAt: reservations.holdExpiresAt,
+        paymentReported: reservations.paymentReported,
+      })
+      .from(reservations)
+      .where(
+        and(
+          ne(reservations.status, "cancelada"),
+          ne(reservations.status, "finalizada"),
+          ne(reservations.status, "no_show"),
+          lte(reservations.checkIn, endDate)
+        )
+      ),
+  ]);
+
+  const now = new Date();
+  const eligibleTypes = typeRows.filter((t) => t.capacity >= guestsCount);
+  const eligibleTypeMap = new Map(eligibleTypes.map((t) => [t.id, t]));
+  const eligibleRooms = roomRows.filter((r) => eligibleTypeMap.has(r.roomTypeId));
+
+  const slots: DailyCalendarSlot[] = [];
+  for (let i = 0; i < days; i++) {
+    const day = addDaysISO(startDate, i);
+    const nextDay = addDaysISO(day, 1);
+    const avail = filterAvailableRooms(
+      eligibleRooms,
+      reservationRows,
+      day,
+      nextDay,
+      now
+    );
+    let minRate = 0;
+    if (avail.length > 0) {
+      const prices = avail.map((r) =>
+        toNumber(eligibleTypeMap.get(r.roomTypeId)?.basePrice ?? 50)
+      );
+      minRate = Math.min(...prices);
+    }
+    slots.push({
+      date: day,
+      availableCount: avail.length,
+      minNightlyRate: minRate,
+    });
+  }
+  return slots;
 }
 
 export function generateReservationCode(): string {

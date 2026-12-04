@@ -8,7 +8,11 @@ import {
   type WizardRoomType,
 } from "@/components/public/booking-wizard";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
-import { getAvailabilityByRoomType } from "@/lib/availability";
+import {
+  getAvailabilityByRoomType,
+  getDailyAvailabilityCalendar,
+  type DailyCalendarSlot,
+} from "@/lib/availability";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { addDaysISO, parseLimaDateInput, todayLimaISO } from "@/lib/dates";
 import {
@@ -17,6 +21,7 @@ import {
   type DateSuggestion,
 } from "@/lib/public-booking";
 import { getPublicHostelData } from "@/lib/public-data";
+import { getReservationExtras, type PublicProductItem } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Reservar habitación | Hostal La Bombonera",
@@ -70,13 +75,26 @@ async function ReservarContent({
 
   let wizardTypes: WizardRoomType[] = [];
   let suggestions: DateSuggestion[] = [];
+  let calendarSlots: DailyCalendarSlot[] = [];
+  let extras: PublicProductItem[] = [];
 
   if (!holdSummary) {
-    const availability = await getAvailabilityByRoomType({
-      checkIn,
-      checkOut,
-      guestsCount,
-    });
+    const [availability, cal, extraList] = await Promise.all([
+      getAvailabilityByRoomType({
+        checkIn,
+        checkOut,
+        guestsCount,
+      }),
+      getDailyAvailabilityCalendar({
+        days: 14,
+        guestsCount,
+        startDate: today,
+      }),
+      getReservationExtras(),
+    ]);
+
+    calendarSlots = cal;
+    extras = extraList;
 
     wizardTypes = availability.map((item) => ({
       roomTypeId: item.roomTypeId,
@@ -120,6 +138,8 @@ async function ReservarContent({
       suggestions={suggestions}
       holdSummary={holdSummary}
       phoneDisplay={hostelData.info.phoneDisplay}
+      calendarSlots={calendarSlots}
+      extras={extras}
     />
   );
 }
@@ -148,15 +168,17 @@ export default function ReservarPage({
           </p>
         </div>
 
-        <Suspense
-          fallback={
-            <div className="rounded-2xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
-              Consultando disponibilidad en tiempo real...
-            </div>
-          }
-        >
-          <ReservarContent searchParams={searchParams} />
-        </Suspense>
+        <div className="min-h-[640px]">
+          <Suspense
+            fallback={
+              <div className="flex min-h-[640px] items-center justify-center rounded-2xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
+                Consultando disponibilidad en tiempo real...
+              </div>
+            }
+          >
+            <ReservarContent searchParams={searchParams} />
+          </Suspense>
+        </div>
       </div>
     </PublicShell>
   );

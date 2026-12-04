@@ -1,7 +1,43 @@
 import type { NextConfig } from "next";
 
+const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+
+const scriptSrc = [
+  "'self'",
+  "'unsafe-inline'",
+  ...(gaId ? ["https://www.googletagmanager.com"] : []),
+  ...(pixelId ? ["https://connect.facebook.net"] : []),
+].join(" ");
+
+const connectSrc = [
+  "'self'",
+  ...(gaId
+    ? ["https://www.google-analytics.com", "https://analytics.google.com"]
+    : []),
+  ...(pixelId ? ["https://www.facebook.com"] : []),
+].join(" ");
+
+const imgSrc = [
+  "'self'",
+  "data:",
+  "blob:",
+  ...(gaId ? ["https://www.google-analytics.com"] : []),
+  ...(pixelId ? ["https://www.facebook.com"] : []),
+].join(" ");
+
+const cspHeader = [
+  "default-src 'self'",
+  `script-src ${scriptSrc}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src ${imgSrc}`,
+  "font-src 'self' data:",
+  `connect-src ${connectSrc}`,
+  "frame-src 'self' https://www.google.com",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +47,22 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "Content-Security-Policy", value: cspHeader },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
   },
 };
 

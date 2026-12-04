@@ -112,6 +112,12 @@ export default async function ResenasPage() {
                     <p className="mt-2 text-sm leading-relaxed text-text-primary">
                       {review.comment}
                     </p>
+                    {review.ownerReply ? (
+                      <div className="mt-3 rounded-lg border border-brand-light/60 bg-surface p-3 text-xs text-brand-deep">
+                        <strong>Respuesta del Hostal:</strong>{" "}
+                        {review.ownerReply}
+                      </div>
+                    ) : null}
                     <p className="mt-3 text-[11px] text-text-secondary">
                       {new Date(review.createdAt).toLocaleDateString("es-PE", {
                         day: "2-digit",

@@ -39,6 +39,11 @@ export async function PublicFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/bar-y-tienda" className="hover:underline">
+                Bar y tienda
+              </Link>
+            </li>
+            <li>
               <Link href="/ubicacion" className="hover:underline">
                 Cómo llegar
               </Link>

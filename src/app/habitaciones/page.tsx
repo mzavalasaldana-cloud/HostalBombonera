@@ -3,7 +3,12 @@ import Link from "next/link";
 import { Check, Users } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
-import { getPublicHostelData } from "@/lib/public-data";
+import { PromoBanner } from "@/components/public/promo-banner";
+import { getActivePromotions } from "@/lib/promotions";
+import {
+  getLiveHomeAvailability,
+  getPublicHostelData,
+} from "@/lib/public-data";
 import { formatMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,14 +18,25 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Habitaciones y tarifas | Hostal La Bombonera",
     description: `Habitaciones matrimoniales desde ${formatMoney(mat?.basePrice ?? 50)} y dobles desde ${formatMoney(dob?.basePrice ?? 70)} en Chepén. Wi-Fi, TV con Netflix, agua caliente y cochera gratis.`,
+    openGraph: {
+      title: "Habitaciones y tarifas | Hostal La Bombonera",
+      description:
+        "Habitaciones matrimoniales y dobles en el centro de Chepén.",
+      images: ["/fotos/matrimonial-1.jpg"],
+    },
   };
 }
 
 export default async function HabitacionesPublicPage() {
-  const { roomTypes, info } = await getPublicHostelData();
+  const [{ roomTypes, info }, live, activePromos] = await Promise.all([
+    getPublicHostelData(),
+    getLiveHomeAvailability(),
+    getActivePromotions(),
+  ]);
 
   return (
     <PublicShell>
+      <PromoBanner promotions={activePromos} />
       <div className="mx-auto max-w-6xl px-4 py-10">
         <h1 className="text-3xl font-bold text-brand-deep">
           Habitaciones en Chepén
@@ -53,9 +69,16 @@ export default async function HabitacionesPublicPage() {
                     </span>
                   </div>
 
-                  <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
-                    <Users className="h-4 w-4 text-brand-action" />
-                    Hasta {rt.capacity} personas
+                  <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-text-secondary">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="h-4 w-4 text-brand-action" />
+                      Hasta {rt.capacity} personas
+                    </span>
+                    {live.byCode[rt.code] > 0 && live.byCode[rt.code] <= 2 ? (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                        Quedan {live.byCode[rt.code]} hoy
+                      </span>
+                    ) : null}
                   </p>
                   <p className="mt-3 text-sm text-text-primary">
                     {rt.description}

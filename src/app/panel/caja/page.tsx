@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { and, desc, eq, gte, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lt, ne } from "drizzle-orm";
 import { fromZonedTime } from "date-fns-tz";
 import { Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   guests,
+  orders,
   payments,
+  products,
   reservations,
   rooms,
   users,
@@ -23,6 +25,7 @@ import {
 import { formatMoney, roundMoney, toNumber } from "@/lib/money";
 import { PAYMENT_METHOD_LABELS } from "@/lib/ui-labels";
 import { PrintButton } from "@/components/panel/print-button";
+import { CounterSaleForm } from "@/components/panel/counter-sale-form";
 
 const METHODS: readonly PaymentMethod[] = [
   "yape",
@@ -46,27 +49,74 @@ async function CajaContent({
   const rangeStart = fromZonedTime(`${selectedDate} 00:00:00`, LIMA_TIMEZONE);
   const rangeEnd = fromZonedTime(`${nextDate} 00:00:00`, LIMA_TIMEZONE);
 
-  const paymentRows = await db
-    .select({
-      id: payments.id,
-      amount: payments.amount,
-      method: payments.method,
-      reference: payments.reference,
-      paidAt: payments.paidAt,
-      reservationId: reservations.id,
-      reservationCode: reservations.code,
-      roomNumber: rooms.number,
-      guestFirst: guests.firstName,
-      guestLast: guests.lastName,
-      verifierName: users.name,
-    })
-    .from(payments)
-    .innerJoin(reservations, eq(payments.reservationId, reservations.id))
-    .innerJoin(rooms, eq(reservations.roomId, rooms.id))
-    .innerJoin(guests, eq(reservations.guestId, guests.id))
-    .leftJoin(users, eq(payments.verifiedBy, users.id))
-    .where(and(gte(payments.paidAt, rangeStart), lt(payments.paidAt, rangeEnd)))
-    .orderBy(desc(payments.paidAt));
+  const [paymentRows, counterOrderRows, activeProducts, inHouseRooms] =
+    await Promise.all([
+      db
+        .select({
+          id: payments.id,
+          amount: payments.amount,
+          method: payments.method,
+          reference: payments.reference,
+          paidAt: payments.paidAt,
+          reservationId: reservations.id,
+          reservationCode: reservations.code,
+          roomNumber: rooms.number,
+          guestFirst: guests.firstName,
+          guestLast: guests.lastName,
+          verifierName: users.name,
+        })
+        .from(payments)
+        .innerJoin(reservations, eq(payments.reservationId, reservations.id))
+        .innerJoin(rooms, eq(reservations.roomId, rooms.id))
+        .innerJoin(guests, eq(reservations.guestId, guests.id))
+        .leftJoin(users, eq(payments.verifiedBy, users.id))
+        .where(
+          and(gte(payments.paidAt, rangeStart), lt(payments.paidAt, rangeEnd))
+        )
+        .orderBy(desc(payments.paidAt)),
+      db
+        .select({
+          id: orders.id,
+          code: orders.code,
+          paymentMethod: orders.paymentMethod,
+          totalCents: orders.totalCents,
+          createdAt: orders.createdAt,
+        })
+        .from(orders)
+        .where(
+          and(
+            eq(orders.chargedToRoom, false),
+            ne(orders.status, "cancelado"),
+            isNotNull(orders.paymentMethod),
+            gte(orders.createdAt, rangeStart),
+            lt(orders.createdAt, rangeEnd)
+          )
+        )
+        .orderBy(desc(orders.createdAt)),
+      db
+        .select({
+          id: products.id,
+          name: products.name,
+          priceCents: products.priceCents,
+          stock: products.stock,
+        })
+        .from(products)
+        .where(eq(products.active, true))
+        .orderBy(asc(products.name)),
+      db
+        .select({
+          reservationId: reservations.id,
+          code: reservations.code,
+          roomNumber: rooms.number,
+          guestFirst: guests.firstName,
+          guestLast: guests.lastName,
+        })
+        .from(reservations)
+        .innerJoin(rooms, eq(reservations.roomId, rooms.id))
+        .innerJoin(guests, eq(reservations.guestId, guests.id))
+        .where(eq(reservations.status, "en_casa"))
+        .orderBy(asc(rooms.number)),
+    ]);
 
   const totalsByMethod: Record<PaymentMethod, number> = {
     yape: 0,
@@ -80,6 +130,14 @@ async function CajaContent({
   for (const p of paymentRows) {
     const amt = toNumber(p.amount);
     totalsByMethod[p.method] = roundMoney(totalsByMethod[p.method] + amt);
+    grandTotal = roundMoney(grandTotal + amt);
+  }
+  for (const o of counterOrderRows) {
+    if (!o.paymentMethod) continue;
+    const amt = roundMoney(o.totalCents / 100);
+    totalsByMethod[o.paymentMethod] = roundMoney(
+      totalsByMethod[o.paymentMethod] + amt
+    );
     grandTotal = roundMoney(grandTotal + amt);
   }
 
@@ -125,7 +183,7 @@ async function CajaContent({
           </div>
           <p className="mt-2 text-2xl font-bold">{formatMoney(grandTotal)}</p>
           <p className="mt-1 text-xs text-surface/80">
-            {paymentRows.length} movimiento(s)
+            {paymentRows.length + counterOrderRows.length} movimiento(s)
           </p>
         </div>
 
@@ -143,6 +201,16 @@ async function CajaContent({
           </div>
         ))}
       </div>
+
+      <CounterSaleForm
+        products={activeProducts}
+        inHouseRooms={inHouseRooms.map((r) => ({
+          reservationId: r.reservationId,
+          code: r.code,
+          roomNumber: r.roomNumber,
+          guestName: `${r.guestFirst} ${r.guestLast}`,
+        }))}
+      />
 
       {/* Detalle de pagos */}
       <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
@@ -210,6 +278,51 @@ async function CajaContent({
                   </td>
                 </tr>
               </tfoot>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Ventas de mostrador (Bar y tienda) */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-brand-deep">
+          Ventas de mostrador — Bar y tienda ({counterOrderRows.length})
+        </h2>
+        {counterOrderRows.length === 0 ? (
+          <p className="mt-2 text-sm text-text-secondary">
+            Sin ventas de mostrador al paso el {formatDateLima(selectedDate)}.
+          </p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-xs uppercase text-text-secondary">
+                  <th className="py-2 pr-4">Hora</th>
+                  <th className="py-2 pr-4">Pedido</th>
+                  <th className="py-2 pr-4">Método</th>
+                  <th className="py-2 text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {counterOrderRows.map((o) => (
+                  <tr key={o.id}>
+                    <td className="py-2 pr-4 text-xs">
+                      {formatDateTimeLima(o.createdAt)}
+                    </td>
+                    <td className="py-2 pr-4 font-mono text-xs font-bold text-brand-deep">
+                      {o.code}
+                    </td>
+                    <td className="py-2 pr-4 text-xs">
+                      {o.paymentMethod
+                        ? PAYMENT_METHOD_LABELS[o.paymentMethod]
+                        : "—"}
+                    </td>
+                    <td className="py-2 text-right font-semibold">
+                      {formatMoney(o.totalCents / 100)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </div>
         )}

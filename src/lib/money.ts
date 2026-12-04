@@ -30,3 +30,15 @@ export function formatMoney(value: number | string | null | undefined): string {
 
   return `${isNegative ? "-" : ""}S/ ${groupedInt},${decPart}`;
 }
+
+/**
+ * Formatea un porcentaje con coma decimal y espacio antes de % (ej. `14,8 %`).
+ */
+export function formatPercentPe(
+  value: number | string | null | undefined,
+  decimals: number = 1
+): string {
+  const num = toNumber(value);
+  const fixed = num.toFixed(decimals).replace(".", ",");
+  return `${fixed} %`;
+}

@@ -8,6 +8,7 @@ const LINKS = [
   { label: "Inicio", href: "/" },
   { label: "Habitaciones", href: "/habitaciones" },
   { label: "Servicios", href: "/servicios" },
+  { label: "Bar y tienda", href: "/bar-y-tienda" },
   { label: "Ubicación", href: "/ubicacion" },
   { label: "Guía de Chepén", href: "/blog" },
   { label: "Reseñas", href: "/resenas" },

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
+import { ConfirmationTracker } from "@/components/public/confirmation-tracker";
 import { db } from "@/lib/db";
 import { guests, reservations, rooms, roomTypes } from "@/db/schema";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
@@ -63,6 +64,8 @@ async function ConfirmationQueryContent({
       roomTypeName: roomTypes.name,
       guestFirst: guests.firstName,
       guestLast: guests.lastName,
+      staysCount: guests.staysCount,
+      isFrequent: guests.isFrequent,
     })
     .from(reservations)
     .innerJoin(rooms, eq(reservations.roomId, rooms.id))
@@ -99,8 +102,11 @@ async function ConfirmationQueryContent({
     hostelData.info.whatsappNumber
   );
 
+  const remainingStaysForBenefit = Math.max(0, 5 - row.staysCount);
+
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
+      <ConfirmationTracker code={row.code} total={Number(row.total)} />
       <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -163,6 +169,14 @@ async function ConfirmationQueryContent({
             </dd>
           </div>
         </dl>
+
+        {/* Programa de cliente frecuente (C.8) */}
+        <div className="mt-4 rounded-xl border border-brand-light/60 bg-surface px-4 py-3 text-xs text-brand-deep">
+          <strong>Programa de cliente frecuente:</strong>{" "}
+          {row.isFrequent || remainingStaysForBenefit === 0
+            ? "¡Ya eres cliente frecuente del Hostal La Bombonera!"
+            : `Te faltan ${remainingStaysForBenefit} estancia(s) para tu beneficio de noche de descuento (llevas ${row.staysCount}/5).`}
+        </div>
 
         {row.status === "pendiente_pago" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs text-text-primary">

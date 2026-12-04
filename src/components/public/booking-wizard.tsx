@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +11,7 @@ import {
   CreditCard,
   QrCode,
   Search,
+  ShoppingBag,
   Users,
 } from "lucide-react";
 import {
@@ -19,11 +20,14 @@ import {
   type PublicBookingFeedback,
 } from "@/app/reservar/actions";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
-import { formatDateLima } from "@/lib/dates";
+import { trackGaEvent } from "@/lib/analytics";
+import type { DailyCalendarSlot } from "@/lib/availability";
+import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DateSuggestion } from "@/lib/public-booking";
 import { DEFAULT_HOSTEL_INFO } from "@/lib/public-constants";
 import type { RoomTypeCode } from "@/db/schema";
+import type { PublicProductItem } from "@/lib/store";
 
 export interface WizardRoomType {
   roomTypeId: string;
@@ -151,6 +155,63 @@ function HoldCountdown({
   );
 }
 
+const DRAFT_STORAGE_KEY = "bombonera_booking_draft";
+const FUNNEL_SESSION_KEY = "bombonera_funnel_session";
+
+function subscribeStorage(cb: () => void) {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+}
+
+function getDraftUrlSnapshot(): string | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      checkIn?: string;
+      checkOut?: string;
+      guests?: string;
+    };
+    if (parsed.checkIn && parsed.checkOut) {
+      const qs = new URLSearchParams({
+        checkIn: parsed.checkIn,
+        checkOut: parsed.checkOut,
+        guests: parsed.guests ?? "2",
+        step: "2",
+      });
+      return `/reservar?${qs.toString()}`;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function getDraftServerSnapshot(): string | null {
+  return null;
+}
+
+function emitFunnelStep(
+  step: "busqueda" | "habitacion" | "datos" | "pago" | "confirmada"
+) {
+  if (typeof window === "undefined") return;
+  try {
+    let sid = window.sessionStorage.getItem(FUNNEL_SESSION_KEY);
+    if (!sid) {
+      sid = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      window.sessionStorage.setItem(FUNNEL_SESSION_KEY, sid);
+    }
+    void fetch("/api/funnel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: sid, step }),
+      keepalive: true,
+    });
+  } catch {
+    // ignore
+  }
+}
+
 export function BookingWizard({
   initialStep,
   checkIn,
@@ -161,6 +222,8 @@ export function BookingWizard({
   suggestions,
   holdSummary,
   phoneDisplay = DEFAULT_HOSTEL_INFO.phoneDisplay,
+  calendarSlots = [],
+  extras = [],
 }: {
   initialStep: 1 | 2 | 3 | 4;
   checkIn: string;
@@ -171,6 +234,8 @@ export function BookingWizard({
   suggestions: DateSuggestion[];
   holdSummary: HoldSummary | null;
   phoneDisplay?: string;
+  calendarSlots?: DailyCalendarSlot[];
+  extras?: PublicProductItem[];
 }) {
   const router = useRouter();
 
@@ -178,6 +243,12 @@ export function BookingWizard({
   const [formCheckIn, setFormCheckIn] = useState(checkIn);
   const [formCheckOut, setFormCheckOut] = useState(checkOut);
   const [formGuests, setFormGuests] = useState(String(guestsCount));
+  const [selectedExtras, setSelectedExtras] = useState<Record<string, number>>({});
+  const savedDraftUrl = useSyncExternalStore(
+    subscribeStorage,
+    getDraftUrlSnapshot,
+    getDraftServerSnapshot
+  );
 
   const availableTypes = roomTypes.filter((rt) => rt.availableCount > 0);
   const initialSelectedType =
@@ -208,6 +279,61 @@ export function BookingWizard({
     availableTypes.find((rt) => rt.roomTypeId === selectedRoomTypeId) ??
     availableTypes[0] ??
     null;
+
+  const extrasTotalSoles = useMemo(() => {
+    return extras.reduce((sum, ex) => {
+      const qty = selectedExtras[ex.id] ?? 0;
+      return sum + (qty * ex.priceCents) / 100;
+    }, 0);
+  }, [extras, selectedExtras]);
+
+  const extraItemsPayload = useMemo(() => {
+    return Object.entries(selectedExtras)
+      .filter(([, qty]) => qty > 0)
+      .map(([productId, quantity]) => ({ productId, quantity }));
+  }, [selectedExtras]);
+
+  useEffect(() => {
+    const stepMap: Record<
+      1 | 2 | 3 | 4,
+      "busqueda" | "habitacion" | "datos" | "pago"
+    > = {
+      1: "busqueda",
+      2: "habitacion",
+      3: "datos",
+      4: "pago",
+    };
+    emitFunnelStep(stepMap[step]);
+    if (step === 2 && availableTypes.length > 0) {
+      trackGaEvent("view_item", {
+        item_name: availableTypes[0].name,
+        value: availableTypes[0].total,
+        currency: "PEN",
+      });
+    } else if (step === 3 && selectedRoomType) {
+      trackGaEvent("begin_checkout", {
+        currency: "PEN",
+        value: selectedRoomType.total + extrasTotalSoles,
+      });
+    }
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (step === 2 || step === 3) {
+      try {
+        window.localStorage.setItem(
+          DRAFT_STORAGE_KEY,
+          JSON.stringify({
+            checkIn: formCheckIn,
+            checkOut: formCheckOut,
+            guests: formGuests,
+          })
+        );
+      } catch {
+        // ignore
+      }
+    }
+  }, [step, formCheckIn, formCheckOut, formGuests]);
 
   function handleSearchAvailability(e: React.FormEvent) {
     e.preventDefault();
@@ -333,8 +459,8 @@ export function BookingWizard({
                       </p>
                       <p>
                         Número Yape / Plin:{" "}
-                        <strong>{phoneDisplay}</strong> (Hostal La
-                        Bombonera).
+                        <strong>999 999 999 (número de ejemplo — pago simulado)</strong>
+                        .
                       </p>
                       <p>
                         Modo prototipo: al pulsar <strong>“Ya pagué”</strong> tu
@@ -410,6 +536,59 @@ export function BookingWizard({
   return (
     <div>
       <StepIndicator currentStep={step} />
+
+      {/* Borrador guardado (C.10) */}
+      {step === 1 && savedDraftUrl ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-light bg-surface px-4 py-3 text-xs text-brand-deep">
+          <span>Tienes una búsqueda reciente guardada en este navegador.</span>
+          <Link
+            href={savedDraftUrl}
+            className="font-bold text-brand-action underline hover:text-brand-action-hover"
+          >
+            Continuar tu reserva →
+          </Link>
+        </div>
+      ) : null}
+
+      {/* Calendario de disponibilidad y tarifa por noche (C.2) */}
+      {step === 1 && calendarSlots.length > 0 ? (
+        <section className="mb-4 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
+          <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-brand-deep">
+            Calendario rápido de disponibilidad y tarifa por noche (próximos 14 días)
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
+            {calendarSlots.map((slot) => {
+              const disabled = slot.availableCount === 0;
+              const selected = formCheckIn === slot.date;
+              return (
+                <button
+                  key={slot.date}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    setFormCheckIn(slot.date);
+                    setFormCheckOut(addDaysISO(slot.date, 1));
+                  }}
+                  className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center text-[11px] transition ${
+                    disabled
+                      ? "cursor-not-allowed border-border-subtle bg-gray-100 text-gray-400"
+                      : selected
+                        ? "border-brand-action bg-brand-action text-white"
+                        : "border-border-subtle bg-surface text-brand-deep hover:border-brand-action"
+                  }`}
+                >
+                  <span className="font-bold">{formatDateLima(slot.date).slice(0, 5)}</span>
+                  <span>
+                    {disabled
+                      ? "Sin cupo"
+                      : formatMoney(slot.minNightlyRate).replace(",00", "")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {/* Paso 1: Buscador de fechas y personas */}
       <form
@@ -582,6 +761,48 @@ export function BookingWizard({
               ))}
             </div>
           )}
+
+          {/* Extras opcionales al reservar (C.5) */}
+          {availableTypes.length > 0 && extras.length > 0 ? (
+            <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-brand-deep">
+                <ShoppingBag className="h-4 w-4 text-brand-action" />
+                Extras opcionales para tu habitación
+              </h3>
+              <p className="mt-1 text-xs text-text-secondary">
+                Se agregan a la cuenta de tu reserva al confirmar.
+              </p>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {extras.map((ex) => {
+                  const checked = (selectedExtras[ex.id] ?? 0) > 0;
+                  return (
+                    <label
+                      key={ex.id}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-subtle bg-white px-3.5 py-2.5 text-xs"
+                    >
+                      <span className="flex items-center gap-2 font-medium text-text-primary">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) =>
+                            setSelectedExtras((prev) => ({
+                              ...prev,
+                              [ex.id]: e.target.checked ? 1 : 0,
+                            }))
+                          }
+                          className="h-4 w-4 accent-brand-action"
+                        />
+                        {ex.name}
+                      </span>
+                      <span className="font-bold text-brand-action">
+                        +{formatMoney(ex.priceCents / 100)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -597,7 +818,12 @@ export function BookingWizard({
                 {selectedRoomType.name} · {formatDateLima(checkIn)} al{" "}
                 {formatDateLima(checkOut)} ({selectedRoomType.nights} noche
                 {selectedRoomType.nights === 1 ? "" : "s"}) · Total{" "}
-                <strong>{formatMoney(selectedRoomType.total)}</strong>
+                <strong>
+                  {formatMoney(selectedRoomType.total + extrasTotalSoles)}
+                </strong>
+                {extrasTotalSoles > 0
+                  ? ` (incluye ${formatMoney(extrasTotalSoles)} en extras)`
+                  : ""}
               </p>
             </div>
             <button
@@ -629,6 +855,11 @@ export function BookingWizard({
             <input type="hidden" name="checkOut" value={checkOut} />
             <input type="hidden" name="adults" value={guestsCount} />
             <input type="hidden" name="children" value="0" />
+            <input
+              type="hidden"
+              name="extraItems"
+              value={JSON.stringify(extraItemsPayload)}
+            />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

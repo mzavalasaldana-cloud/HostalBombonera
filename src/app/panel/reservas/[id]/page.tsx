@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { formatDateLima, formatDateTimeLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { getPublicSiteUrl } from "@/lib/public-constants";
 import { computeReservationBalance } from "@/lib/reservations";
 import {
   CHANNEL_LABELS,
@@ -215,6 +216,26 @@ async function ReservaDetailContent({
         <div className="rounded-xl border border-border-subtle bg-white p-4 text-sm text-text-primary">
           <strong className="text-xs uppercase text-text-secondary">Notas:</strong>
           <p className="mt-1 whitespace-pre-line">{reservation.notes}</p>
+        </div>
+      ) : null}
+
+      {reservation.status === "finalizada" && guest.phone ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-light/60 bg-surface p-4 text-xs text-brand-deep">
+          <span>
+            Estancia finalizada: invita a{" "}
+            <strong>{guest.firstName}</strong> a dejar una reseña sobre su
+            estadía.
+          </span>
+          <a
+            href={`https://wa.me/${guest.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+              `¡Hola ${guest.firstName}! Gracias por hospedarte en Hostal La Bombonera (Chepén). ¿Nos ayudas con una breve reseña? Puedes dejarla aquí: ${getPublicSiteUrl()}/resenas${process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ? ` o en Google: ${process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL}` : ""}`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1A7F4B] px-3.5 py-2 font-semibold text-white hover:bg-[#14653b]"
+          >
+            Pedir reseña por WhatsApp
+          </a>
         </div>
       ) : null}
 

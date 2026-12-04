@@ -23,6 +23,7 @@ import {
   waConversations,
 } from "@/db/schema";
 import { formatDateLima, formatDateTimeLima, todayLimaISO } from "@/lib/dates";
+import { getComplaintsForPanel } from "@/lib/complaints";
 import { formatMoney } from "@/lib/money";
 import { computeReservationBalance } from "@/lib/reservations";
 import {
@@ -49,6 +50,7 @@ async function HoyContent({
     roomStatusRows,
     cleaningRooms,
     handoffConvs,
+    complaintRows,
   ] = await Promise.all([
     db
       .select({
@@ -166,7 +168,12 @@ async function HoyContent({
       .from(waConversations)
       .where(eq(waConversations.handoff, true))
       .orderBy(desc(waConversations.lastMessageAt)),
+    getComplaintsForPanel(),
   ]);
+
+  const expiringComplaints = complaintRows.filter(
+    (c) => c.status !== "respondido" && c.remainingBusinessDays <= 5
+  );
 
   const statusCounts = {
     disponible: 0,
@@ -190,6 +197,28 @@ async function HoyContent({
             No tienes permisos para acceder a esa sección (exclusiva del
             propietario).
           </span>
+        </div>
+      ) : null}
+
+      {expiringComplaints.length > 0 ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" />
+            <span>
+              <strong>Libro de Reclamaciones:</strong> tienes{" "}
+              {expiringComplaints.length} hoja(s) por vencer o vencida(s) (plazo
+              de 15 días hábiles).
+            </span>
+          </div>
+          <Link
+            href="/panel/reclamaciones"
+            className="text-xs font-bold text-red-900 underline"
+          >
+            Atender ahora →
+          </Link>
         </div>
       ) : null}
 

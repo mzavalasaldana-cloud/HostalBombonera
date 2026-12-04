@@ -15,6 +15,10 @@ import {
   Settings,
   FileText,
   MessageSquareQuote,
+  ShoppingBag,
+  ClipboardList,
+  BookText,
+  Megaphone,
   LogOut,
   Menu,
   X,
@@ -36,6 +40,10 @@ interface NavItem {
     | "huespedes"
     | "caja"
     | "whatsapp"
+    | "productos"
+    | "pedidos"
+    | "reclamaciones"
+    | "promociones"
     | "blog"
     | "resenas"
     | "kpi"
@@ -76,9 +84,27 @@ const NAV_ITEMS: readonly NavItem[] = [
     roles: ["propietario", "recepcion"],
   },
   {
+    label: "Pedidos",
+    href: "/panel/pedidos",
+    iconName: "pedidos",
+    roles: ["propietario", "recepcion"],
+  },
+  {
+    label: "Productos",
+    href: "/panel/productos",
+    iconName: "productos",
+    roles: ["propietario", "recepcion"],
+  },
+  {
     label: "WhatsApp",
     href: "/panel/whatsapp",
     iconName: "whatsapp",
+    roles: ["propietario", "recepcion"],
+  },
+  {
+    label: "Reclamaciones",
+    href: "/panel/reclamaciones",
+    iconName: "reclamaciones",
     roles: ["propietario", "recepcion"],
   },
   {
@@ -86,6 +112,12 @@ const NAV_ITEMS: readonly NavItem[] = [
     href: "/panel/resenas",
     iconName: "resenas",
     roles: ["propietario", "recepcion"],
+  },
+  {
+    label: "Promociones",
+    href: "/panel/promociones",
+    iconName: "promociones",
+    roles: ["propietario"],
   },
   {
     label: "Blog",
@@ -135,6 +167,14 @@ function NavIcon({
       return <Wallet className={cls} />;
     case "whatsapp":
       return <MessageCircle className={cls} />;
+    case "productos":
+      return <ShoppingBag className={cls} />;
+    case "pedidos":
+      return <ClipboardList className={cls} />;
+    case "reclamaciones":
+      return <BookText className={cls} />;
+    case "promociones":
+      return <Megaphone className={cls} />;
     case "blog":
       return <FileText className={cls} />;
     case "resenas":
