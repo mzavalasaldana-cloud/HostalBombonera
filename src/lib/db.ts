@@ -22,7 +22,8 @@ function getDatabaseUrl(): string {
 export function createPgClient(connectionString = getDatabaseUrl()): postgres.Sql {
   return postgres(connectionString, {
     prepare: false,
-    max: process.env.NODE_ENV === "production" ? 5 : 10,
+    max: process.env.NODE_ENV === "production" ? 2 : 3,
+    idle_timeout: 20,
   });
 }
 
@@ -32,10 +33,8 @@ export function getDb(): Database {
   }
   const client = globalForDb.__pgClient ?? createPgClient();
   const db = drizzle(client, { schema });
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__pgClient = client;
-    globalForDb.__drizzleDb = db;
-  }
+  globalForDb.__pgClient = client;
+  globalForDb.__drizzleDb = db;
   return db;
 }
 

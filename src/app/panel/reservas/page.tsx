@@ -130,6 +130,7 @@ async function ReservasListContent({
       total: reservations.total,
       paid: reservations.paid,
       status: reservations.status,
+      paymentReported: reservations.paymentReported,
       channel: reservations.channel,
       roomNumber: rooms.number,
       typeName: roomTypes.name,
@@ -315,11 +316,18 @@ async function ReservasListContent({
                         ({r.nights} noche{r.nights === 1 ? "" : "s"})
                       </p>
                     </div>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${RESERVATION_STATUS_BADGE[r.status]}`}
-                    >
-                      {RESERVATION_STATUS_LABELS[r.status]}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${RESERVATION_STATUS_BADGE[r.status]}`}
+                      >
+                        {RESERVATION_STATUS_LABELS[r.status]}
+                      </span>
+                      {r.status === "pendiente_pago" && r.paymentReported ? (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                          Pago reportado
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-[#F1E8DA] pt-2 text-xs">
                     <span className="text-[#5A4448]">
@@ -400,11 +408,18 @@ async function ReservasListContent({
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${RESERVATION_STATUS_BADGE[r.status]}`}
-                        >
-                          {RESERVATION_STATUS_LABELS[r.status]}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${RESERVATION_STATUS_BADGE[r.status]}`}
+                          >
+                            {RESERVATION_STATUS_LABELS[r.status]}
+                          </span>
+                          {r.status === "pendiente_pago" && r.paymentReported ? (
+                            <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                              Pago reportado
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <Link

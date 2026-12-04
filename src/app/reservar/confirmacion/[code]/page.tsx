@@ -10,15 +10,17 @@ import {
   Clock,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
+import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
 import { db } from "@/lib/db";
 import { guests, reservations, rooms, roomTypes } from "@/db/schema";
+import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import {
   buildPublicWhatsAppUrl,
   GOOGLE_MAPS_DIRECT_URL,
-  HOSTEL_INFO,
-} from "@/lib/public-data";
+} from "@/lib/public-constants";
+import { getPublicHostelData } from "@/lib/public-data";
 import { computeReservationBalance } from "@/lib/reservations";
 
 export const metadata: Metadata = {
@@ -36,11 +38,13 @@ async function ConfirmationContent({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  const decodedCode = decodeURIComponent(code).trim();
 
   const [row] = await db
     .select({
       code: reservations.code,
       status: reservations.status,
+      paymentReported: reservations.paymentReported,
       checkIn: reservations.checkIn,
       checkOut: reservations.checkOut,
       nights: reservations.nights,
@@ -57,16 +61,27 @@ async function ConfirmationContent({
     .innerJoin(rooms, eq(reservations.roomId, rooms.id))
     .innerJoin(roomTypes, eq(reservations.roomTypeId, roomTypes.id))
     .innerJoin(guests, eq(reservations.guestId, guests.id))
-    .where(eq(reservations.code, decodeURIComponent(code).trim()))
+    .where(eq(reservations.code, decodedCode))
     .limit(1);
 
   if (!row) {
     notFound();
   }
 
+  const verified = await hasVerifiedBookingAccess(row.code);
+  if (!verified) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <VerifyBookingPhoneCard code={row.code} redirectTo="confirmacion" />
+      </div>
+    );
+  }
+
+  const hostelData = await getPublicHostelData();
   const balance = computeReservationBalance(row.total, row.paid);
   const waUrl = buildPublicWhatsAppUrl(
-    `Hola, acabo de registrar mi reserva ${row.code} (${formatDateLima(row.checkIn)} al ${formatDateLima(row.checkOut)}) en el Hostal La Bombonera.`
+    `Hola, acabo de registrar mi reserva ${row.code} (${formatDateLima(row.checkIn)} al ${formatDateLima(row.checkOut)}) en ${hostelData.info.name}.`,
+    hostelData.info.whatsappNumber
   );
 
   return (
@@ -129,10 +144,26 @@ async function ConfirmationContent({
             <dt className="text-xs text-[#5A4448]">Check-in / Llegada</dt>
             <dd className="flex items-center gap-1 font-medium">
               <Clock className="h-3.5 w-3.5 text-[#6B1E2E]" />
-              {row.arrivalTime ?? `Desde ${HOSTEL_INFO.checkInTime}`}
+              {row.arrivalTime ?? `Desde ${hostelData.info.checkInTime}`}
             </dd>
           </div>
         </dl>
+
+        {row.status === "pendiente_pago" ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6D9C7] bg-[#FBF6EE] px-4 py-3 text-xs text-[#4B363A]">
+            <span>
+              {row.paymentReported
+                ? "Pago reportado correctamente. Recepción validará tu abono pronto."
+                : "¿Deseas cambiar tu medio de pago o reportar tu abono Yape/Plin?"}
+            </span>
+            <Link
+              href={`/reservar?step=4&code=${encodeURIComponent(row.code)}`}
+              className="font-semibold text-[#6B1E2E] underline"
+            >
+              {row.paymentReported ? "Actualizar referencia" : "Cambiar o reportar pago"}
+            </Link>
+          </div>
+        ) : null}
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a

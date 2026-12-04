@@ -16,28 +16,30 @@ import { ReferentialPhoto } from "@/components/public/referential-photo";
 import { BookingSearchBar } from "@/components/public/booking-search-bar";
 import { LodgingJsonLd } from "@/components/public/lodging-json-ld";
 import {
-  FAQ_ITEMS,
   GOOGLE_MAPS_DIRECT_URL,
   GOOGLE_MAPS_EMBED_URL,
-  HOSTEL_INFO,
-  STATIC_ROOM_TYPES,
-} from "@/lib/public-data";
+} from "@/lib/public-constants";
+import { getPublicHostelData } from "@/lib/public-data";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = {
-  title: "Hostal La Bombonera | Hospedaje en el centro de Chepén",
-  description:
-    "Tu descanso, en el centro de Chepén. Habitaciones desde S/ 50 con cochera gratis, recepción 24 h, Wi-Fi y TV con Netflix.",
-  openGraph: {
-    title: "Hostal La Bombonera — Chepén",
-    description:
-      "Habitaciones matrimoniales y dobles en Calle Arequipa 712, Chepén. Cochera gratis y recepción 24 horas.",
-    type: "website",
-    locale: "es_PE",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { minPrice } = await getPublicHostelData();
+  return {
+    title: "Hostal La Bombonera | Hospedaje en el centro de Chepén",
+    description: `Tu descanso, en el centro de Chepén. Habitaciones desde ${formatMoney(minPrice)} con cochera gratis, recepción 24 h, Wi-Fi y TV con Netflix.`,
+    openGraph: {
+      title: "Hostal La Bombonera — Chepén",
+      description:
+        "Habitaciones matrimoniales y dobles en Calle Arequipa 712, Chepén. Cochera gratis y recepción 24 horas.",
+      type: "website",
+      locale: "es_PE",
+    },
+  };
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { info, roomTypes, faq, minPrice } = await getPublicHostelData();
+
   return (
     <PublicShell>
       <LodgingJsonLd />
@@ -47,18 +49,19 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:py-14">
           <div className="space-y-4">
             <span className="inline-block rounded-full bg-[#C9A227] px-3 py-1 text-xs font-bold text-[#2A1B1E]">
-              Calle Arequipa 712 · Centro de Chepén
+              {info.address} · Centro de Chepén
             </span>
             <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
-              {HOSTEL_INFO.name}
+              {info.name}
             </h1>
             <p className="text-lg text-[#FBF6EE]">
-              “{HOSTEL_INFO.slogan}”
+              “{info.slogan}”
             </p>
             <p className="text-sm leading-relaxed text-[#FBF6EE]/90">
-              Habitaciones matrimoniales desde S/ 50 la noche y habitaciones
-              dobles familiares, con cochera gratis, recepción 24 h, Wi-Fi y
-              streaming en tu habitación.
+              Habitaciones matrimoniales desde {formatMoney(minPrice)} la noche
+              y habitaciones dobles familiares, con cochera gratis, recepción 24
+              h, Wi-Fi y streaming en tu habitación. Check-in {info.checkInTime}{" "}
+              · Check-out {info.checkOutTime}.
             </p>
           </div>
 
@@ -157,7 +160,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {STATIC_ROOM_TYPES.map((rt) => (
+            {roomTypes.map((rt) => (
               <article
                 key={rt.code}
                 className="flex flex-col overflow-hidden rounded-2xl border border-[#E6D9C7] bg-[#FBF6EE] shadow-xs"
@@ -217,7 +220,7 @@ export default function HomePage() {
             Ubicación céntrica en Chepén
           </h2>
           <p className="mt-1 text-sm text-[#4B363A]">
-            {HOSTEL_INFO.address} — {HOSTEL_INFO.reference}.
+            {info.address} — {info.reference}.
           </p>
           <div className="mt-4 overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-xs">
             <iframe
@@ -252,7 +255,7 @@ export default function HomePage() {
             Preguntas frecuentes
           </h2>
           <div className="mt-4 space-y-3">
-            {FAQ_ITEMS.slice(0, 4).map((item) => (
+            {faq.slice(0, 4).map((item) => (
               <details
                 key={item.question}
                 className="rounded-xl border border-[#E6D9C7] bg-white p-4"

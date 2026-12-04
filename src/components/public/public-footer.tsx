@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { BookText, MapPin, Phone } from "lucide-react";
-import { HOSTEL_INFO } from "@/lib/public-data";
+import { getPublicHostelData } from "@/lib/public-data";
 
-export function PublicFooter() {
+export async function PublicFooter() {
+  const { info } = await getPublicHostelData();
+
   return (
     <footer className="mt-auto border-t border-[#E6D9C7] bg-[#6B1E2E] text-[#FBF6EE]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <h2 className="text-base font-bold text-white">{HOSTEL_INFO.name}</h2>
+          <h2 className="text-base font-bold text-white">{info.name}</h2>
           <p className="mt-1 text-xs text-[#FBF6EE]/85">
-            “{HOSTEL_INFO.slogan}”
+            “{info.slogan}”
           </p>
           <p className="mt-3 flex items-start gap-2 text-xs text-[#FBF6EE]/90">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" />
-            <span>{HOSTEL_INFO.address}</span>
+            <span>{info.address}</span>
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-xs text-[#FBF6EE]/90">
             <Phone className="h-4 w-4 shrink-0 text-[#C9A227]" />
-            <span>{HOSTEL_INFO.phoneDisplay} · Recepción 24 h</span>
+            <span>{info.phoneDisplay} · Recepción 24 h</span>
           </p>
         </div>
 
@@ -101,8 +103,8 @@ export function PublicFooter() {
       </div>
 
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#FBF6EE]/80">
-        © 2026 {HOSTEL_INFO.name} · RUC {HOSTEL_INFO.ruc} · Chepén, La
-        Libertad, Perú.
+        © 2026 {info.name} · RUC {info.ruc} (de ejemplo) · {info.email} (de
+        ejemplo) · Chepén, La Libertad, Perú.
       </div>
     </footer>
   );

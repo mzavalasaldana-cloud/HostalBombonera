@@ -16,6 +16,7 @@ import {
 } from "@/lib/availability";
 import { addDaysISO, diffNights, LIMA_TIMEZONE } from "@/lib/dates";
 import { isValidPhoneE164, normalizePhoneE164 } from "@/lib/guests";
+import { matchesPhoneLast4 } from "@/lib/booking-access";
 import { ReservationRuleError, validateRuc } from "@/lib/reservations";
 import type { UtmParams } from "@/lib/utm";
 
@@ -264,8 +265,65 @@ export function computeReceptionHoldExpiry(
 }
 
 /**
+ * Al reportar pago Yape/Plin, extiende el hold a 24 h (o hasta el check-in si es antes).
+ */
+export function computeReportedPaymentHoldExpiry(
+  checkInISO: string,
+  now: Date = new Date(),
+  checkInTime: string = "13:00"
+): Date {
+  const twentyFourHours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const match = /^(\d{1,2}):(\d{2})/.exec(checkInTime.trim());
+  const hh = match ? match[1].padStart(2, "0") : "13";
+  const mm = match ? match[2] : "00";
+
+  const checkInStart = fromZonedTime(
+    `${checkInISO} ${hh}:${mm}:00`,
+    LIMA_TIMEZONE
+  );
+
+  if (checkInStart.getTime() > now.getTime()) {
+    return checkInStart.getTime() < twentyFourHours.getTime()
+      ? checkInStart
+      : twentyFourHours;
+  }
+
+  const endOfCheckInDay = fromZonedTime(
+    `${checkInISO} 23:59:59`,
+    LIMA_TIMEZONE
+  );
+  if (endOfCheckInDay.getTime() > now.getTime()) {
+    return endOfCheckInDay.getTime() < twentyFourHours.getTime()
+      ? endOfCheckInDay
+      : twentyFourHours;
+  }
+
+  return twentyFourHours;
+}
+
+/**
+ * Verifica que los últimos 4 dígitos del celular coincidan con el huésped de la reserva.
+ */
+export async function verifyWebBookingPhoneLast4(
+  code: string,
+  phoneLast4: string,
+  database: Database = db
+): Promise<boolean> {
+  const [row] = await database
+    .select({ phone: guests.phone })
+    .from(reservations)
+    .innerJoin(guests, eq(reservations.guestId, guests.id))
+    .where(eq(reservations.code, code.trim()))
+    .limit(1);
+
+  if (!row) return false;
+  return matchesPhoneLast4(row.phone, phoneLast4);
+}
+
+/**
  * Paso 4 (SPEC §6.4):
- * - Yape/Plin simulado: botón "Ya pagué" deja en `pendiente_pago` con aviso a recepción.
+ * - Yape/Plin simulado: botón "Ya pagué" extiende hold a 24 h (o check-in si es antes),
+ *   marca `paymentReported = true` y deja la reserva en `pendiente_pago` para verificación.
  * - Pagar en recepción: exige hora de llegada y libera 2 h después de la hora indicada.
  */
 export async function submitWebPaymentChoice(
@@ -274,9 +332,13 @@ export async function submitWebPaymentChoice(
     mode: "yape_plin" | "recepcion";
     operationRef?: string | null;
     arrivalTime?: string | null;
+    checkInTime?: string;
+    now?: Date;
   },
   database: Database = db
 ) {
+  const now = params.now ?? new Date();
+
   return database.transaction(async (tx) => {
     const [res] = await tx
       .select()
@@ -296,12 +358,13 @@ export async function submitWebPaymentChoice(
     }
 
     if (
+      !res.paymentReported &&
       res.holdExpiresAt &&
-      res.holdExpiresAt.getTime() <= Date.now()
+      res.holdExpiresAt.getTime() <= now.getTime()
     ) {
       await tx
         .update(reservations)
-        .set({ status: "cancelada", cancelledAt: new Date() })
+        .set({ status: "cancelada", cancelledAt: now })
         .where(eq(reservations.id, res.id));
       throw new ReservationRuleError(
         "INVALID_STATUS",
@@ -320,7 +383,8 @@ export async function submitWebPaymentChoice(
 
       const receptionHoldExpiry = computeReceptionHoldExpiry(
         res.checkIn,
-        arrival
+        arrival,
+        now
       );
       const note = `[Web: pago en recepción — llegada ${arrival}. Se libera si no llega 2 h después]`;
       const [updated] = await tx
@@ -349,10 +413,17 @@ export async function submitWebPaymentChoice(
     }
 
     const ref = params.operationRef?.trim() || "sin referencia";
+    const reportedHoldExpiry = computeReportedPaymentHoldExpiry(
+      res.checkIn,
+      now,
+      params.checkInTime ?? "13:00"
+    );
     const note = `[Web: cliente reportó abono Yape/Plin (${ref}) — pendiente de verificar por recepción]`;
     const [updated] = await tx
       .update(reservations)
       .set({
+        paymentReported: true,
+        holdExpiresAt: reportedHoldExpiry,
         notes: res.notes ? `${res.notes}\n${note}` : note,
       })
       .where(eq(reservations.id, res.id))
@@ -363,7 +434,11 @@ export async function submitWebPaymentChoice(
       action: "web_reporto_pago_yape_plin",
       entity: "reservations",
       entityId: res.id,
-      detail: { code: res.code, reference: ref },
+      detail: {
+        code: res.code,
+        reference: ref,
+        holdExpiresAt: reportedHoldExpiry.toISOString(),
+      },
     });
 
     return updated;
@@ -378,6 +453,7 @@ export async function getHoldSummaryByCode(
     .select({
       code: reservations.code,
       status: reservations.status,
+      paymentReported: reservations.paymentReported,
       checkIn: reservations.checkIn,
       checkOut: reservations.checkOut,
       nights: reservations.nights,
@@ -406,6 +482,7 @@ export async function getHoldSummaryByCode(
   return {
     code: row.code,
     status: row.status,
+    paymentReported: row.paymentReported,
     checkIn: row.checkIn,
     checkOut: row.checkOut,
     nights: row.nights,

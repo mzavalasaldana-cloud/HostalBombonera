@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { and, asc, eq, isNotNull, lte, ne } from "drizzle-orm";
 import { db, type Database } from "@/lib/db";
 import {
@@ -48,6 +49,7 @@ export interface ReservationInterval {
   checkOut: string;
   status: ReservationStatus;
   holdExpiresAt: Date | null;
+  paymentReported?: boolean;
 }
 
 export interface RoomTypeAvailability {
@@ -87,7 +89,10 @@ export function hasDateOverlap(
  * - Ignora holds `pendiente_pago` cuyo `holdExpiresAt` ya venció.
  */
 export function isBlockingReservation(
-  reservation: Pick<ReservationInterval, "status" | "holdExpiresAt">,
+  reservation: Pick<
+    ReservationInterval,
+    "status" | "holdExpiresAt" | "paymentReported"
+  >,
   now: Date = new Date()
 ): boolean {
   if (!ACTIVE_BLOCKING_STATUSES.includes(reservation.status)) {
@@ -95,6 +100,7 @@ export function isBlockingReservation(
   }
   if (
     reservation.status === "pendiente_pago" &&
+    !reservation.paymentReported &&
     reservation.holdExpiresAt !== null &&
     reservation.holdExpiresAt.getTime() <= now.getTime()
   ) {
@@ -228,6 +234,7 @@ export async function releaseExpiredHolds(
     .where(
       and(
         eq(reservations.status, "pendiente_pago"),
+        eq(reservations.paymentReported, false),
         isNotNull(reservations.holdExpiresAt),
         lte(reservations.holdExpiresAt, now)
       )
@@ -279,6 +286,7 @@ export async function getAvailabilityByRoomType(
         checkOut: reservations.checkOut,
         status: reservations.status,
         holdExpiresAt: reservations.holdExpiresAt,
+        paymentReported: reservations.paymentReported,
       })
       .from(reservations)
       .where(
@@ -317,11 +325,11 @@ export async function getAvailabilityByRoomType(
     });
 }
 
-function generateReservationCode(): string {
+export function generateReservationCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "LB-";
-  for (let i = 0; i < 4; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 8; i++) {
+    code += chars[randomInt(0, chars.length)];
   }
   return code;
 }
@@ -413,6 +421,7 @@ export async function createReservationWithAssignment(
           checkOut: reservations.checkOut,
           status: reservations.status,
           holdExpiresAt: reservations.holdExpiresAt,
+          paymentReported: reservations.paymentReported,
         })
         .from(reservations)
         .where(

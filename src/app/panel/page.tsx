@@ -122,6 +122,7 @@ async function HoyContent({
         total: reservations.total,
         deposit: reservations.deposit,
         paid: reservations.paid,
+        paymentReported: reservations.paymentReported,
         roomNumber: rooms.number,
         guestFirst: guests.firstName,
         guestLast: guests.lastName,
@@ -134,12 +135,13 @@ async function HoyContent({
         and(
           eq(reservations.status, "pendiente_pago"),
           or(
+            eq(reservations.paymentReported, true),
             isNull(reservations.holdExpiresAt),
             gt(reservations.holdExpiresAt, now)
           )
         )
       )
-      .orderBy(asc(reservations.checkIn)),
+      .orderBy(desc(reservations.paymentReported), asc(reservations.checkIn)),
     db
       .select({
         status: rooms.status,
@@ -459,8 +461,15 @@ async function HoyContent({
                   className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                 >
                   <div>
-                    <p className="font-semibold text-[#2A1B1E]">
-                      {item.code} · {item.guestFirst} {item.guestLast}
+                    <p className="flex flex-wrap items-center gap-1.5 font-semibold text-[#2A1B1E]">
+                      <span>
+                        {item.code} · {item.guestFirst} {item.guestLast}
+                      </span>
+                      {item.paymentReported ? (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
+                          Pago reportado
+                        </span>
+                      ) : null}
                     </p>
                     <p className="text-xs text-[#5A4448]">
                       Hab. {item.roomNumber} · Ingreso{" "}

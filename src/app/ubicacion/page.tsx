@@ -6,8 +6,8 @@ import {
   buildPublicWhatsAppUrl,
   GOOGLE_MAPS_DIRECT_URL,
   GOOGLE_MAPS_EMBED_URL,
-  HOSTEL_INFO,
-} from "@/lib/public-data";
+} from "@/lib/public-constants";
+import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
   title: "Ubicación en Chepén | Hostal La Bombonera",
@@ -15,7 +15,9 @@ export const metadata: Metadata = {
     "Estamos en Calle Arequipa 712, Chepén, a unas cuadras de la Plaza de Armas. Mapa e indicaciones para llegar.",
 };
 
-export default function UbicacionPage() {
+export default async function UbicacionPage() {
+  const { info } = await getPublicHostelData();
+
   return (
     <PublicShell>
       <div className="mx-auto max-w-5xl px-4 py-10">
@@ -23,7 +25,7 @@ export default function UbicacionPage() {
           Ubicación y cómo llegar
         </h1>
         <p className="mt-2 text-sm text-[#4B363A]">
-          {HOSTEL_INFO.address} — {HOSTEL_INFO.reference}.
+          {info.address} — {info.reference}.
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -32,12 +34,8 @@ export default function UbicacionPage() {
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1E2E]" />
               <div>
                 <h2 className="text-sm font-bold text-[#6B1E2E]">Dirección</h2>
-                <p className="mt-1 text-sm text-[#4B363A]">
-                  {HOSTEL_INFO.address}
-                </p>
-                <p className="text-xs text-[#5A4448]">
-                  {HOSTEL_INFO.reference}
-                </p>
+                <p className="mt-1 text-sm text-[#4B363A]">{info.address}</p>
+                <p className="text-xs text-[#5A4448]">{info.reference}</p>
               </div>
             </div>
 
@@ -48,7 +46,7 @@ export default function UbicacionPage() {
                   Teléfono y WhatsApp
                 </h2>
                 <p className="mt-1 text-sm text-[#4B363A]">
-                  {HOSTEL_INFO.phoneDisplay}
+                  {info.phoneDisplay}
                 </p>
               </div>
             </div>
@@ -58,8 +56,7 @@ export default function UbicacionPage() {
               <div>
                 <h2 className="text-sm font-bold text-[#6B1E2E]">Horarios</h2>
                 <p className="mt-1 text-sm text-[#4B363A]">
-                  Ingreso: {HOSTEL_INFO.checkInTime} · Salida:{" "}
-                  {HOSTEL_INFO.checkOutTime}
+                  Ingreso: {info.checkInTime} · Salida: {info.checkOutTime}
                 </p>
                 <p className="text-xs text-[#5A4448]">Recepción 24 horas</p>
               </div>
@@ -76,7 +73,8 @@ export default function UbicacionPage() {
               </a>
               <a
                 href={buildPublicWhatsAppUrl(
-                  "Hola, necesito indicaciones para llegar al Hostal La Bombonera."
+                  `Hola, necesito indicaciones para llegar a ${info.name}.`,
+                  info.whatsappNumber
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

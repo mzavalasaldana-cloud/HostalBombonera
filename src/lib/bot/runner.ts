@@ -17,7 +17,11 @@ import {
 } from "@/lib/availability";
 import { normalizePhoneE164, revokePromotionalConsent } from "@/lib/guests";
 import { computeReceptionHoldExpiry } from "@/lib/public-booking";
-import { FAQ_ITEMS, getPublicSiteUrl, HOSTEL_INFO } from "@/lib/public-data";
+import {
+  DEFAULT_FAQ_ITEMS,
+  DEFAULT_HOSTEL_INFO,
+  getPublicSiteUrl,
+} from "@/lib/public-constants";
 import { handleIncoming } from "./engine";
 import type { BotDeps, BotReply, BotStateName } from "./types";
 
@@ -55,17 +59,21 @@ async function loadBotDeps(
     now,
     appUrl: getPublicSiteUrl(),
     hostelInfo: {
-      name: infoRaw?.name ?? HOSTEL_INFO.name,
-      address: infoRaw?.address ?? HOSTEL_INFO.address,
-      reference: HOSTEL_INFO.reference,
-      phone: infoRaw?.phone ?? HOSTEL_INFO.phoneDisplay,
-      checkInTime: policiesRaw?.checkInTime ?? HOSTEL_INFO.checkInTime,
-      checkOutTime: policiesRaw?.checkOutTime ?? HOSTEL_INFO.checkOutTime,
+      name: infoRaw?.name ?? DEFAULT_HOSTEL_INFO.name,
+      address: infoRaw?.address ?? DEFAULT_HOSTEL_INFO.address,
+      reference: DEFAULT_HOSTEL_INFO.reference,
+      phone: infoRaw?.phone ?? DEFAULT_HOSTEL_INFO.phoneDisplay,
+      checkInTime: policiesRaw?.checkInTime ?? DEFAULT_HOSTEL_INFO.checkInTime,
+      checkOutTime:
+        policiesRaw?.checkOutTime ?? DEFAULT_HOSTEL_INFO.checkOutTime,
     },
     faq:
       Array.isArray(faqRaw) && faqRaw.length > 0
         ? faqRaw
-        : FAQ_ITEMS.map((f) => ({ question: f.question, answer: f.answer })),
+        : DEFAULT_FAQ_ITEMS.map((f) => ({
+            question: f.question,
+            answer: f.answer,
+          })),
     roomTypesSummary: typeRows.map((t) => ({
       code: t.code,
       name: t.name,

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublicSiteUrl } from "@/lib/public-data";
+import { getPublicSiteUrl } from "@/lib/public-constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getPublicSiteUrl();

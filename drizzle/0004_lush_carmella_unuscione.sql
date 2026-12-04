@@ -1,0 +1,1 @@
+ALTER TABLE "reservations" ADD COLUMN "payment_reported" boolean DEFAULT false NOT NULL;

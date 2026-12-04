@@ -1,0 +1,90 @@
+"use client";
+
+import { useActionState } from "react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
+import {
+  verifyWebBookingPhoneAction,
+  type PublicBookingFeedback,
+} from "@/app/reservar/actions";
+
+const initialState: PublicBookingFeedback = { ok: false, error: null };
+
+export function VerifyBookingPhoneCard({
+  code,
+  redirectTo = "confirmacion",
+}: {
+  code: string;
+  redirectTo?: "confirmacion" | "step4";
+}) {
+  const [state, formAction, isPending] = useActionState(
+    verifyWebBookingPhoneAction,
+    initialState
+  );
+
+  return (
+    <div className="mx-auto max-w-md rounded-2xl border border-[#E6D9C7] bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#6B1E2E]/10 text-[#6B1E2E]">
+          <ShieldCheck className="h-5 w-5" />
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#5A4448]">
+            Verificación de seguridad
+          </p>
+          <h1 className="text-xl font-bold text-[#6B1E2E]">
+            Reserva {code}
+          </h1>
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm text-[#4B363A]">
+        Para proteger tus datos personales y permitir gestionar o cambiar el pago
+        de esta reserva, ingresa los{" "}
+        <strong>últimos 4 dígitos del celular</strong> registrado al reservar.
+      </p>
+
+      {state.error ? (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <span>{state.error}</span>
+        </div>
+      ) : null}
+
+      <form action={formAction} className="mt-5 space-y-4">
+        <input type="hidden" name="code" value={code} />
+        <input type="hidden" name="redirectTo" value={redirectTo} />
+
+        <div>
+          <label
+            htmlFor="phoneLast4"
+            className="mb-1 block text-xs font-semibold text-[#5A4448]"
+          >
+            Últimos 4 dígitos de tu celular *
+          </label>
+          <input
+            id="phoneLast4"
+            name="phoneLast4"
+            type="text"
+            inputMode="numeric"
+            pattern="\d{4}"
+            maxLength={4}
+            required
+            placeholder="Ej. 9277"
+            className="min-h-[46px] w-full rounded-lg border border-[#E6D9C7] px-3 text-center font-mono text-lg tracking-widest outline-none focus:border-[#6B1E2E]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#6B1E2E] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#571724] disabled:opacity-60"
+        >
+          {isPending ? "Verificando..." : "Verificar y ver reserva"}
+        </button>
+      </form>
+    </div>
+  );
+}

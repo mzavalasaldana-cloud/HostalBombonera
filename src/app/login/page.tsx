@@ -15,7 +15,39 @@ async function LoginCard({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
-  return <LoginForm nextPath={params.next} />;
+  const showDemoAccounts =
+    process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true";
+
+  return (
+    <>
+      <LoginForm nextPath={params.next} />
+      {showDemoAccounts ? (
+        <div className="mt-6 rounded-lg border border-[#E6D9C7] bg-[#FBF6EE] p-3.5 text-xs text-[#4B363A]">
+          <p className="font-semibold text-[#6B1E2E]">
+            Cuentas de demostración
+          </p>
+          <p className="mt-1">
+            Propietario:{" "}
+            <code className="rounded bg-white px-1 py-0.5">
+              propietario@bombonera.test
+            </code>{" "}
+            /{" "}
+            <code className="rounded bg-white px-1 py-0.5">
+              Propietario123!
+            </code>
+          </p>
+          <p className="mt-1">
+            Recepción:{" "}
+            <code className="rounded bg-white px-1 py-0.5">
+              recepcion@bombonera.test
+            </code>{" "}
+            /{" "}
+            <code className="rounded bg-white px-1 py-0.5">Recepcion123!</code>
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 export default function LoginPage({
@@ -48,26 +80,6 @@ export default function LoginPage({
           >
             <LoginCard searchParams={searchParams} />
           </Suspense>
-
-          <div className="mt-6 rounded-lg border border-[#E6D9C7] bg-[#FBF6EE] p-3.5 text-xs text-[#4B363A]">
-            <p className="font-semibold text-[#6B1E2E]">
-              Cuentas de demostración
-            </p>
-            <p className="mt-1">
-              Propietario:{" "}
-              <code className="rounded bg-white px-1 py-0.5">
-                propietario@bombonera.test
-              </code>{" "}
-              / <code className="rounded bg-white px-1 py-0.5">Propietario123!</code>
-            </p>
-            <p className="mt-1">
-              Recepción:{" "}
-              <code className="rounded bg-white px-1 py-0.5">
-                recepcion@bombonera.test
-              </code>{" "}
-              / <code className="rounded bg-white px-1 py-0.5">Recepcion123!</code>
-            </p>
-          </div>
 
           <div className="mt-5 text-center">
             <Link

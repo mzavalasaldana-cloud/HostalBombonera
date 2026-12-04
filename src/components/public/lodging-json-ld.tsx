@@ -1,24 +1,28 @@
-import { getPublicSiteUrl, HOSTEL_INFO } from "@/lib/public-data";
+import { getPublicSiteUrl } from "@/lib/public-constants";
+import { getPublicHostelData } from "@/lib/public-data";
+import { formatMoney } from "@/lib/money";
 
-export function LodgingJsonLd() {
+export async function LodgingJsonLd() {
   const siteUrl = getPublicSiteUrl();
+  const { info, minPrice, maxPrice } = await getPublicHostelData();
+
   const data = {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
-    name: HOSTEL_INFO.name,
-    description: `${HOSTEL_INFO.slogan}. Habitaciones matrimoniales y dobles con cochera gratis, Wi-Fi, TV con Netflix y recepción 24 horas en Chepén.`,
+    name: info.name,
+    description: `${info.slogan}. Habitaciones matrimoniales y dobles con cochera gratis, Wi-Fi, TV con Netflix y recepción 24 horas en Chepén.`,
     url: siteUrl,
-    telephone: `+${HOSTEL_INFO.whatsappNumber}`,
-    priceRange: "S/ 50 - S/ 70",
+    telephone: `+${info.whatsappNumber}`,
+    priceRange: `${formatMoney(minPrice)} - ${formatMoney(maxPrice)}`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Calle Arequipa 712",
+      streetAddress: info.address,
       addressLocality: "Chepén",
       addressRegion: "La Libertad",
       addressCountry: "PE",
     },
-    checkinTime: HOSTEL_INFO.checkInTime,
-    checkoutTime: HOSTEL_INFO.checkOutTime,
+    checkinTime: info.checkInTime,
+    checkoutTime: info.checkOutTime,
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "Cochera gratis", value: true },
       { "@type": "LocationFeatureSpecification", name: "Wi-Fi gratis", value: true },

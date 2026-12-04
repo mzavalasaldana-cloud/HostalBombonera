@@ -239,6 +239,7 @@ export const reservations = pgTable(
       .notNull()
       .default("0.00"),
     status: reservationStatusEnum("status").notNull().default("pendiente_pago"),
+    paymentReported: boolean("payment_reported").notNull().default(false),
     channel: channelEnum("channel").notNull().default("web"),
     utmSource: text("utm_source"),
     utmMedium: text("utm_medium"),

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { processIncomingWhatsAppMessage } from "@/lib/bot/runner";
 import {
@@ -108,6 +108,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ignored: true });
   }
 
+  const tasks: Array<{
+    phone: string;
+    body: string;
+    interactiveId: string | null;
+    waMessageId: string;
+  }> = [];
+
   const entries = parsed.data.entry ?? [];
   for (const entry of entries) {
     for (const change of entry.changes ?? []) {
@@ -130,19 +137,39 @@ export async function POST(request: NextRequest) {
           continue;
         }
 
-        await processIncomingWhatsAppMessage({
+        tasks.push({
           phone: msg.from,
           body: body || interactiveId || "",
           interactiveId,
           waMessageId: msg.id,
-          sender: {
-            sendReply: async (phone, reply) => {
-              await sendWhatsAppReply(phone, reply);
-            },
-          },
         });
       }
     }
+  }
+
+  if (tasks.length > 0) {
+    after(async () => {
+      for (const task of tasks) {
+        try {
+          await processIncomingWhatsAppMessage({
+            phone: task.phone,
+            body: task.body,
+            interactiveId: task.interactiveId,
+            waMessageId: task.waMessageId,
+            sender: {
+              sendReply: async (phone, reply) => {
+                await sendWhatsAppReply(phone, reply);
+              },
+            },
+          });
+        } catch (err) {
+          console.error(
+            "Error procesando mensaje entrante de WhatsApp en after():",
+            err
+          );
+        }
+      }
+    });
   }
 
   return NextResponse.json({ ok: true });

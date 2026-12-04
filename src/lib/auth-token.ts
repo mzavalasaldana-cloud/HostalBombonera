@@ -11,7 +11,7 @@ export interface SessionPayload {
   role: UserRole;
 }
 
-function getSecretKey(): Uint8Array {
+export function getSecretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.trim().length < 16) {
     if (process.env.NODE_ENV === "production") {

@@ -1,5 +1,5 @@
 import { MessageCircle } from "lucide-react";
-import { buildPublicWhatsAppUrl } from "@/lib/public-data";
+import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
 
 export function WhatsAppFloat() {
   const url = buildPublicWhatsAppUrl();

@@ -39,6 +39,22 @@
    ```
    *(Verifica en Supabase → **Table Editor** que aparecen las 13 tablas y las 12 habitaciones).*
 
+### 🔐 Cambiar las contraseñas después del seed en Supabase
+
+Por seguridad, el inicio de sesión (`/login`) **oculta las cuentas de demostración en producción** (salvo que configures explícitamente `DEMO_MODE=true`). Después de ejecutar `npm run db:seed` en Supabase, cambia inmediatamente las contraseñas de ejemplo:
+
+- **Opción A (desde el Panel web):** inicia sesión temporalmente como propietario en `/login`, ve a **Panel → Ajustes → Gestión de usuarios del sistema** y usa **Cambiar clave** en `propietario@bombonera.test` y `recepcion@bombonera.test` (también puedes crear usuarios nuevos o desactivar los de demostración).
+- **Opción B (desde Supabase SQL Editor):** genera un hash `bcryptjs` en tu computadora y actualiza la tabla `users`:
+  ```powershell
+  node -e "console.log(require('bcryptjs').hashSync('TuNuevaClaveSegura2026!', 10))"
+  ```
+  Luego ejecuta en Supabase → **SQL Editor**:
+  ```sql
+  UPDATE users
+  SET password_hash = '<PEGA_AQUI_EL_HASH_GENERADO>'
+  WHERE email = 'propietario@bombonera.test';
+  ```
+
 ### ⚠️ Aviso crítico antes de la sustentación (pausa tras 7 días)
 El plan **Free** de Supabase **pausa automáticamente el proyecto si no recibe actividad durante 7 días**.
 - **Antes de tu sustentación o demo**, entra a [supabase.com/dashboard](https://supabase.com/dashboard) con al menos **30 minutos de anticipación**.
@@ -69,8 +85,10 @@ El plan **Free** de Supabase **pausa automáticamente el proyecto si no recibe a
    | `WHATSAPP_PHONE_NUMBER_ID` | ID del número de prueba de Meta (Paso 3) |
    | `WHATSAPP_VERIFY_TOKEN` | Cadena secreta elegida por ti (ej. `bombonera_verify_2026`) |
    | `WHATSAPP_APP_SECRET` | Clave secreta de la App de Meta (Paso 3) |
-   | `WHATSAPP_GRAPH_VERSION` | `v21.0` |
-   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `51906849277` (tu número público para enlaces `wa.me`) |
+   | `WHATSAPP_GRAPH_VERSION` | La versión exacta de Graph API que muestra Meta en **API Setup** (ej. `v22.0`) |
+   | `NEXT_PUBLIC_WHATSAPP_NUMBER` | El **número de prueba gratuito de Meta** mostrado en **API Setup** (sin `+` ni espacios, ej. `15550000000`). **No** pongas el número comercial del hostal mientras uses el modo prueba. |
+   | `ALLOW_INDEXING` | `false` (por defecto `noindex, nofollow` en producción porque no es la web oficial del hostal) |
+   | `DEMO_MODE` | `false` (cámbialo a `true` solo si quieres mostrar el cuadro de cuentas demo en `/login` durante una sustentación) |
 
 4. Pulsa **Deploy**.
 5. **Cron diario automático:** el archivo `vercel.json` configura 1 ejecución diaria (`0 13 * * *` UTC = `08:00` hora de Lima) hacia `/api/cron/diario`, compatible con el límite del plan Hobby. Vercel envía automáticamente `Authorization: Bearer <CRON_SECRET>`.
@@ -85,8 +103,8 @@ Si aún no configuras Meta, el sistema funciona igual usando el **Simulador** en
 2. Haz clic en **Mis aplicaciones → Crear aplicación**:
    - Caso de uso / tipo: **Empresa / Negocios** (o **Otro → Empresa**).
 3. En el panel de la app, busca **WhatsApp** y pulsa **Configurar**.
-4. En **WhatsApp → Configuración de la API**:
-   - Verás el **Número de teléfono de prueba** gratuito y su **Identificador de número de teléfono** (`WHATSAPP_PHONE_NUMBER_ID`).
+4. En **WhatsApp → Configuración de la API (API Setup)**:
+   - Verás el **Número de teléfono de prueba** gratuito (cópialo sin `+` ni espacios en `NEXT_PUBLIC_WHATSAPP_NUMBER` en Vercel para que los botones `wa.me` apunten al bot de prueba), la **versión de Graph API** mostrada en la URL de ejemplo (cópiala en `WHATSAPP_GRAPH_VERSION`, por ejemplo `v22.0`) y su **Identificador de número de teléfono** (`WHATSAPP_PHONE_NUMBER_ID`).
    - En el campo **Para (Destinatarios)**, agrega hasta **5 números de celular reales** (por ejemplo el tuyo y el de tus compañeros/docente) y valídalos con el código SMS/WhatsApp que envía Meta.
 
 5. **Generar un token permanente (el temporal vence en 24 h):**

@@ -5,16 +5,20 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Users } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
-import { STATIC_ROOM_TYPES, type PublicRoomTypeItem } from "@/lib/public-data";
+import { type PublicRoomTypeItem } from "@/lib/public-constants";
+import { getPublicHostelData } from "@/lib/public-data";
 import { formatMoney } from "@/lib/money";
 
-function resolveRoomType(tipo: string): PublicRoomTypeItem | null {
+async function resolveRoomType(
+  tipo: string
+): Promise<PublicRoomTypeItem | null> {
   const norm = tipo.trim().toLowerCase();
+  const { roomTypes } = await getPublicHostelData();
   if (norm === "matrimonial" || norm === "mat") {
-    return STATIC_ROOM_TYPES.find((t) => t.code === "MAT") ?? null;
+    return roomTypes.find((t) => t.code === "MAT") ?? null;
   }
   if (norm === "doble" || norm === "dob") {
-    return STATIC_ROOM_TYPES.find((t) => t.code === "DOB") ?? null;
+    return roomTypes.find((t) => t.code === "DOB") ?? null;
   }
   return null;
 }
@@ -34,7 +38,7 @@ export async function generateMetadata({
   params: Promise<{ tipo: string }>;
 }): Promise<Metadata> {
   const { tipo } = await params;
-  const rt = resolveRoomType(tipo);
+  const rt = await resolveRoomType(tipo);
   if (!rt) {
     return {
       title: "Habitación no encontrada | Hostal La Bombonera",
@@ -53,7 +57,7 @@ async function HabitacionTipoContent({
   params: Promise<{ tipo: string }>;
 }) {
   const { tipo } = await params;
-  const rt = resolveRoomType(tipo);
+  const rt = await resolveRoomType(tipo);
   if (!rt) notFound();
 
   return (

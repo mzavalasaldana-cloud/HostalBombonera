@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, MessageCircle, RefreshCw } from "lucide-react";
-import { buildPublicWhatsAppUrl } from "@/lib/public-data";
+import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
 
 export default function GlobalError({
   reset,

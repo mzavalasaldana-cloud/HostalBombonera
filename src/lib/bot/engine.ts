@@ -1,6 +1,6 @@
 import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { GOOGLE_MAPS_DIRECT_URL } from "@/lib/public-data";
+import { GOOGLE_MAPS_DIRECT_URL } from "@/lib/public-constants";
 import { validateRuc } from "@/lib/reservations";
 import {
   normalizeText,

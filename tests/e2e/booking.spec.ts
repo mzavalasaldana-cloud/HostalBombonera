@@ -3,13 +3,14 @@ import { test, expect } from "@playwright/test";
 test.describe("Flujo completo de reserva web (375px mobile)", () => {
   test("permite buscar fechas con UTM, completar los 4 pasos y confirmar en /reservar/confirmacion/[code]", async ({
     page,
+    browser,
   }) => {
     // 1. Entrar desde móvil con parámetros UTM
     await page.goto(
       "/?utm_source=facebook&utm_medium=social&utm_campaign=chepen_2026"
     );
     await expect(
-      page.getByRole("heading", { name: /Hostal La Bombonera/i })
+      page.getByRole("heading", { level: 1, name: /Hostal La Bombonera/i })
     ).toBeVisible();
 
     // Verificar botón flotante de WhatsApp
@@ -59,13 +60,32 @@ test.describe("Flujo completo de reserva web (375px mobile)", () => {
       .getByRole("button", { name: /Ya pagué \(enviar a verificación\)/i })
       .click();
 
-    // Confirmación final
+    // Confirmación final (en la misma sesión verificada)
     await expect(page).toHaveURL(/\/reservar\/confirmacion\/LB-/);
     await expect(
-      page.getByRole("heading", { name: /Código LB-/i })
+      page.getByRole("heading", { level: 1, name: /Código LB-/i })
     ).toBeVisible();
     await expect(
       page.getByText(/pendiente de verificación de pago/i)
     ).toBeVisible();
+
+    // Verificar en un contexto nuevo sin cookie que exige los últimos 4 dígitos del celular
+    const confirmUrl = page.url();
+    const anonContext = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+    });
+    const anonPage = await anonContext.newPage();
+    await anonPage.goto(confirmUrl);
+    await expect(
+      anonPage.getByLabel(/Últimos 4 dígitos de tu celular/i)
+    ).toBeVisible();
+    await anonPage.getByLabel(/Últimos 4 dígitos de tu celular/i).fill("4321");
+    await anonPage
+      .getByRole("button", { name: /Verificar y ver reserva/i })
+      .click();
+    await expect(
+      anonPage.getByRole("heading", { level: 1, name: /Código LB-/i })
+    ).toBeVisible();
+    await anonContext.close();
   });
 });

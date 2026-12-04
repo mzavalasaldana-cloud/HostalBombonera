@@ -3,16 +3,22 @@ import Link from "next/link";
 import { Check, Users } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
-import { STATIC_ROOM_TYPES } from "@/lib/public-data";
+import { getPublicHostelData } from "@/lib/public-data";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = {
-  title: "Habitaciones y tarifas | Hostal La Bombonera",
-  description:
-    "Habitaciones matrimoniales desde S/ 50 y dobles desde S/ 70 en Chepén. Wi-Fi, TV con Netflix, agua caliente y cochera gratis.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { roomTypes } = await getPublicHostelData();
+  const mat = roomTypes.find((r) => r.code === "MAT");
+  const dob = roomTypes.find((r) => r.code === "DOB");
+  return {
+    title: "Habitaciones y tarifas | Hostal La Bombonera",
+    description: `Habitaciones matrimoniales desde ${formatMoney(mat?.basePrice ?? 50)} y dobles desde ${formatMoney(dob?.basePrice ?? 70)} en Chepén. Wi-Fi, TV con Netflix, agua caliente y cochera gratis.`,
+  };
+}
 
-export default function HabitacionesPublicPage() {
+export default async function HabitacionesPublicPage() {
+  const { roomTypes, info } = await getPublicHostelData();
+
   return (
     <PublicShell>
       <div className="mx-auto max-w-6xl px-4 py-10">
@@ -21,11 +27,12 @@ export default function HabitacionesPublicPage() {
         </h1>
         <p className="mt-2 text-sm text-[#4B363A]">
           Contamos con 10 habitaciones matrimoniales y 2 habitaciones dobles en
-          3 pisos, todas con servicios incluidos.
+          3 pisos. Check-in {info.checkInTime} · Check-out {info.checkOutTime} ·
+          Cancelación gratuita hasta {info.cancellationHours} h antes.
         </p>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {STATIC_ROOM_TYPES.map((rt) => (
+          {roomTypes.map((rt) => (
             <article
               key={rt.code}
               className="flex flex-col overflow-hidden rounded-2xl border border-[#E6D9C7] bg-white shadow-xs"

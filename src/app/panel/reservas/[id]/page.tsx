@@ -117,6 +117,12 @@ async function ReservaDetailContent({
             >
               {RESERVATION_STATUS_LABELS[reservation.status]}
             </span>
+            {reservation.status === "pendiente_pago" &&
+            reservation.paymentReported ? (
+              <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900">
+                Pago reportado (Yape/Plin)
+              </span>
+            ) : null}
           </div>
           <p className="text-sm text-[#5A4448]">
             Habitación {room.number} ({roomType.name}) · Piso {room.floor}

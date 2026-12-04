@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/public/public-shell";
 import {
@@ -6,13 +7,16 @@ import {
   type HoldSummary,
   type WizardRoomType,
 } from "@/components/public/booking-wizard";
+import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
 import { getAvailabilityByRoomType } from "@/lib/availability";
+import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { addDaysISO, parseLimaDateInput, todayLimaISO } from "@/lib/dates";
 import {
   findAlternativeAvailableDates,
   getHoldSummaryByCode,
   type DateSuggestion,
 } from "@/lib/public-booking";
+import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
   title: "Reservar habitación | Hostal La Bombonera",
@@ -32,6 +36,7 @@ async function ReservarContent({
     code?: string;
   }>;
 }) {
+  await connection();
   const params = await searchParams;
   const today = todayLimaISO();
 
@@ -48,10 +53,19 @@ async function ReservarContent({
     Math.max(1, Number.parseInt(params.guests ?? "2", 10) || 2)
   );
 
-  // Si estamos en paso 4 con código, cargar la reserva real desde BD
+  const hostelData = await getPublicHostelData();
+
+  // Si estamos en paso 4 con código, exigir sesión verificada por los últimos 4 dígitos antes de mostrar datos o pago
   let holdSummary: HoldSummary | null = null;
   if (params.step === "4" && params.code) {
-    holdSummary = await getHoldSummaryByCode(params.code);
+    const rawHold = await getHoldSummaryByCode(params.code);
+    if (rawHold) {
+      const verified = await hasVerifiedBookingAccess(rawHold.code);
+      if (!verified) {
+        return <VerifyBookingPhoneCard code={rawHold.code} redirectTo="step4" />;
+      }
+      holdSummary = rawHold;
+    }
   }
 
   let wizardTypes: WizardRoomType[] = [];
@@ -105,6 +119,7 @@ async function ReservarContent({
       roomTypes={wizardTypes}
       suggestions={suggestions}
       holdSummary={holdSummary}
+      phoneDisplay={hostelData.info.phoneDisplay}
     />
   );
 }

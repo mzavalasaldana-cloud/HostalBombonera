@@ -1,16 +1,18 @@
 import { Suspense } from "react";
+import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { roomTypes, settings, users } from "@/db/schema";
 import { requireRole } from "@/lib/auth";
 import { getKpiGoals } from "@/lib/kpi";
-import { HOSTEL_INFO } from "@/lib/public-data";
+import { DEFAULT_HOSTEL_INFO } from "@/lib/public-constants";
 import {
   HostelConfigForm,
   KpiGoalsForm,
 } from "@/components/panel/ajustes-forms";
+import { UsersManagementPanel } from "@/components/panel/ajustes-users";
 
 async function AjustesContent() {
-  await requireRole(["propietario"]);
+  const session = await requireRole(["propietario"]);
 
   const [goals, settingRows, typeRows, userRows] = await Promise.all([
     getKpiGoals(),
@@ -24,7 +26,8 @@ async function AjustesContent() {
         role: users.role,
         active: users.active,
       })
-      .from(users),
+      .from(users)
+      .orderBy(asc(users.createdAt)),
   ]);
 
   const map = new Map(settingRows.map((s) => [s.key, s.value]));
@@ -59,52 +62,28 @@ async function AjustesContent() {
 
       <HostelConfigForm
         info={{
-          name: rawInfo.name ?? HOSTEL_INFO.name,
-          slogan: rawInfo.slogan ?? HOSTEL_INFO.slogan,
-          address: rawInfo.address ?? HOSTEL_INFO.address,
-          phone: rawInfo.phone ?? HOSTEL_INFO.phoneDisplay,
+          name: rawInfo.name ?? DEFAULT_HOSTEL_INFO.name,
+          slogan: rawInfo.slogan ?? DEFAULT_HOSTEL_INFO.slogan,
+          address: rawInfo.address ?? DEFAULT_HOSTEL_INFO.address,
+          phone: rawInfo.phone ?? DEFAULT_HOSTEL_INFO.phoneDisplay,
         }}
         policies={{
-          checkInTime: rawPolicies.checkInTime ?? HOSTEL_INFO.checkInTime,
-          checkOutTime: rawPolicies.checkOutTime ?? HOSTEL_INFO.checkOutTime,
+          checkInTime: rawPolicies.checkInTime ?? DEFAULT_HOSTEL_INFO.checkInTime,
+          checkOutTime: rawPolicies.checkOutTime ?? DEFAULT_HOSTEL_INFO.checkOutTime,
           freeCancellationHours:
-            Number(rawPolicies.freeCancellationHours ?? HOSTEL_INFO.cancellationHours),
+            Number(
+              rawPolicies.freeCancellationHours ??
+                DEFAULT_HOSTEL_INFO.cancellationHours
+            ),
         }}
         matPrice={Number(mat?.basePrice ?? 50)}
         dobPrice={Number(dob?.basePrice ?? 70)}
       />
 
-      <section className="rounded-xl border border-[#E6D9C7] bg-white p-5 shadow-xs">
-        <h2 className="text-base font-bold text-[#6B1E2E]">
-          Usuarios del sistema ({userRows.length})
-        </h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#E6D9C7] text-xs uppercase text-[#5A4448]">
-                <th className="py-2 pr-4">Nombre</th>
-                <th className="py-2 pr-4">Correo</th>
-                <th className="py-2 pr-4">Rol</th>
-                <th className="py-2">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1E8DA]">
-              {userRows.map((u) => (
-                <tr key={u.id}>
-                  <td className="py-2.5 pr-4 font-medium">{u.name}</td>
-                  <td className="py-2.5 pr-4 text-xs">{u.email}</td>
-                  <td className="py-2.5 pr-4 text-xs uppercase font-semibold text-[#6B1E2E]">
-                    {u.role}
-                  </td>
-                  <td className="py-2.5 text-xs">
-                    {u.active ? "Activo" : "Inactivo"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <UsersManagementPanel
+        usersList={userRows}
+        currentUserId={session.userId}
+      />
     </div>
   );
 }

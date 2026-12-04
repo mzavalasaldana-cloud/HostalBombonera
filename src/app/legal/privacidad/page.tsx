@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/public/public-shell";
-import { HOSTEL_INFO } from "@/lib/public-data";
+import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
   title: "Política de privacidad | Hostal La Bombonera",
@@ -8,7 +8,9 @@ export const metadata: Metadata = {
     "Tratamiento de datos personales conforme a la Ley N.° 29733 en el Hostal La Bombonera.",
 };
 
-export default function PrivacidadPage() {
+export default async function PrivacidadPage() {
+  const { info } = await getPublicHostelData();
+
   return (
     <PublicShell>
       <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-[#4B363A]">
@@ -16,7 +18,7 @@ export default function PrivacidadPage() {
           Política de Privacidad
         </h1>
         <p>
-          En <strong>{HOSTEL_INFO.name}</strong> (Calle Arequipa 712, Chepén)
+          En <strong>{info.name}</strong> ({info.address})
           respetamos tu privacidad y protegemos tus datos personales conforme a
           la <strong>Ley N.° 29733 — Ley de Protección de Datos Personales</strong>{" "}
           del Perú.
@@ -49,8 +51,8 @@ export default function PrivacidadPage() {
         </h2>
         <p>
           Puedes ejercer tus derechos de acceso, rectificación, cancelación y
-          oposición escribiendo a {HOSTEL_INFO.email} o comunicándote al{" "}
-          {HOSTEL_INFO.phoneDisplay}.
+          oposición escribiendo a {info.email} (correo de ejemplo) o
+          comunicándote al {info.phoneDisplay}.
         </p>
       </article>
     </PublicShell>

@@ -22,7 +22,7 @@ import { ReferentialPhoto } from "@/components/public/referential-photo";
 import { formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DateSuggestion } from "@/lib/public-booking";
-import { HOSTEL_INFO } from "@/lib/public-data";
+import { DEFAULT_HOSTEL_INFO } from "@/lib/public-constants";
 import type { RoomTypeCode } from "@/db/schema";
 
 export interface WizardRoomType {
@@ -40,6 +40,7 @@ export interface WizardRoomType {
 export interface HoldSummary {
   code: string;
   status: string;
+  paymentReported?: boolean;
   checkIn: string;
   checkOut: string;
   nights: number;
@@ -160,6 +161,7 @@ export function BookingWizard({
   roomTypes,
   suggestions,
   holdSummary,
+  phoneDisplay = DEFAULT_HOSTEL_INFO.phoneDisplay,
 }: {
   initialStep: 1 | 2 | 3 | 4;
   checkIn: string;
@@ -169,6 +171,7 @@ export function BookingWizard({
   roomTypes: WizardRoomType[];
   suggestions: DateSuggestion[];
   holdSummary: HoldSummary | null;
+  phoneDisplay?: string;
 }) {
   const router = useRouter();
 
@@ -224,6 +227,7 @@ export function BookingWizard({
   if (step === 4 && holdSummary) {
     const isActiveHold =
       holdSummary.status === "pendiente_pago" &&
+      !holdSummary.paymentReported &&
       holdSummary.holdExpiresAtIso !== null &&
       holdSummary.initialSecondsLeft > 0;
 
@@ -330,7 +334,7 @@ export function BookingWizard({
                       </p>
                       <p>
                         Número Yape / Plin:{" "}
-                        <strong>{HOSTEL_INFO.phoneDisplay}</strong> (Hostal La
+                        <strong>{phoneDisplay}</strong> (Hostal La
                         Bombonera).
                       </p>
                       <p>
@@ -515,7 +519,7 @@ export function BookingWizard({
               ) : (
                 <p className="mt-2 text-xs">
                   Prueba ampliando tu búsqueda o escríbenos por WhatsApp al{" "}
-                  {HOSTEL_INFO.phoneDisplay}.
+                  {phoneDisplay}.
                 </p>
               )}
             </div>

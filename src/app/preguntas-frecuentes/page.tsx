@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/public/public-shell";
-import { FAQ_ITEMS } from "@/lib/public-data";
+import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes | Hostal La Bombonera",
@@ -9,7 +9,9 @@ export const metadata: Metadata = {
     "Resuelve dudas sobre check-in, check-out, cochera gratis, pagos Yape/Plin y cancelaciones en Hostal La Bombonera.",
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { faq } = await getPublicHostelData();
+
   return (
     <PublicShell>
       <div className="mx-auto max-w-4xl px-4 py-10">
@@ -21,7 +23,7 @@ export default function FaqPage() {
         </p>
 
         <div className="mt-6 space-y-3">
-          {FAQ_ITEMS.map((item) => (
+          {faq.map((item) => (
             <details
               key={item.question}
               open

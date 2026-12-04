@@ -6,9 +6,15 @@ import { z } from "zod";
 import { AvailabilityError } from "@/lib/availability";
 import { parseLimaDateInput } from "@/lib/dates";
 import {
+  grantVerifiedBookingAccess,
+  hasVerifiedBookingAccess,
+} from "@/lib/booking-access";
+import {
   createWebReservationHold,
   submitWebPaymentChoice,
+  verifyWebBookingPhoneLast4,
 } from "@/lib/public-booking";
+import { getPublicHostelData } from "@/lib/public-data";
 import { ReservationRuleError } from "@/lib/reservations";
 import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 
@@ -123,6 +129,7 @@ export async function createWebHoldAction(
     });
 
     createdCode = result.reservation.code;
+    await grantVerifiedBookingAccess(createdCode);
   } catch (err) {
     return { ok: false, error: mapBookingError(err) };
   }
@@ -130,9 +137,69 @@ export async function createWebHoldAction(
   redirect(`/reservar?step=4&code=${encodeURIComponent(createdCode)}`);
 }
 
+const verifyBookingPhoneSchema = z.object({
+  code: z.string().trim().min(3, "Código de reserva inválido."),
+  phoneLast4: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Ingresa exactamente los últimos 4 dígitos de tu celular."),
+  redirectTo: z.enum(["confirmacion", "step4"]).default("confirmacion"),
+});
+
+export async function verifyWebBookingPhoneAction(
+  _prev: PublicBookingFeedback,
+  formData: FormData
+): Promise<PublicBookingFeedback> {
+  let targetUrl = "";
+
+  try {
+    const parsed = verifyBookingPhoneSchema.safeParse({
+      code: formData.get("code"),
+      phoneLast4: formData.get("phoneLast4"),
+      redirectTo: formData.get("redirectTo") || "confirmacion",
+    });
+
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error:
+          parsed.error.issues[0]?.message ??
+          "Ingresa los últimos 4 dígitos de tu celular.",
+      };
+    }
+
+    const ok = await verifyWebBookingPhoneLast4(
+      parsed.data.code,
+      parsed.data.phoneLast4
+    );
+    if (!ok) {
+      return {
+        ok: false,
+        error:
+          "Los últimos 4 dígitos no coinciden con la reserva. Verifica e intenta de nuevo.",
+      };
+    }
+
+    await grantVerifiedBookingAccess(parsed.data.code);
+    targetUrl =
+      parsed.data.redirectTo === "step4"
+        ? `/reservar?step=4&code=${encodeURIComponent(parsed.data.code)}`
+        : `/reservar/confirmacion/${encodeURIComponent(parsed.data.code)}`;
+  } catch (err) {
+    return { ok: false, error: mapBookingError(err) };
+  }
+
+  redirect(targetUrl);
+}
+
 const paymentStepSchema = z.object({
   code: z.string().trim().min(3, "Código de reserva inválido."),
   mode: z.enum(["yape_plin", "recepcion"]),
+  phoneLast4: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
   operationRef: z
     .string()
     .trim()
@@ -155,6 +222,7 @@ export async function confirmWebPaymentAction(
     const parsed = paymentStepSchema.safeParse({
       code: formData.get("code"),
       mode: formData.get("mode"),
+      phoneLast4: formData.get("phoneLast4") ?? undefined,
       operationRef: formData.get("operationRef") ?? undefined,
       arrivalTime: formData.get("arrivalTime") ?? undefined,
     });
@@ -166,11 +234,32 @@ export async function confirmWebPaymentAction(
       };
     }
 
+    const hasCookie = await hasVerifiedBookingAccess(parsed.data.code);
+    if (!hasCookie) {
+      const okLast4 = parsed.data.phoneLast4
+        ? await verifyWebBookingPhoneLast4(
+            parsed.data.code,
+            parsed.data.phoneLast4
+          )
+        : false;
+      if (!okLast4) {
+        return {
+          ok: false,
+          error:
+            "Por seguridad, verifica los últimos 4 dígitos de tu celular antes de registrar o cambiar el pago.",
+        };
+      }
+      await grantVerifiedBookingAccess(parsed.data.code);
+    }
+
+    const hostelData = await getPublicHostelData();
+
     await submitWebPaymentChoice({
       code: parsed.data.code,
       mode: parsed.data.mode,
       operationRef: parsed.data.operationRef,
       arrivalTime: parsed.data.arrivalTime,
+      checkInTime: hostelData.info.checkInTime,
     });
 
     code = parsed.data.code;
