@@ -3,10 +3,12 @@
 export function ReferentialPhoto({
   src,
   alt,
+  caption,
   className = "h-56 w-full",
 }: {
   src: string;
   alt: string;
+  caption?: string;
   className?: string;
 }) {
   return (
@@ -17,6 +19,11 @@ export function ReferentialPhoto({
         className="h-full w-full object-cover"
         loading="lazy"
       />
+      {caption ? (
+        <span className="absolute bottom-2 left-2 rounded bg-brand-deep/90 px-2 py-0.5 text-[11px] font-medium text-white">
+          {caption}
+        </span>
+      ) : null}
       <span className="absolute bottom-2 right-2 rounded bg-brand-deep/90 px-2 py-0.5 text-[11px] font-medium text-white">
         Imagen referencial
       </span>

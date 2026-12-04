@@ -76,7 +76,8 @@ export default function ServiciosPage() {
           />
           <ReferentialPhoto
             src="/fotos/recepcion.jpg"
-            alt="Recepción 24 horas referencial del Hostal La Bombonera"
+            alt="Fachada del Hostal La Bombonera"
+            caption="Fachada del Hostal La Bombonera"
             className="h-52 w-full rounded-2xl border border-border-subtle"
           />
         </div>
