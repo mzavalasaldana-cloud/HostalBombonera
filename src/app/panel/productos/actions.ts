@@ -8,6 +8,7 @@ import { auditLog, products, stockMovements } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { assertAuthorizedSession, PermissionError } from "@/lib/permissions";
 import { PUBLIC_STORE_CACHE_TAG, slugifyProductName } from "@/lib/store";
+import { detectRealProofMimeType, MAX_PROOF_FILE_BYTES } from "@/lib/payment-proofs";
 
 export interface ProductActionResult {
   ok: boolean;
@@ -21,7 +22,6 @@ const productSchema = z.object({
   priceSoles: z.coerce.number().min(0, "El precio no puede ser negativo.").max(10000),
   stock: z.coerce.number().int().min(0, "El stock no puede ser negativo.").max(10000),
   minStock: z.coerce.number().int().min(0).max(1000).default(3),
-  photo: z.string().trim().min(1).default("/fotos/hero-hostal.jpg"),
   isAlcohol: z.boolean().default(false),
   isReservationExtra: z.boolean().default(false),
   isReferentialPrice: z.boolean().default(true),
@@ -53,7 +53,6 @@ export async function saveProductAction(
       priceSoles: formData.get("priceSoles"),
       stock: formData.get("stock"),
       minStock: formData.get("minStock") ?? 3,
-      photo: formData.get("photo") ?? "/fotos/hero-hostal.jpg",
       isAlcohol: formData.get("isAlcohol") === "on",
       isReservationExtra: formData.get("isReservationExtra") === "on",
       isReferentialPrice: formData.get("isReferentialPrice") === "on",
@@ -68,28 +67,53 @@ export async function saveProductAction(
     }
 
     const priceCents = Math.round(parsed.data.priceSoles * 100);
-    const photo = parsed.data.photo.startsWith("/fotos/")
-      ? parsed.data.photo
-      : "/fotos/hero-hostal.jpg";
+    const removePhoto = formData.get("removePhoto") === "on";
+    const uploadedEntry = formData.get("photoFile");
+    let uploadedBuffer: Buffer | null = null;
+    let uploadedMime: string | null = null;
+
+    if (uploadedEntry instanceof File && uploadedEntry.size > 0) {
+      if (uploadedEntry.size > MAX_PROOF_FILE_BYTES) {
+        return { ok: false, message: "La foto supera el límite máximo de 5 MB." };
+      }
+      const buf = Buffer.from(await uploadedEntry.arrayBuffer());
+      const mime = detectRealProofMimeType(buf);
+      if (!mime || mime === "application/pdf") {
+        return {
+          ok: false,
+          message: "La foto del producto debe ser una imagen JPG, PNG o WEBP.",
+        };
+      }
+      uploadedBuffer = buf;
+      uploadedMime = mime;
+    }
 
     if (id) {
-      await db
-        .update(products)
-        .set({
-          categoryId: parsed.data.categoryId,
-          name: parsed.data.name,
-          description: parsed.data.description,
-          priceCents,
-          stock: parsed.data.stock,
-          minStock: parsed.data.minStock,
-          photo,
-          isAlcohol: parsed.data.isAlcohol,
-          isReservationExtra: parsed.data.isReservationExtra,
-          isReferentialPrice: parsed.data.isReferentialPrice,
-          active: parsed.data.active,
-          updatedAt: new Date(),
-        })
-        .where(eq(products.id, id));
+      const updatePayload: Partial<typeof products.$inferInsert> = {
+        categoryId: parsed.data.categoryId,
+        name: parsed.data.name,
+        description: parsed.data.description,
+        priceCents,
+        stock: parsed.data.stock,
+        minStock: parsed.data.minStock,
+        isAlcohol: parsed.data.isAlcohol,
+        isReservationExtra: parsed.data.isReservationExtra,
+        isReferentialPrice: parsed.data.isReferentialPrice,
+        active: parsed.data.active,
+        updatedAt: new Date(),
+      };
+
+      if (uploadedBuffer && uploadedMime) {
+        updatePayload.photoData = uploadedBuffer;
+        updatePayload.photoMimeType = uploadedMime;
+        updatePayload.photo = `/api/products/${id}/photo?v=${Date.now()}`;
+      } else if (removePhoto) {
+        updatePayload.photoData = null;
+        updatePayload.photoMimeType = null;
+        updatePayload.photo = "";
+      }
+
+      await db.update(products).set(updatePayload).where(eq(products.id, id));
 
       await db.insert(auditLog).values({
         userId: session.userId,
@@ -114,13 +138,22 @@ export async function saveProductAction(
         priceCents,
         stock: parsed.data.stock,
         minStock: parsed.data.minStock,
-        photo,
+        photo: "",
+        photoData: uploadedBuffer,
+        photoMimeType: uploadedMime,
         isAlcohol: parsed.data.isAlcohol,
         isReservationExtra: parsed.data.isReservationExtra,
         isReferentialPrice: parsed.data.isReferentialPrice,
         active: parsed.data.active,
       })
       .returning();
+
+    if (uploadedBuffer && uploadedMime) {
+      await db
+        .update(products)
+        .set({ photo: `/api/products/${created.id}/photo?v=${Date.now()}` })
+        .where(eq(products.id, created.id));
+    }
 
     if (parsed.data.stock > 0) {
       await db.insert(stockMovements).values({

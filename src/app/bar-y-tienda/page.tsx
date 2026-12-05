@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Clock, Store } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { StoreCatalog } from "@/components/public/store-catalog";
@@ -18,10 +20,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function BarYTiendaPage() {
-  const [{ categories, products, schedule }, hostelData] = await Promise.all([
+async function BarYTiendaContent() {
+  const [{ categories, products, schedule }, hostelData, t] = await Promise.all([
     getPublicStoreData(),
     getPublicHostelData(),
+    getTranslations("store"),
   ]);
 
   const siteUrl = getPublicSiteUrl();
@@ -35,7 +38,9 @@ export default async function BarYTiendaPage() {
         "@type": "Product",
         name: p.name,
         description: p.description,
-        image: `${siteUrl}${p.photo}`,
+        ...(p.photo && !p.photo.startsWith("/fotos/")
+          ? { image: `${siteUrl}${p.photo}` }
+          : {}),
         offers: {
           "@type": "Offer",
           priceCurrency: "PEN",
@@ -50,7 +55,7 @@ export default async function BarYTiendaPage() {
   };
 
   return (
-    <PublicShell>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -61,23 +66,24 @@ export default async function BarYTiendaPage() {
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-brand-deep">
               <Store className="h-3.5 w-3.5 text-brand-action" />
-              Mostrador y servicio a la habitación
+              {t("badge")}
             </span>
             <h1 className="mt-3 text-3xl font-bold text-brand-deep">
-              Bar y tienda
+              {t("title")}
             </h1>
             <p className="mt-2 text-sm text-text-secondary">
-              Bebidas, snacks y artículos de aseo personal. Pide directamente a
-              tu habitación (reservas En casa) o por WhatsApp. Los montos
-              indicados son referenciales hasta su confirmación en recepción.
+              {t("subtitle")}
             </p>
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-brand-deep">
             <Clock className="h-4 w-4 text-brand-action" />
             {schedule.enabled
-              ? `Horario de atención: ${schedule.openTime} a ${schedule.closeTime}`
-              : "Atención en recepción según disponibilidad"}
+              ? t("scheduleOpen", {
+                  open: schedule.openTime,
+                  close: schedule.closeTime,
+                })
+              : t("scheduleFallback")}
           </div>
         </div>
 
@@ -87,6 +93,16 @@ export default async function BarYTiendaPage() {
           whatsappNumber={hostelData.info.whatsappNumber}
         />
       </section>
+    </>
+  );
+}
+
+export default function BarYTiendaPage() {
+  return (
+    <PublicShell>
+      <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10" />}>
+        <BarYTiendaContent />
+      </Suspense>
     </PublicShell>
   );
 }

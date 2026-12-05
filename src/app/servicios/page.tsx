@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { getCurrentLocale } from "@/lib/i18n-helpers";
 
 export const metadata: Metadata = {
   title: "Servicios del hostal | Hostal La Bombonera",
@@ -56,61 +58,123 @@ const SERVICES = [
   },
 ];
 
+const SERVICES_EN = [
+  {
+    icon: Clock,
+    title: "24-hour reception",
+    desc: "Continuous assistance for day or night arrivals in downtown Chepén.",
+  },
+  {
+    icon: Car,
+    title: "Free indoor garage",
+    desc: "Complimentary parking inside the property for guests (subject to arrival order).",
+  },
+  {
+    icon: Wifi,
+    title: "Wi-Fi on all floors",
+    desc: "Stable wireless internet across all 3 floors for remote work or entertainment.",
+  },
+  {
+    icon: Tv,
+    title: "Streaming TV",
+    desc: "Screens with Netflix, Disney+, and YouTube ready in every room.",
+  },
+  {
+    icon: Droplets,
+    title: "Hot water",
+    desc: "Showers with hot water available 24 hours a day.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Security cameras",
+    desc: "Continuous surveillance in common areas, entrances, and garage.",
+  },
+  {
+    icon: FileText,
+    title: "Receipts & invoices (simulated)",
+    desc: "We issue simulated academic receipts and invoices with SUNAT RUC validation.",
+  },
+];
+
+async function ServiciosContent() {
+  const isEn = (await getCurrentLocale()) === "en";
+  const items = isEn ? SERVICES_EN : SERVICES;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <h1 className="text-3xl font-bold text-brand-deep">
+        {isEn ? "Included Services" : "Servicios incluidos"}
+      </h1>
+      <p className="mt-2 text-sm text-text-primary">
+        {isEn
+          ? "Everything you need to rest or work in Chepén with no hidden fees."
+          : "Todo lo necesario para descansar o trabajar en Chepén sin cargos adicionales."}
+      </p>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <ReferentialPhoto
+          src="/fotos/cochera.jpg"
+          alt={
+            isEn
+              ? "Free garage at Hostal La Bombonera"
+              : "Cochera gratuita referencial del Hostal La Bombonera"
+          }
+          className="h-52 w-full rounded-2xl border border-border-subtle"
+        />
+        <ReferentialPhoto
+          src="/fotos/recepcion.jpg"
+          alt={
+            isEn
+              ? "Facade of Hostal La Bombonera"
+              : "Fachada del Hostal La Bombonera"
+          }
+          caption={
+            isEn
+              ? "Hostal La Bombonera Facade"
+              : "Fachada del Hostal La Bombonera"
+          }
+          className="h-52 w-full rounded-2xl border border-border-subtle"
+        />
+      </div>
+
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((svc) => {
+          const Icon = svc.icon;
+          return (
+            <article
+              key={svc.title}
+              className="rounded-2xl border border-border-subtle bg-white p-6 shadow-xs"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-action text-white">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h2 className="mt-4 text-lg font-bold text-brand-deep">
+                {svc.title}
+              </h2>
+              <p className="mt-1.5 text-sm text-text-primary">{svc.desc}</p>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="mt-10 text-center">
+        <Link
+          href="/reservar"
+          className="inline-flex min-h-[48px] items-center rounded-lg bg-brand-action px-6 py-3 text-sm font-semibold text-white hover:bg-brand-action-hover"
+        >
+          {isEn ? "Check availability & book" : "Ver disponibilidad y reservar"}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function ServiciosPage() {
   return (
     <PublicShell>
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <h1 className="text-3xl font-bold text-brand-deep">
-          Servicios incluidos
-        </h1>
-        <p className="mt-2 text-sm text-text-primary">
-          Todo lo necesario para descansar o trabajar en Chepén sin cargos
-          adicionales.
-        </p>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <ReferentialPhoto
-            src="/fotos/cochera.jpg"
-            alt="Cochera gratuita referencial del Hostal La Bombonera"
-            className="h-52 w-full rounded-2xl border border-border-subtle"
-          />
-          <ReferentialPhoto
-            src="/fotos/recepcion.jpg"
-            alt="Fachada del Hostal La Bombonera"
-            caption="Fachada del Hostal La Bombonera"
-            className="h-52 w-full rounded-2xl border border-border-subtle"
-          />
-        </div>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((svc) => {
-            const Icon = svc.icon;
-            return (
-              <article
-                key={svc.title}
-                className="rounded-2xl border border-border-subtle bg-white p-6 shadow-xs"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-action text-brand-deep">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 text-lg font-bold text-brand-deep">
-                  {svc.title}
-                </h2>
-                <p className="mt-1.5 text-sm text-text-primary">{svc.desc}</p>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 text-center">
-          <Link
-            href="/reservar"
-            className="inline-flex min-h-[48px] items-center rounded-lg bg-brand-action px-6 py-3 text-sm font-semibold text-white hover:bg-brand-action-hover"
-          >
-            Ver disponibilidad y reservar
-          </Link>
-        </div>
-      </div>
+      <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10" />}>
+        <ServiciosContent />
+      </Suspense>
     </PublicShell>
   );
 }

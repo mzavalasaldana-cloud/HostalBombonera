@@ -1,8 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Script from "next/script";
+import { useTranslations } from "next-intl";
 import { Cookie } from "lucide-react";
 
 const STORAGE_KEY = "bombonera_cookie_consent";
@@ -38,11 +39,24 @@ function getServerSnapshot(): ConsentValue {
 }
 
 export function CookieConsentAnalytics() {
+  const t = useTranslations("cookies");
   const consent = useSyncExternalStore(
     subscribe,
     getSnapshot,
     getServerSnapshot
   );
+
+  useEffect(() => {
+    if (consent !== "unset") {
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    const prev = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = "56px";
+    return () => {
+      document.body.style.paddingBottom = prev;
+    };
+  }, [consent]);
 
   function choose(value: "accepted" | "rejected") {
     try {
@@ -90,39 +104,36 @@ fbq('track', 'PageView');`}
 
       {consent === "unset" ? (
         <aside
-          aria-label="Preferencias de cookies"
-          className="fixed bottom-16 left-3 right-3 z-40 mx-auto max-w-xl rounded-xl border border-border-subtle bg-white/95 p-3 shadow-lg backdrop-blur-xs lg:bottom-4 lg:left-4 lg:right-auto"
+          aria-label={t("ariaLabel")}
+          className="fixed bottom-16 left-0 right-0 z-40 border-t border-border-subtle bg-white/95 px-3 py-2 shadow-md backdrop-blur-xs dark:bg-[#0B1B2B]/95 lg:bottom-0"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-brand-action" />
-              <p className="text-xs leading-relaxed text-text-primary">
-                Usamos cookies esenciales para tu reserva y cookies opcionales de
-                analítica (Google Analytics y Meta Pixel) solo si aceptas. Lee
-                nuestra{" "}
-                <Link
-                  href="/legal/cookies"
-                  className="font-semibold text-brand-action underline hover:text-brand-action-hover"
-                >
-                  política de cookies
-                </Link>
-                .
-              </p>
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-xs">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Cookie className="h-4 w-4 shrink-0 text-brand-action" />
+              <span className="truncate font-medium text-text-primary">
+                {t("shortLabel")}
+              </span>
+              <Link
+                href="/legal/cookies"
+                className="shrink-0 font-semibold text-brand-action underline hover:text-brand-action-hover"
+              >
+                {t("moreInfo")}
+              </Link>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => choose("rejected")}
-                className="min-h-[44px] rounded-lg border border-border-subtle bg-white px-4 py-2 text-xs font-semibold text-brand-deep hover:bg-surface"
+                className="min-h-[34px] rounded-md border border-border-subtle bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-deep hover:bg-surface"
               >
-                Rechazar
+                {t("reject")}
               </button>
               <button
                 type="button"
                 onClick={() => choose("accepted")}
-                className="min-h-[44px] rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover"
+                className="min-h-[34px] rounded-md bg-brand-action px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-action-hover"
               >
-                Aceptar
+                {t("accept")}
               </button>
             </div>
           </div>

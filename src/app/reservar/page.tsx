@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PublicShell } from "@/components/public/public-shell";
 import {
   BookingWizard,
@@ -152,6 +153,18 @@ async function ReservarContent({
   );
 }
 
+async function ReservarHeader() {
+  const t = await getTranslations("booking");
+  return (
+    <div className="mb-6">
+      <h1 className="text-2xl font-bold text-brand-deep sm:text-3xl">
+        {t("title")}
+      </h1>
+      <p className="mt-1 text-sm text-text-primary">{t("subtitle")}</p>
+    </div>
+  );
+}
+
 export default function ReservarPage({
   searchParams,
 }: {
@@ -167,20 +180,23 @@ export default function ReservarPage({
   return (
     <PublicShell>
       <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-brand-deep sm:text-3xl">
-            Reserva en línea
-          </h1>
-          <p className="mt-1 text-sm text-text-primary">
-            Disponibilidad real en el Hostal La Bombonera — Chepén.
-          </p>
-        </div>
+        <Suspense
+          fallback={
+            <div className="mb-6">
+              <h1 className="text-2xl font-bold text-brand-deep sm:text-3xl">
+                Hostal La Bombonera
+              </h1>
+            </div>
+          }
+        >
+          <ReservarHeader />
+        </Suspense>
 
         <div className="min-h-[640px]">
           <Suspense
             fallback={
               <div className="flex min-h-[640px] items-center justify-center rounded-2xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
-                Consultando disponibilidad en tiempo real...
+                ...
               </div>
             }
           >

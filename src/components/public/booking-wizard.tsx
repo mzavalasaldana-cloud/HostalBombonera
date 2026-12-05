@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
   CalendarDays,
@@ -69,11 +70,12 @@ export interface HoldSummary {
 const initialFeedback: PublicBookingFeedback = { ok: false, error: null };
 
 function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
+  const t = useTranslations("booking");
   const steps = [
-    { num: 1, label: "1. Fechas y huéspedes" },
-    { num: 2, label: "2. Habitación y resumen" },
-    { num: 3, label: "3. Datos y consentimiento" },
-    { num: 4, label: "4. Pago" },
+    { num: 1, label: t("step1") },
+    { num: 2, label: t("step2") },
+    { num: 3, label: t("step3") },
+    { num: 4, label: t("step4") },
   ] as const;
 
   return (
@@ -255,6 +257,8 @@ export function BookingWizard({
   unpaidCutoffTime?: string;
 }) {
   const router = useRouter();
+  const tBooking = useTranslations("booking");
+  const isEn = useLocale() === "en";
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(initialStep);
   const [formCheckIn, setFormCheckIn] = useState(checkIn);
@@ -977,12 +981,16 @@ export function BookingWizard({
       {/* Borrador guardado (C.10) */}
       {step === 1 && savedDraftUrl ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-light bg-surface px-4 py-3 text-xs text-brand-deep">
-          <span>Tienes una búsqueda reciente guardada en este navegador.</span>
+          <span>
+            {isEn
+              ? "You have a recent booking search saved in this browser."
+              : "Tienes una búsqueda reciente guardada en este navegador."}
+          </span>
           <Link
             href={savedDraftUrl}
             className="font-bold text-brand-action underline hover:text-brand-action-hover"
           >
-            Continuar tu reserva →
+            {tBooking("continueDraft")}
           </Link>
         </div>
       ) : null}
@@ -991,7 +999,9 @@ export function BookingWizard({
       {step === 1 && calendarSlots.length > 0 ? (
         <section className="mb-4 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
           <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-brand-deep">
-            Calendario rápido de disponibilidad y tarifa por noche (próximos 14 días)
+            {isEn
+              ? "Quick 14-day availability & nightly rate calendar"
+              : "Calendario rápido de disponibilidad y tarifa por noche (próximos 14 días)"}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
             {calendarSlots.map((slot) => {
@@ -1017,7 +1027,9 @@ export function BookingWizard({
                   <span className="font-bold">{formatDateLima(slot.date).slice(0, 5)}</span>
                   <span>
                     {disabled
-                      ? "Sin cupo"
+                      ? isEn
+                        ? "Full"
+                        : "Sin cupo"
                       : formatMoney(slot.minNightlyRate).replace(",00", "")}
                   </span>
                 </button>
@@ -1038,7 +1050,7 @@ export function BookingWizard({
             className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
             <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-            Llegada
+            {tBooking("checkIn")}
           </label>
           <input
             id="res-checkIn"
@@ -1056,7 +1068,7 @@ export function BookingWizard({
             className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
             <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-            Salida
+            {tBooking("checkOut")}
           </label>
           <input
             id="res-checkOut"
@@ -1074,7 +1086,7 @@ export function BookingWizard({
             className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
           >
             <Users className="h-3.5 w-3.5 text-brand-action" />
-            Personas
+            {tBooking("guests")}
           </label>
           <select
             id="res-guests"
@@ -1082,10 +1094,10 @@ export function BookingWizard({
             onChange={(e) => setFormGuests(e.target.value)}
             className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
-            <option value="1">1 persona</option>
-            <option value="2">2 personas</option>
-            <option value="3">3 personas</option>
-            <option value="4">4 personas</option>
+            <option value="1">{isEn ? "1 guest" : "1 persona"}</option>
+            <option value="2">{isEn ? "2 guests" : "2 personas"}</option>
+            <option value="3">{isEn ? "3 guests" : "3 personas"}</option>
+            <option value="4">{isEn ? "4 guests" : "4 personas"}</option>
           </select>
         </div>
 
@@ -1095,7 +1107,7 @@ export function BookingWizard({
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
             <Search className="h-4 w-4" />
-            Ver disponibilidad
+            {tBooking("search")}
           </button>
         </div>
       </form>

@@ -17,13 +17,82 @@
     "viewDetails": "Ver detalles",
     "from": "Desde",
     "perNight": "/ noche",
-    "referentialImage": "Imagen referencial"
+    "referentialImage": "Imagen referencial",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out"
+  },
+  "cookies": {
+    "ariaLabel": "Preferencias de cookies",
+    "shortLabel": "Usamos cookies esenciales y analítica opcional.",
+    "moreInfo": "Más info",
+    "reject": "Rechazar",
+    "accept": "Aceptar"
+  },
+  "mobileBar": {
+    "ariaLabel": "Accesos rápidos móviles",
+    "book": "Reservar",
+    "whatsapp": "WhatsApp"
+  },
+  "whatsapp": {
+    "ariaLabel": "Escribir por WhatsApp al Hostal La Bombonera"
   },
   "home": {
     "availableToday": "Hoy: {count} habitaciones disponibles desde {price}",
     "remaining": "Quedan {count}",
     "benefitsTitle": "Comodidad y seguridad en cada estancia",
     "roomsTitle": "Nuestras habitaciones"
+  },
+  "store": {
+    "badge": "Mostrador y servicio a la habitación",
+    "title": "Bar y tienda",
+    "subtitle": "Bebidas, snacks y artículos de aseo personal. Pide directamente a tu habitación (reservas En casa) o por WhatsApp. Los montos indicados son referenciales hasta su confirmación en recepción.",
+    "scheduleOpen": "Horario de atención: {open} a {close}",
+    "scheduleFallback": "Atención en recepción según disponibilidad",
+    "allCategories": "Todos",
+    "catBar": "Bar",
+    "catSnacks": "Snacks y comida",
+    "catAseo": "Aseo y limpieza",
+    "lawTitle": "Advertencias sanitarias — Ley N.° 28681 (Sección Bar)",
+    "outOfStock": "Agotado",
+    "stockLabel": "Stock: {count}",
+    "referentialPrice": "precio referencial",
+    "add": "Agregar",
+    "cartTitle": "Tu pedido ({count})",
+    "cartEmpty": "Agrega productos del catálogo para pedir a tu habitación o por WhatsApp.",
+    "total": "Total",
+    "roomChargeTitle": "Pedir a mi habitación (cargo a cuenta)",
+    "roomChargeHint": "Disponible solo para huéspedes con check-in activo (En casa).",
+    "codePlaceholder": "Código LB-XXXX",
+    "last4Placeholder": "4 últimos dígitos celular",
+    "notesPlaceholder": "Indicaciones (ej. sin hielo, piso 2)",
+    "sendingOrder": "Enviando pedido...",
+    "confirmRoomOrder": "Confirmar pedido a habitación",
+    "whatsappOrder": "Pedir por WhatsApp",
+    "whatsappGreeting": "Hola Hostal La Bombonera, quisiera pedir:"
+  },
+  "reviews": {
+    "emptyTitle": "Reseñas de huéspedes",
+    "emptyBody": "Aún no hay reseñas. Si ya nos visitaste,",
+    "emptyCta": "comparte tu experiencia aquí",
+    "carouselTitle": "Lo que dicen nuestros huéspedes",
+    "approvedCount": "({count} reseña(s) aprobada(s))",
+    "prevAria": "Reseña anterior",
+    "nextAria": "Siguiente reseña",
+    "viewAll": "Ver todas / opinar",
+    "formTitle": "Deja tu reseña",
+    "formHint": "Tu opinión se publicará luego de ser verificada por recepción.",
+    "nameLabel": "Tu nombre *",
+    "namePlaceholder": "Ej. Carlos Mendoza",
+    "ratingLabel": "Calificación *",
+    "commentLabel": "Comentario *",
+    "commentPlaceholder": "Cuéntanos cómo fue tu estadía...",
+    "submit": "Enviar reseña",
+    "submitting": "Enviando...",
+    "pageTitle": "Reseñas de huéspedes",
+    "pageSubtitle": "Opiniones verificadas de quienes se hospedaron en el Hostal La Bombonera.",
+    "googleBtn": "Déjanos tu reseña en Google",
+    "noReviewsYet": "Aún no hay reseñas publicadas.",
+    "noReviewsHint": "Sé el primero en compartir tu experiencia usando el formulario."
   },
   "booking": {
     "title": "Reserva en línea",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,7 +11,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
-import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { ProductVisual } from "@/components/public/product-visual";
 import { submitRoomOrderAction } from "@/app/bar-y-tienda/actions";
 import { trackGaEvent } from "@/lib/analytics";
 import { formatMoney } from "@/lib/money";
@@ -31,7 +31,22 @@ export function StoreCatalog({
 }) {
   const locale = useLocale() === "en" ? "en" : "es";
   const isEn = locale === "en";
+  const t = useTranslations("store");
+  const tCommon = useTranslations("common");
   const [selectedCat, setSelectedCat] = useState<string>("all");
+
+  const ALCOHOL_WARNINGS_EN = [
+    "SALE OF ALCOHOLIC BEVERAGES TO MINORS UNDER 18 IS PROHIBITED",
+    "IF YOU HAVE CONSUMED ALCOHOLIC BEVERAGES, DO NOT DRIVE",
+    "DRINKING ALCOHOLIC BEVERAGES IN EXCESS IS HARMFUL",
+  ];
+
+  function translateCategory(slug: string, fallback: string) {
+    if (slug === "bar") return t("catBar");
+    if (slug === "snacks-y-comida") return t("catSnacks");
+    if (slug === "aseo-y-limpieza") return t("catAseo");
+    return fallback;
+  }
   const [cart, setCart] = useState<Record<string, number>>({});
   const [resCode, setResCode] = useState("");
   const [phoneLast4, setPhoneLast4] = useState("");
@@ -141,14 +156,16 @@ export function StoreCatalog({
 
   const waOrderText = useMemo(() => {
     if (cartItems.length === 0) {
-      return "Hola, quisiera consultar productos del Bar y tienda del Hostal La Bombonera.";
+      return isEn
+        ? "Hello, I would like to ask about products from Hostal La Bombonera Bar & Store."
+        : "Hola, quisiera consultar productos del Bar y tienda del Hostal La Bombonera.";
     }
     const lines = cartItems.map(
       (i) =>
         `• ${i.quantity}x ${i.product.name} (${formatMoney((i.product.priceCents * i.quantity) / 100)})`
     );
-    return `Hola, quisiera pedir del Bar y tienda:\n${lines.join("\n")}\nTotal referencial: ${formatMoney(totalCents / 100)}${resCode ? `\nReserva: ${resCode}` : ""}`;
-  }, [cartItems, totalCents, resCode]);
+    return `${t("whatsappGreeting")}\n${lines.join("\n")}\n${t("total")}: ${formatMoney(totalCents / 100)}${resCode ? `\n${resCode}` : ""}`;
+  }, [cartItems, totalCents, resCode, isEn, t]);
 
   const waUrl = buildPublicWhatsAppUrl(waOrderText, whatsappNumber);
 
@@ -159,7 +176,7 @@ export function StoreCatalog({
         <div
           className="flex flex-wrap gap-2"
           role="tablist"
-          aria-label="Categorías de Bar y tienda"
+          aria-label={t("title")}
         >
           <button
             type="button"
@@ -172,7 +189,7 @@ export function StoreCatalog({
                 : "border border-border-subtle bg-white text-brand-deep hover:bg-surface"
             }`}
           >
-            Todos ({products.length})
+            {t("allCategories")} ({products.length})
           </button>
           {categories.map((cat) => (
             <button
@@ -187,7 +204,7 @@ export function StoreCatalog({
                   : "border border-border-subtle bg-white text-brand-deep hover:bg-surface"
               }`}
             >
-              {cat.name}
+              {translateCategory(cat.slug, cat.name)}
             </button>
           ))}
         </div>
@@ -200,11 +217,18 @@ export function StoreCatalog({
           >
             <p className="flex items-center gap-2 font-bold">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
-              Advertencias sanitarias — Ley N.° 28681 (Sección Bar)
+              {t("lawTitle")}
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 font-semibold">
-              {ALCOHOL_WARNINGS.map((w) => (
-                <li key={w}>{w}</li>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 font-semibold">
+              {ALCOHOL_WARNINGS.map((w, idx) => (
+                <li key={w}>
+                  <span>{w}</span>
+                  {isEn ? (
+                    <span className="block font-normal text-amber-900">
+                      {ALCOHOL_WARNINGS_EN[idx]}
+                    </span>
+                  ) : null}
+                </li>
               ))}
             </ul>
           </div>
@@ -232,9 +256,10 @@ export function StoreCatalog({
                 key={product.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs"
               >
-                <ReferentialPhoto
-                  src={product.photo}
+                <ProductVisual
+                  photo={product.photo}
                   alt={namePick.text}
+                  categorySlug={product.categorySlug}
                   className="h-40 w-full"
                 />
 
@@ -242,21 +267,21 @@ export function StoreCatalog({
                   <div>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-brand-deep">
-                        {product.categoryName}
+                        {translateCategory(product.categorySlug, product.categoryName)}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {spanishOnly ? (
                           <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand-deep">
-                            Available in Spanish only
+                            {tCommon("spanishOnly")}
                           </span>
                         ) : null}
                         {outOfStock ? (
                           <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-800">
-                            {isEn ? "Out of stock" : "Agotado"}
+                            {t("outOfStock")}
                           </span>
                         ) : (
                           <span className="text-[11px] text-text-secondary">
-                            Stock: {product.stock}
+                            {t("stockLabel", { count: product.stock })}
                           </span>
                         )}
                       </div>
@@ -270,8 +295,13 @@ export function StoreCatalog({
                     </p>
 
                     {product.isAlcohol ? (
-                      <div className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[10px] font-bold leading-snug text-amber-950">
-                        {ALCOHOL_WARNINGS.join(" · ")}
+                      <div className="mt-2.5 space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[10px] font-bold leading-snug text-amber-950">
+                        <p>{ALCOHOL_WARNINGS.join(" · ")}</p>
+                        {isEn ? (
+                          <p className="font-normal text-amber-900">
+                            {ALCOHOL_WARNINGS_EN.join(" · ")}
+                          </p>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
@@ -283,7 +313,7 @@ export function StoreCatalog({
                       </p>
                       {product.isReferentialPrice ? (
                         <span className="text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
-                          precio referencial
+                          {t("referentialPrice")}
                         </span>
                       ) : null}
                     </div>
@@ -296,10 +326,10 @@ export function StoreCatalog({
                     >
                       <Plus className="h-4 w-4" />
                       {outOfStock
-                        ? "Agotado"
+                        ? t("outOfStock")
                         : inCart > 0
-                          ? `En carrito (${inCart})`
-                          : "Agregar"}
+                          ? `${inCart} ${isEn ? "in cart" : "en carrito"}`
+                          : t("add")}
                     </button>
                   </div>
                 </div>
@@ -315,17 +345,18 @@ export function StoreCatalog({
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-bold text-brand-deep">
               <ShoppingBag className="h-5 w-5 text-brand-action" />
-              Pedir a mi habitación
+              {t("roomChargeTitle")}
             </h2>
             <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-brand-deep">
-              {cartItems.reduce((s, i) => s + i.quantity, 0)} ítem(s)
+              {t("cartTitle", {
+                count: cartItems.reduce((s, i) => s + i.quantity, 0),
+              })}
             </span>
           </div>
 
           {cartItems.length === 0 ? (
             <p className="rounded-xl bg-surface p-4 text-xs text-text-secondary">
-              Agrega bebidas, snacks o artículos de aseo para cargarlos a tu
-              habitación (reservas En casa) o pedirlos por WhatsApp.
+              {t("cartEmpty")}
             </p>
           ) : (
             <ul className="divide-y divide-border-subtle text-xs">
@@ -379,7 +410,7 @@ export function StoreCatalog({
           )}
 
           <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-sm font-bold text-brand-deep">
-            <span>Total estimado</span>
+            <span>{t("total")}</span>
             <span className="text-brand-action">
               {formatMoney(totalCents / 100)}
             </span>
@@ -402,12 +433,15 @@ export function StoreCatalog({
           ) : null}
 
           <form onSubmit={handleRoomOrder} className="space-y-3">
+            <p className="text-[11px] text-text-secondary">
+              {t("roomChargeHint")}
+            </p>
             <div>
               <label
                 htmlFor="store-res-code"
                 className="mb-1 block text-xs font-semibold text-text-secondary"
               >
-                Código de reserva (En casa) *
+                {t("codePlaceholder")} *
               </label>
               <input
                 id="store-res-code"
@@ -425,7 +459,7 @@ export function StoreCatalog({
                 htmlFor="store-phone-last4"
                 className="mb-1 block text-xs font-semibold text-text-secondary"
               >
-                Últimos 4 dígitos de tu celular *
+                {t("last4Placeholder")} *
               </label>
               <input
                 id="store-phone-last4"
@@ -446,7 +480,7 @@ export function StoreCatalog({
                 htmlFor="store-notes"
                 className="mb-1 block text-xs font-semibold text-text-secondary"
               >
-                Observación (opcional)
+                {t("notesPlaceholder")}
               </label>
               <input
                 id="store-notes"
@@ -454,7 +488,7 @@ export function StoreCatalog({
                 maxLength={200}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ej. Bebidas bien heladas"
+                placeholder={t("notesPlaceholder")}
                 className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-xs outline-none focus:border-brand-action"
               />
             </div>
@@ -464,7 +498,7 @@ export function StoreCatalog({
               disabled={isPending || cartItems.length === 0}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover disabled:opacity-50"
             >
-              {isPending ? "Enviando..." : "Cargar a mi habitación"}
+              {isPending ? t("sendingOrder") : t("confirmRoomOrder")}
             </button>
           </form>
 
@@ -478,7 +512,7 @@ export function StoreCatalog({
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#1A7F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14653b]"
           >
             <MessageCircle className="h-4 w-4" />
-            Pedir por WhatsApp
+            {t("whatsappOrder")}
           </a>
         </div>
       </aside>

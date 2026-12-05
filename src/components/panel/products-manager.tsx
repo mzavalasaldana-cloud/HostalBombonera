@@ -1,24 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { AlertTriangle, PackagePlus, Pencil, Plus } from "lucide-react";
+import { useActionState, useRef, useState } from "react";
+import { AlertTriangle, PackagePlus, Pencil, Plus, Upload } from "lucide-react";
 import { formatMoney } from "@/lib/money";
+import { prepareProofFileForUpload } from "@/lib/client-image-resize";
 import type { PublicCategoryItem, PublicProductItem } from "@/lib/store";
 import {
   adjustProductStockAction,
   saveProductAction,
   type ProductActionResult,
 } from "@/app/panel/productos/actions";
-
-const PHOTO_OPTIONS = [
-  { value: "/fotos/hero-hostal.jpg", label: "Foto principal del hostal" },
-  { value: "/fotos/recepcion.jpg", label: "Fachada del hostal" },
-  { value: "/fotos/cochera.jpg", label: "Cochera" },
-  { value: "/fotos/matrimonial-1.jpg", label: "Matrimonial 1" },
-  { value: "/fotos/matrimonial-2.jpg", label: "Matrimonial 2" },
-  { value: "/fotos/doble-1.jpg", label: "Doble 1" },
-  { value: "/fotos/doble-2.jpg", label: "Doble 2" },
-];
 
 const initialState: ProductActionResult = { ok: false, message: null };
 
@@ -33,6 +24,9 @@ export function ProductsManager({
 }) {
   const [editing, setEditing] = useState<PublicProductItem | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [saveState, saveAction, isSaving] = useActionState(
     saveProductAction,
     initialState
@@ -48,8 +42,38 @@ export function ProductsManager({
 
   function startEdit(p: PublicProductItem) {
     setEditing(p);
+    setPhotoPreview(null);
+    setPhotoError(null);
     setFormKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handlePhotoSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    setPhotoError(null);
+    const file = e.target.files?.[0];
+    if (!file) {
+      setPhotoPreview(null);
+      return;
+    }
+    try {
+      const prepared = await prepareProofFileForUpload(file, 800);
+      if (prepared.isPdf) {
+        setPhotoError("Solo se permiten imágenes JPG, PNG o WEBP.");
+        e.target.value = "";
+        return;
+      }
+      const dt = new DataTransfer();
+      dt.items.add(prepared.file);
+      if (fileInputRef.current) {
+        fileInputRef.current.files = dt.files;
+      }
+      setPhotoPreview(prepared.previewUrl);
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error ? err.message : "No se pudo procesar la foto."
+      );
+      e.target.value = "";
+    }
   }
 
   return (
@@ -182,19 +206,46 @@ export function ProductsManager({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-text-primary">
-                  Foto
+                  Foto del producto (opcional, máx. 800 px)
                 </label>
-                <select
-                  name="photo"
-                  defaultValue={editing?.photo ?? "/fotos/hero-hostal.jpg"}
-                  className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
-                >
-                  {PHOTO_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-brand-action bg-surface px-3 text-xs font-semibold text-brand-action hover:bg-brand-light/20">
+                  <Upload className="h-4 w-4 shrink-0" />
+                  <span>{photoPreview ? "Foto lista para subir" : "Subir JPG / PNG / WEBP"}</span>
+                  <input
+                    ref={fileInputRef}
+                    name="photoFile"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handlePhotoSelected}
+                    className="sr-only"
+                  />
+                </label>
+                {photoError ? (
+                  <p className="mt-1 text-[11px] font-medium text-red-700">
+                    {photoError}
+                  </p>
+                ) : null}
+                {photoPreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photoPreview}
+                    alt="Vista previa"
+                    className="mt-2 h-16 w-24 rounded-lg border border-border-subtle object-cover"
+                  />
+                ) : editing?.photo && !editing.photo.startsWith("/fotos/") ? (
+                  <label className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-text-secondary">
+                    <input
+                      type="checkbox"
+                      name="removePhoto"
+                      className="h-3.5 w-3.5 accent-brand-action"
+                    />
+                    Quitar foto actual (usar ícono de categoría)
+                  </label>
+                ) : (
+                  <p className="mt-1 text-[11px] text-text-secondary">
+                    Sin foto subida: se mostrará ícono y color de su categoría.
+                  </p>
+                )}
               </div>
             </div>
 

@@ -17,13 +17,82 @@
     "viewDetails": "View details",
     "from": "From",
     "perNight": "/ night",
-    "referentialImage": "Reference image"
+    "referentialImage": "Reference image",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out"
+  },
+  "cookies": {
+    "ariaLabel": "Cookie preferences",
+    "shortLabel": "We use essential cookies and optional analytics.",
+    "moreInfo": "More info",
+    "reject": "Reject",
+    "accept": "Accept"
+  },
+  "mobileBar": {
+    "ariaLabel": "Mobile quick actions",
+    "book": "Book Now",
+    "whatsapp": "WhatsApp"
+  },
+  "whatsapp": {
+    "ariaLabel": "Message Hostal La Bombonera on WhatsApp"
   },
   "home": {
     "availableToday": "Today: {count} rooms available from {price}",
     "remaining": "Only {count} left",
     "benefitsTitle": "Comfort and safety in every stay",
     "roomsTitle": "Our rooms"
+  },
+  "store": {
+    "badge": "Front desk & room service",
+    "title": "Bar & Store",
+    "subtitle": "Drinks, snacks, and personal care items. Order directly to your room (checked-in guests) or via WhatsApp. Listed prices are referential until confirmed at reception.",
+    "scheduleOpen": "Opening hours: {open} to {close}",
+    "scheduleFallback": "Front desk service subject to availability",
+    "allCategories": "All",
+    "catBar": "Bar",
+    "catSnacks": "Snacks & Food",
+    "catAseo": "Toiletries & Cleaning",
+    "lawTitle": "Health Warnings — Peruvian Law No. 28681 (Bar Section)",
+    "outOfStock": "Out of stock",
+    "stockLabel": "Stock: {count}",
+    "referentialPrice": "reference price",
+    "add": "Add",
+    "cartTitle": "Your order ({count})",
+    "cartEmpty": "Add items from the catalog to order to your room or via WhatsApp.",
+    "total": "Total",
+    "roomChargeTitle": "Order to my room (charge to room)",
+    "roomChargeHint": "Available only for guests currently checked in (In-house).",
+    "codePlaceholder": "Code LB-XXXX",
+    "last4Placeholder": "Last 4 phone digits",
+    "notesPlaceholder": "Notes (e.g. no ice, 2nd floor)",
+    "sendingOrder": "Sending order...",
+    "confirmRoomOrder": "Confirm room order",
+    "whatsappOrder": "Order via WhatsApp",
+    "whatsappGreeting": "Hello Hostal La Bombonera, I would like to order:"
+  },
+  "reviews": {
+    "emptyTitle": "Guest Reviews",
+    "emptyBody": "No reviews yet. If you already stayed with us,",
+    "emptyCta": "share your experience here",
+    "carouselTitle": "What our guests say",
+    "approvedCount": "({count} approved review(s))",
+    "prevAria": "Previous review",
+    "nextAria": "Next review",
+    "viewAll": "View all / write review",
+    "formTitle": "Leave a review",
+    "formHint": "Your review will be published after verification by reception.",
+    "nameLabel": "Your name *",
+    "namePlaceholder": "e.g. Carlos Mendoza",
+    "ratingLabel": "Rating *",
+    "commentLabel": "Comment *",
+    "commentPlaceholder": "Tell us about your stay...",
+    "submit": "Submit review",
+    "submitting": "Submitting...",
+    "pageTitle": "Guest Reviews",
+    "pageSubtitle": "Verified opinions from guests who stayed at Hostal La Bombonera.",
+    "googleBtn": "Leave a review on Google",
+    "noReviewsYet": "No published reviews yet.",
+    "noReviewsHint": "Be the first to share your experience using the form."
   },
   "booking": {
     "title": "Online Booking",

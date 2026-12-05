@@ -7,7 +7,10 @@ const MAX_IMAGE_DIM = 1600;
  * Redimensiona imágenes JPG/PNG/WEBP en el navegador a máx. 1600 px antes de subir.
  * Los PDF se validan por tamaño sin modificar.
  */
-export async function prepareProofFileForUpload(file: File): Promise<{
+export async function prepareProofFileForUpload(
+  file: File,
+  maxDimension: number = MAX_IMAGE_DIM
+): Promise<{
   file: File;
   previewUrl: string | null;
   isPdf: boolean;
@@ -47,7 +50,7 @@ export async function prepareProofFileForUpload(file: File): Promise<{
   });
 
   const maxSide = Math.max(img.width, img.height);
-  if (maxSide <= MAX_IMAGE_DIM) {
+  if (maxSide <= maxDimension) {
     return {
       file,
       previewUrl: dataUrl,
@@ -55,7 +58,7 @@ export async function prepareProofFileForUpload(file: File): Promise<{
     };
   }
 
-  const scale = MAX_IMAGE_DIM / maxSide;
+  const scale = maxDimension / maxSide;
   const targetW = Math.round(img.width * scale);
   const targetH = Math.round(img.height * scale);
 

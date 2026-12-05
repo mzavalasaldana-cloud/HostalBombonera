@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, MessageSquareQuote, Star } from "lucide-react";
 import type { PublicReview } from "@/lib/reviews";
 
@@ -12,6 +13,8 @@ export function ReviewsCarousel({
   reviews: readonly PublicReview[];
   average: number | null;
 }) {
+  const t = useTranslations("reviews");
+  const isEn = useLocale() === "en";
   const [index, setIndex] = useState(0);
 
   if (reviews.length === 0) {
@@ -19,15 +22,15 @@ export function ReviewsCarousel({
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-center">
           <h2 className="text-xl font-bold text-brand-deep">
-            Reseñas de huéspedes
+            {t("emptyTitle")}
           </h2>
           <p className="mt-2 text-sm text-text-secondary">
-            Aún no hay reseñas. Si ya nos visitaste,{" "}
+            {t("emptyBody")}{" "}
             <Link
               href="/resenas"
               className="font-semibold text-brand-action underline"
             >
-              comparte tu experiencia aquí
+              {t("emptyCta")}
             </Link>
             .
           </p>
@@ -45,14 +48,14 @@ export function ReviewsCarousel({
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold text-brand-deep">
               <MessageSquareQuote className="h-6 w-6 text-brand-action" />
-              Lo que dicen nuestros huéspedes
+              {t("carouselTitle")}
             </h2>
             {average !== null ? (
               <p className="mt-1 flex items-center gap-2 text-sm text-text-secondary">
                 <span className="font-bold text-brand-deep">
                   {average.toFixed(1)} / 5
                 </span>
-                <span>({reviews.length} reseña(s) aprobada(s))</span>
+                <span>{t("approvedCount", { count: reviews.length })}</span>
               </p>
             ) : null}
           </div>
@@ -62,7 +65,7 @@ export function ReviewsCarousel({
               <>
                 <button
                   type="button"
-                  aria-label="Reseña anterior"
+                  aria-label={t("prevAria")}
                   onClick={() =>
                     setIndex((i) => (i - 1 + reviews.length) % reviews.length)
                   }
@@ -72,7 +75,7 @@ export function ReviewsCarousel({
                 </button>
                 <button
                   type="button"
-                  aria-label="Siguiente reseña"
+                  aria-label={t("nextAria")}
                   onClick={() => setIndex((i) => (i + 1) % reviews.length)}
                   className="flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle bg-white text-brand-deep hover:bg-surface"
                 >
@@ -84,7 +87,7 @@ export function ReviewsCarousel({
               href="/resenas"
               className="inline-flex min-h-[40px] items-center rounded-lg border border-brand-action bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
             >
-              Ver todas / opinar
+              {t("viewAll")}
             </Link>
           </div>
         </div>
@@ -110,7 +113,8 @@ export function ReviewsCarousel({
           </p>
           {current.ownerReply ? (
             <div className="mt-3 rounded-lg border border-brand-light/60 bg-surface p-3 text-xs text-brand-deep">
-              <strong>Respuesta del Hostal:</strong> {current.ownerReply}
+              <strong>{isEn ? "Hostal reply:" : "Respuesta del Hostal:"}</strong>{" "}
+              {current.ownerReply}
             </div>
           ) : null}
         </article>
