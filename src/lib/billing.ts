@@ -170,6 +170,9 @@ export function buildInvoiceItemsForPayment(params: {
   previousInvoicedTotal: number;
   paymentAmount: number;
   roomOrders: Array<{ code: string; totalSoles: number }>;
+  promoCode?: string | null;
+  discountAmount?: number;
+  packageName?: string | null;
 }): InvoiceLineItem[] {
   const amount = roundMoney(Math.max(0, params.paymentAmount));
   const resTotal = roundMoney(Math.max(0, params.reservationTotal));
@@ -177,6 +180,11 @@ export function buildInvoiceItemsForPayment(params: {
   const dateRange = `${formatDayMonth(params.checkIn)} al ${formatDayMonth(params.checkOut)}`;
   const shortRoom = shortenRoomTypeName(params.roomTypeName);
   const nightsLabel = `${params.nights} noche${params.nights === 1 ? "" : "s"}`;
+  const promoSuffix =
+    params.promoCode && (params.discountAmount ?? 0) > 0
+      ? ` (desc. ${params.promoCode}: -S/ ${(params.discountAmount ?? 0).toFixed(2)})`
+      : "";
+  const pkgSuffix = params.packageName ? ` [${params.packageName}]` : "";
 
   const ordersTotal = roundMoney(
     params.roomOrders.reduce((s, o) => s + Math.max(0, o.totalSoles), 0)
@@ -251,7 +259,7 @@ export function buildInvoiceItemsForPayment(params: {
 
     return [
       {
-        description: `Hospedaje — ${nightsLabel} (${shortRoom}, ${dateRange}) — Reserva ${params.code}`,
+        description: `Hospedaje — ${nightsLabel} (${shortRoom}, ${dateRange})${pkgSuffix}${promoSuffix} — Reserva ${params.code}`,
         quantity: 1,
         unitPrice: amount,
         total: amount,
@@ -262,7 +270,7 @@ export function buildInvoiceItemsForPayment(params: {
   // Caso 3: Primer pago parcial -> Adelanto
   return [
     {
-      description: `Adelanto de hospedaje — ${shortRoom}, noche 1 de ${params.nights} (${dateRange}) — Reserva ${params.code}`,
+      description: `Adelanto de hospedaje — ${shortRoom}, noche 1 de ${params.nights} (${dateRange})${pkgSuffix}${promoSuffix} — Reserva ${params.code}`,
       quantity: 1,
       unitPrice: amount,
       total: amount,
@@ -287,6 +295,8 @@ export async function issueSimulatedInvoiceForPayment(
       checkOut: reservations.checkOut,
       nights: reservations.nights,
       total: reservations.total,
+      promoCode: reservations.promoCode,
+      discountAmount: reservations.discountAmount,
       invoiceType: reservations.invoiceType,
       invoiceDni: reservations.invoiceDni,
       ruc: reservations.ruc,
@@ -359,6 +369,8 @@ export async function issueSimulatedInvoiceForPayment(
     reservationTotal: toNumber(res.total),
     previousInvoicedTotal,
     paymentAmount: breakdown.total,
+    promoCode: res.promoCode,
+    discountAmount: toNumber(res.discountAmount),
     roomOrders: roomOrders.map((o) => ({
       code: o.code,
       totalSoles: roundMoney(o.totalCents / 100),

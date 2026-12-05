@@ -26,7 +26,27 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 // Enums (SPEC §5)
 // =============================================================================
 
-export const userRoleEnum = pgEnum("user_role", ["propietario", "recepcion"]);
+export const userRoleEnum = pgEnum("user_role", [
+  "propietario",
+  "recepcion",
+  "marketing",
+]);
+
+export const editorialStatusEnum = pgEnum("editorial_status", [
+  "borrador",
+  "en_revision",
+  "publicado",
+]);
+
+export const discountTypeEnum = pgEnum("discount_type", ["percent", "fixed"]);
+
+export const voucherStatusEnum = pgEnum("voucher_status", [
+  "pendiente_pago",
+  "activo",
+  "canjeado",
+  "anulado",
+  "vencido",
+]);
 
 export const roomTypeCodeEnum = pgEnum("room_type_code", ["MAT", "DOB"]);
 
@@ -298,6 +318,26 @@ export const reservations = pgTable(
     utmSource: text("utm_source"),
     utmMedium: text("utm_medium"),
     utmCampaign: text("utm_campaign"),
+    firstUtmJson: jsonb("first_utm_json").$type<{
+      source?: string | null;
+      medium?: string | null;
+      campaign?: string | null;
+    }>(),
+    abVariant: text("ab_variant"),
+    promoCodeId: uuid("promo_code_id"),
+    promoCode: text("promo_code"),
+    discountAmount: numeric("discount_amount", { precision: 10, scale: 2 })
+      .notNull()
+      .default("0.00"),
+    packageId: uuid("package_id"),
+    giftVoucherId: uuid("gift_voucher_id"),
+    recoveredFromHold: boolean("recovered_from_hold").notNull().default(false),
+    cesScore: integer("ces_score"),
+    cesComment: text("ces_comment"),
+    cesSubmittedAt: timestamp("ces_submitted_at", { withTimezone: true }),
+    preArrivalSentAt: timestamp("pre_arrival_sent_at", { withTimezone: true }),
+    welcomeSentAt: timestamp("welcome_sent_at", { withTimezone: true }),
+    postStaySentAt: timestamp("post_stay_sent_at", { withTimezone: true }),
     invoiceType: invoiceTypeEnum("invoice_type").notNull().default("boleta"),
     invoiceDni: text("invoice_dni"),
     ruc: text("ruc"),
@@ -591,6 +631,12 @@ export const posts = pgTable(
     content: text("content").notNull(),
     contentEn: text("content_en"),
     image: text("image").notNull().default("/fotos/hero-hostal.jpg"),
+    metaTitle: text("meta_title"),
+    metaDescription: text("meta_description"),
+    editorialStatus: editorialStatusEnum("editorial_status")
+      .notNull()
+      .default("borrador"),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     published: boolean("published").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -615,6 +661,8 @@ export const reviews = pgTable(
     approved: boolean("approved").notNull().default(false),
     ownerReply: text("owner_reply"),
     ownerRepliedAt: timestamp("owner_replied_at", { withTimezone: true }),
+    firstRespondedAt: timestamp("first_responded_at", { withTimezone: true }),
+    tags: jsonb("tags").$type<string[]>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -790,6 +838,11 @@ export const bookingFunnelEvents = pgTable(
     utmSource: text("utm_source"),
     utmMedium: text("utm_medium"),
     utmCampaign: text("utm_campaign"),
+    firstSource: text("first_source"),
+    firstMedium: text("first_medium"),
+    firstCampaign: text("first_campaign"),
+    abVariant: text("ab_variant"),
+    abSlug: text("ab_slug"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -817,6 +870,187 @@ export type OrderChannel = (typeof orderChannelEnum.enumValues)[number];
 export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];
 export type BookingFunnelStep =
   (typeof bookingFunnelStepEnum.enumValues)[number];
+export type EditorialStatus =
+  (typeof editorialStatusEnum.enumValues)[number];
+export type DiscountType = (typeof discountTypeEnum.enumValues)[number];
+export type VoucherStatus = (typeof voucherStatusEnum.enumValues)[number];
+
+// =============================================================================
+// Marketing Expansion: Landings, Promo Codes, UTM, NPS, Templates, Packages, Vouchers
+// =============================================================================
+
+export const landingPages = pgTable(
+  "landing_pages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    titleEn: text("title_en"),
+    h1: text("h1").notNull(),
+    h1En: text("h1_en"),
+    intro: text("intro").notNull().default(""),
+    introEn: text("intro_en"),
+    content: text("content").notNull().default(""),
+    contentEn: text("content_en"),
+    image: text("image").notNull().default("/fotos/hero-hostal.jpg"),
+    metaTitle: text("meta_title"),
+    metaDescription: text("meta_description"),
+    editorialStatus: editorialStatusEnum("editorial_status")
+      .notNull()
+      .default("publicado"),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    published: boolean("published").notNull().default(true),
+    abHeadlineA: text("ab_headline_a"),
+    abHeadlineB: text("ab_headline_b"),
+    isOfferLanding: boolean("is_offer_landing").notNull().default(false),
+    campaignSlug: text("campaign_slug"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("landing_pages_published_idx").on(table.published, table.isOfferLanding),
+  ]
+);
+
+export const promoCodes = pgTable(
+  "promo_codes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(),
+    discountType: discountTypeEnum("discount_type").notNull(),
+    discountValue: numeric("discount_value", { precision: 10, scale: 2 }).notNull(),
+    startsAt: date("starts_at", { mode: "string" }).notNull(),
+    endsAt: date("ends_at", { mode: "string" }).notNull(),
+    maxUses: integer("max_uses"),
+    usesCount: integer("uses_count").notNull().default(0),
+    campaign: text("campaign"),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("promo_codes_active_idx").on(table.active, table.startsAt, table.endsAt),
+  ]
+);
+
+export const utmLinks = pgTable("utm_links", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  basePath: text("base_path").notNull().default("/"),
+  source: text("source").notNull(),
+  medium: text("medium").notNull(),
+  campaign: text("campaign").notNull(),
+  content: text("content"),
+  fullUrl: text("full_url").notNull(),
+  createdBy: uuid("created_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const npsResponses = pgTable(
+  "nps_responses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    score: integer("score"),
+    improvement: text("improvement"),
+    isDetractorCase: boolean("is_detractor_case").notNull().default(false),
+    caseStatus: text("case_status").notNull().default("abierto"),
+    caseNotes: text("case_notes"),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("nps_responses_res_idx").on(table.reservationId),
+    index("nps_responses_detractor_idx").on(table.isDetractorCase, table.caseStatus),
+  ]
+);
+
+export const replyTemplates = pgTable("reply_templates", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  category: text("category").notNull().default("resena"),
+  body: text("body").notNull(),
+  approvedByOwner: boolean("approved_by_owner").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const packages = pgTable("packages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  nameEn: text("name_en"),
+  slug: text("slug").notNull().unique(),
+  description: text("description").notNull().default(""),
+  descriptionEn: text("description_en"),
+  roomTypeId: uuid("room_type_id")
+    .notNull()
+    .references(() => roomTypes.id, { onDelete: "restrict" }),
+  nights: integer("nights").notNull().default(2),
+  includedProducts: jsonb("included_products")
+    .$type<Array<{ productId: string; name: string; quantity: number }>>()
+    .notNull()
+    .default([]),
+  packagePrice: numeric("package_price", { precision: 10, scale: 2 }).notNull(),
+  startsAt: date("starts_at", { mode: "string" }).notNull(),
+  endsAt: date("ends_at", { mode: "string" }).notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const giftVouchers = pgTable(
+  "gift_vouchers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull().unique(),
+    purchaserName: text("purchaser_name").notNull(),
+    purchaserPhone: text("purchaser_phone").notNull(),
+    recipientName: text("recipient_name").notNull(),
+    recipientEmail: text("recipient_email"),
+    roomTypeId: uuid("room_type_id")
+      .notNull()
+      .references(() => roomTypes.id, { onDelete: "restrict" }),
+    nights: integer("nights").notNull().default(1),
+    amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+    status: voucherStatusEnum("status").notNull().default("pendiente_pago"),
+    expiresAt: date("expires_at", { mode: "string" }).notNull(),
+    proofMimeType: text("proof_mime_type"),
+    proofFileData: bytea("proof_file_data"),
+    payerName: text("payer_name"),
+    paymentMethod: paymentMethodEnum("payment_method"),
+    redeemedReservationId: uuid("redeemed_reservation_id").references(
+      () => reservations.id,
+      { onDelete: "set null" }
+    ),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("gift_vouchers_status_idx").on(table.status, table.expiresAt),
+  ]
+);
 export type PaymentProofStatus =
   (typeof paymentProofStatusEnum.enumValues)[number];
 export type InvoiceStatus = (typeof invoiceStatusEnum.enumValues)[number];

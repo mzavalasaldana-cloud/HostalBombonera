@@ -38,6 +38,7 @@ export async function savePromotionAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     const id = String(formData.get("id") ?? "").trim();
@@ -133,6 +134,7 @@ export async function deletePromotionAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     await db.delete(promotions).where(eq(promotions.id, id));

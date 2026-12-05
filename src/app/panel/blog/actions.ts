@@ -6,6 +6,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { auditLog, posts } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { fromZonedTime } from "date-fns-tz";
+import { LIMA_TIMEZONE } from "@/lib/dates";
 import { PUBLIC_POSTS_CACHE_TAG, slugifyBlogTitle } from "@/lib/blog";
 import { assertAuthorizedSession, PermissionError } from "@/lib/permissions";
 
@@ -30,6 +32,12 @@ const postSchema = z.object({
   summary: z.string().trim().min(10, "El resumen debe tener al menos 10 caracteres.").max(280),
   content: z.string().trim().min(20, "El contenido debe tener al menos 20 caracteres."),
   image: z.string().trim().min(1).default("/fotos/hero-hostal.jpg"),
+  metaTitle: z.string().trim().max(80).optional(),
+  metaDescription: z.string().trim().max(200).optional(),
+  editorialStatus: z
+    .enum(["borrador", "en_revision", "publicado"])
+    .default("borrador"),
+  scheduledAt: z.string().trim().optional(),
   published: z.boolean().default(false),
 });
 
@@ -55,6 +63,7 @@ export async function saveBlogPostAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     const idRaw = String(formData.get("id") ?? "").trim();
@@ -64,6 +73,10 @@ export async function saveBlogPostAction(
       summary: formData.get("summary"),
       content: formData.get("content"),
       image: formData.get("image") ?? "/fotos/hero-hostal.jpg",
+      metaTitle: formData.get("metaTitle") || undefined,
+      metaDescription: formData.get("metaDescription") || undefined,
+      editorialStatus: formData.get("editorialStatus") || "borrador",
+      scheduledAt: formData.get("scheduledAt") || undefined,
       published: formData.get("published") === "on",
     });
 
@@ -84,6 +97,15 @@ export async function saveBlogPostAction(
 
     const image = sanitizeImagePath(parsed.data.image);
     const now = new Date();
+    const scheduledDate = parsed.data.scheduledAt
+      ? fromZonedTime(
+          parsed.data.scheduledAt.replace("T", " ") + ":00",
+          LIMA_TIMEZONE
+        )
+      : null;
+    const isPublished =
+      parsed.data.editorialStatus === "publicado" || parsed.data.published;
+    const finalStatus = isPublished ? "publicado" : parsed.data.editorialStatus;
 
     if (idRaw) {
       const [existing] = await db
@@ -104,10 +126,12 @@ export async function saveBlogPostAction(
           summary: parsed.data.summary,
           content: parsed.data.content,
           image,
-          published: parsed.data.published,
-          publishedAt: parsed.data.published
-            ? (existing.publishedAt ?? now)
-            : null,
+          metaTitle: parsed.data.metaTitle ?? null,
+          metaDescription: parsed.data.metaDescription ?? null,
+          editorialStatus: finalStatus,
+          scheduledAt: scheduledDate,
+          published: isPublished,
+          publishedAt: isPublished ? (existing.publishedAt ?? now) : null,
           updatedAt: now,
         })
         .where(eq(posts.id, idRaw));
@@ -117,7 +141,7 @@ export async function saveBlogPostAction(
         action: "actualizar_post_blog",
         entity: "posts",
         entityId: idRaw,
-        detail: { slug: finalSlug, published: parsed.data.published },
+        detail: { slug: finalSlug, published: isPublished, editorialStatus: finalStatus },
       });
 
       invalidateBlogCache(finalSlug);
@@ -132,8 +156,12 @@ export async function saveBlogPostAction(
         summary: parsed.data.summary,
         content: parsed.data.content,
         image,
-        published: parsed.data.published,
-        publishedAt: parsed.data.published ? now : null,
+        metaTitle: parsed.data.metaTitle ?? null,
+        metaDescription: parsed.data.metaDescription ?? null,
+        editorialStatus: finalStatus,
+        scheduledAt: scheduledDate,
+        published: isPublished,
+        publishedAt: isPublished ? now : null,
         updatedAt: now,
       })
       .returning();
@@ -170,6 +198,7 @@ export async function toggleBlogPostPublishAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     const [existing] = await db
@@ -219,6 +248,7 @@ export async function deleteBlogPostAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     const [existing] = await db

@@ -8,6 +8,7 @@ import {
   Lock,
   LogIn,
   Mail,
+  Megaphone,
   ShieldCheck,
 } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
@@ -16,7 +17,7 @@ const initialState: LoginState = { error: null, requiresTotp: false };
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const [selectedAccess, setSelectedAccess] = useState<
-    "recepcion" | "administracion" | null
+    "recepcion" | "administracion" | "marketing" | null
   >(
     nextPath?.startsWith("/panel/kpi") || nextPath?.startsWith("/panel/ajustes")
       ? "administracion"
@@ -35,9 +36,11 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const heading =
     selectedAccess === "recepcion"
       ? "Ingreso de recepción"
-      : selectedAccess === "administracion"
-        ? "Ingreso de administración"
-        : "Elige tu área de acceso";
+      : selectedAccess === "marketing"
+        ? "Ingreso de marketing"
+        : selectedAccess === "administracion"
+          ? "Ingreso de administración"
+          : "Elige tu área de acceso";
 
   return (
     <form
@@ -50,7 +53,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         <input type="hidden" name="expectedAccess" value={selectedAccess} />
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <button
           type="button"
           onClick={() => setSelectedAccess("recepcion")}
@@ -69,6 +72,27 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           </span>
           <span className="mt-0.5 text-[11px] leading-snug text-text-secondary">
             Reservas, pagos, check-in/out y caja
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedAccess("marketing")}
+          aria-pressed={selectedAccess === "marketing"}
+          className={`flex flex-col items-start rounded-xl border-2 p-3 text-left transition ${
+            selectedAccess === "marketing"
+              ? "border-brand-action bg-surface shadow-xs"
+              : "border-border-subtle bg-white hover:border-brand-light"
+          }`}
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-action text-white">
+            <Megaphone className="h-5 w-5" />
+          </span>
+          <span className="mt-2 text-sm font-bold text-brand-deep">
+            Marketing
+          </span>
+          <span className="mt-0.5 text-[11px] leading-snug text-text-secondary">
+            Blog, landings, promos, UTM y reseñas
           </span>
         </button>
 

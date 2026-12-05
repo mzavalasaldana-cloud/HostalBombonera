@@ -15,6 +15,7 @@ import {
   verifyWebBookingPhoneLast4,
 } from "@/lib/public-booking";
 import { getPublicHostelData } from "@/lib/public-data";
+import { validatePromoCodeFromDb } from "@/lib/marketing";
 import { submitPaymentProof } from "@/lib/payment-proofs";
 import { ReservationRuleError } from "@/lib/reservations";
 import {
@@ -23,7 +24,18 @@ import {
   recordFailedLoginAttempt,
 } from "@/lib/rate-limit";
 import { createStoreOrder, StoreError } from "@/lib/store";
-import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
+import {
+  AB_VARIANT_COOKIE_NAME,
+  FIRST_UTM_COOKIE_NAME,
+  normalizeAbVariant,
+  parseUtmCookie,
+  UTM_COOKIE_NAME,
+} from "@/lib/utm";
+import { db } from "@/lib/db";
+import { giftVouchers } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { todayLimaISO } from "@/lib/dates";
+import { roundMoney, toNumber } from "@/lib/money";
 
 export interface PublicBookingFeedback {
   ok: boolean;
@@ -88,6 +100,9 @@ const createWebHoldSchema = z.object({
     .transform((v) => (v && v.length > 0 ? v : null)),
   acceptPrivacy: z.boolean(),
   acceptPromotions: z.boolean(),
+  promoCode: z.string().trim().optional(),
+  packageId: z.string().trim().optional(),
+  giftVoucherCode: z.string().trim().optional(),
   extraItems: z.string().optional(),
 });
 
@@ -116,6 +131,10 @@ export async function createWebHoldAction(
       invoiceAddress: formData.get("invoiceAddress") ?? undefined,
       acceptPrivacy: formData.get("acceptPrivacy") === "on",
       acceptPromotions: formData.get("acceptPromotions") === "on",
+      promoCode: (formData.get("promoCode") as string | null) ?? undefined,
+      packageId: (formData.get("packageId") as string | null) ?? undefined,
+      giftVoucherCode:
+        (formData.get("giftVoucherCode") as string | null) ?? undefined,
       extraItems: (formData.get("extraItems") as string | null) ?? undefined,
     });
 
@@ -137,6 +156,10 @@ export async function createWebHoldAction(
 
     const cookieStore = await cookies();
     const utm = parseUtmCookie(cookieStore.get(UTM_COOKIE_NAME)?.value);
+    const firstRaw = cookieStore.get(FIRST_UTM_COOKIE_NAME)?.value;
+    const firstUtm = firstRaw ? parseUtmCookie(firstRaw) : utm;
+    const abVariant =
+      normalizeAbVariant(cookieStore.get(AB_VARIANT_COOKIE_NAME)?.value) ?? "A";
 
     const result = await createWebReservationHold({
       roomTypeId: parsed.data.roomTypeId,
@@ -157,6 +180,11 @@ export async function createWebHoldAction(
       acceptPrivacy: parsed.data.acceptPrivacy,
       acceptPromotions: parsed.data.acceptPromotions,
       utm,
+      firstUtm,
+      abVariant,
+      promoCode: parsed.data.promoCode || null,
+      packageId: parsed.data.packageId || null,
+      giftVoucherCode: parsed.data.giftVoucherCode || null,
     });
 
     createdCode = result.reservation.code;
@@ -385,4 +413,57 @@ export async function confirmWebPaymentAction(
   }
 
   redirect(`/reservar/confirmacion?codigo=${encodeURIComponent(code)}`);
+}
+
+export async function previewPromoOrVoucherAction(params: {
+  code: string;
+  baseAmount: number;
+}): Promise<
+  | { ok: true; kind: "promo" | "voucher"; code: string; discount: number; message: string }
+  | { ok: false; message: string }
+> {
+  const clean = params.code.trim().toUpperCase();
+  if (!clean) {
+    return { ok: false, message: "Ingresa un código promocional o de vale." };
+  }
+
+  if (clean.startsWith("VALE-")) {
+    if (!process.env.DATABASE_URL) {
+      return { ok: false, message: "Vale no encontrado." };
+    }
+    const today = todayLimaISO();
+    const [voucher] = await db
+      .select()
+      .from(giftVouchers)
+      .where(eq(giftVouchers.code, clean))
+      .limit(1);
+    if (!voucher || voucher.status !== "activo" || voucher.expiresAt < today) {
+      return {
+        ok: false,
+        message: "El vale no es válido, está vencido o ya fue canjeado.",
+      };
+    }
+    const credit = roundMoney(
+      Math.min(params.baseAmount, toNumber(voucher.amount))
+    );
+    return {
+      ok: true,
+      kind: "voucher",
+      code: voucher.code,
+      discount: credit,
+      message: `Vale ${voucher.code} aplicado (-S/ ${credit.toFixed(2)}).`,
+    };
+  }
+
+  const promoRes = await validatePromoCodeFromDb(clean, params.baseAmount);
+  if (!promoRes.ok) {
+    return { ok: false, message: promoRes.reason };
+  }
+  return {
+    ok: true,
+    kind: "promo",
+    code: promoRes.code,
+    discount: promoRes.discount,
+    message: `Código ${promoRes.code} aplicado (-S/ ${promoRes.discount.toFixed(2)}).`,
+  };
 }

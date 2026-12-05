@@ -22,6 +22,7 @@ import {
 import {
   confirmWebPaymentAction,
   createWebHoldAction,
+  previewPromoOrVoucherAction,
   type PublicBookingFeedback,
 } from "@/app/reservar/actions";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
@@ -293,6 +294,15 @@ export function BookingWizard({
     "deposit"
   );
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<{
+    kind: "promo" | "voucher";
+    code: string;
+    discount: number;
+    message: string;
+  } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
   const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
   const [proofFileName, setProofFileName] = useState<string | null>(null);
   const [proofIsPdf, setProofIsPdf] = useState(false);
@@ -958,15 +968,30 @@ export function BookingWizard({
                 )}
               </form>
 
-              <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border-subtle pt-4 text-xs text-text-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-brand-action" />
-                  Pago directo al hostal, sin intermediarios
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-4 w-4 text-brand-action" />
-                  No pedimos datos de tarjeta en la web
-                </span>
+              <div className="mt-5 space-y-3 border-t border-border-subtle pt-4 text-xs text-text-secondary">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="h-4 w-4 text-brand-action" />
+                    Pago directo al hostal, sin intermediarios
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Lock className="h-4 w-4 text-brand-action" />
+                    No pedimos datos de tarjeta en la web
+                  </span>
+                </div>
+                <div className="rounded-xl bg-surface p-3 text-[11px] leading-relaxed">
+                  <strong className="text-brand-deep">Quién vende:</strong>{" "}
+                  Hostal La Bombonera (Razón social de ejemplo) · RUC
+                  20123456789 (de ejemplo) · Calle Arequipa 712, Chepén · Tel.{" "}
+                  {phoneDisplay} ·{" "}
+                  <Link
+                    href="/legal/cancelacion-y-reembolsos"
+                    target="_blank"
+                    className="font-semibold text-brand-action underline"
+                  >
+                    Cancelación y reembolsos
+                  </Link>
+                </div>
               </div>
             </section>
           </div>
@@ -1217,6 +1242,71 @@ export function BookingWizard({
             </div>
           )}
 
+          {/* ¿Tienes un código promocional o vale de regalo? */}
+          {availableTypes.length > 0 ? (
+            <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+              <p className="text-sm font-bold text-brand-deep">
+                {isEn
+                  ? "Have a promo code or gift voucher?"
+                  : "¿Tienes un código promocional o vale de regalo?"}
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder={isEn ? "e.g. CHEPEN10 or VALE-..." : "Ej. CHEPEN10 o VALE-..."}
+                  className="min-h-[42px] flex-1 rounded-lg border border-border-subtle bg-white px-3 font-mono text-sm uppercase outline-none focus:border-brand-action"
+                />
+                <button
+                  type="button"
+                  disabled={promoChecking || !selectedRoomType}
+                  onClick={async () => {
+                    if (!selectedRoomType) return;
+                    setPromoError(null);
+                    setPromoChecking(true);
+                    try {
+                      const res = await previewPromoOrVoucherAction({
+                        code: promoInput,
+                        baseAmount: selectedRoomType.total,
+                      });
+                      if (!res.ok) {
+                        setAppliedCode(null);
+                        setPromoError(res.message);
+                      } else {
+                        setAppliedCode({
+                          kind: res.kind,
+                          code: res.code,
+                          discount: res.discount,
+                          message: res.message,
+                        });
+                      }
+                    } finally {
+                      setPromoChecking(false);
+                    }
+                  }}
+                  className="min-h-[42px] rounded-lg border border-brand-action bg-white px-4 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white disabled:opacity-50"
+                >
+                  {promoChecking
+                    ? "..."
+                    : isEn
+                      ? "Apply"
+                      : "Aplicar"}
+                </button>
+              </div>
+              {appliedCode ? (
+                <p className="mt-2 text-xs font-semibold text-emerald-800">
+                  {appliedCode.message}
+                </p>
+              ) : null}
+              {promoError ? (
+                <p className="mt-2 text-xs font-semibold text-red-700">
+                  {promoError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
           {/* Extras opcionales al reservar (C.5) */}
           {availableTypes.length > 0 && extras.length > 0 ? (
             <div className="rounded-2xl border border-border-subtle bg-surface p-5">
@@ -1274,8 +1364,18 @@ export function BookingWizard({
                 {formatDateLima(checkOut)} ({selectedRoomType.nights} noche
                 {selectedRoomType.nights === 1 ? "" : "s"}) · Total{" "}
                 <strong>
-                  {formatMoney(selectedRoomType.total + extrasTotalSoles)}
+                  {formatMoney(
+                    Math.max(
+                      0,
+                      selectedRoomType.total -
+                        (appliedCode?.discount ?? 0) +
+                        extrasTotalSoles
+                    )
+                  )}
                 </strong>
+                {appliedCode
+                  ? ` (incluye desc. ${appliedCode.code}: -${formatMoney(appliedCode.discount)})`
+                  : ""}
                 {extrasTotalSoles > 0
                   ? ` (incluye ${formatMoney(extrasTotalSoles)} en extras)`
                   : ""}
@@ -1315,6 +1415,16 @@ export function BookingWizard({
               name="extraItems"
               value={JSON.stringify(extraItemsPayload)}
             />
+            {appliedCode?.kind === "promo" ? (
+              <input type="hidden" name="promoCode" value={appliedCode.code} />
+            ) : null}
+            {appliedCode?.kind === "voucher" ? (
+              <input
+                type="hidden"
+                name="giftVoucherCode"
+                value={appliedCode.code}
+              />
+            ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

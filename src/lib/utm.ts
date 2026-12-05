@@ -1,4 +1,16 @@
 export const UTM_COOKIE_NAME = "bombonera_utm";
+export const FIRST_UTM_COOKIE_NAME = "hb_first_utm";
+export const AB_VARIANT_COOKIE_NAME = "hb_ab_variant";
+export type AbVariant = "A" | "B";
+
+export function normalizeAbVariant(raw: string | undefined | null): AbVariant | null {
+  if (raw === "A" || raw === "B") return raw;
+  return null;
+}
+
+export function pickRandomAbVariant(rand: number = Math.random()): AbVariant {
+  return rand < 0.5 ? "A" : "B";
+}
 
 export interface UtmParams {
   utmSource: string | null;

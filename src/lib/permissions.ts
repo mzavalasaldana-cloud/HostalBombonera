@@ -14,8 +14,6 @@ export class PermissionError extends Error {
 export const OWNER_ONLY_ROUTES = [
   "/panel/kpi",
   "/panel/ajustes",
-  "/panel/blog",
-  "/panel/promociones",
   "/panel/huespedes/duplicados",
 ] as const;
 
@@ -32,19 +30,53 @@ export const RECEPTION_ALLOWED_ROUTES = [
   "/panel/reclamaciones",
   "/panel/whatsapp",
   "/panel/resenas",
+  "/panel/reputacion",
+  "/panel/mensajes-del-dia",
+  "/panel/vales",
 ] as const;
 
+export const MARKETING_ALLOWED_ROUTES = [
+  "/panel",
+  "/panel/blog",
+  "/panel/landings",
+  "/panel/promociones",
+  "/panel/codigos",
+  "/panel/utm",
+  "/panel/productos",
+  "/panel/resenas",
+  "/panel/reputacion",
+  "/panel/paquetes",
+  "/panel/vales",
+  "/panel/abandonadas",
+] as const;
+
+function matchesRouteList(
+  pathname: string,
+  routes: readonly string[]
+): boolean {
+  return routes.some((prefix) =>
+    prefix === "/panel"
+      ? pathname === "/panel"
+      : pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 /**
- * Verifica si un rol puede acceder a una ruta del panel (SPEC §4).
+ * Verifica si un rol puede acceder a una ruta del panel (SPEC §4 + Marketing).
  */
 export function canAccessPanelRoute(role: UserRole, pathname: string): boolean {
-  const isOwnerOnly = OWNER_ONLY_ROUTES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
-  if (isOwnerOnly) {
-    return role === "propietario";
+  if (role === "propietario") return true;
+  if (role === "marketing") {
+    return matchesRouteList(pathname, MARKETING_ALLOWED_ROUTES);
   }
-  return role === "propietario" || role === "recepcion";
+  if (role === "recepcion") {
+    const isOwnerOnly = OWNER_ONLY_ROUTES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+    if (isOwnerOnly) return false;
+    return matchesRouteList(pathname, RECEPTION_ALLOWED_ROUTES);
+  }
+  return false;
 }
 
 /**

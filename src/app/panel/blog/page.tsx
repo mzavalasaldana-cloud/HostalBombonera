@@ -4,14 +4,14 @@ import { getAllPostsForPanel } from "@/lib/blog";
 import { BlogManager } from "@/components/panel/blog-manager";
 
 async function BlogPanelContent() {
-  await requireRole(["propietario"]);
+  await requireRole(["propietario", "marketing"]);
   const allPosts = await getAllPostsForPanel();
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-brand-deep">
-          Blog del Hostal (Solo propietario)
+          Blog y Guía de Chepén
         </h1>
         <p className="text-sm text-text-secondary">
           Crea, edita, publica o despublica artículos informativos sobre Chepén

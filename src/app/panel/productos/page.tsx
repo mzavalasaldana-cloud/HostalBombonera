@@ -4,7 +4,7 @@ import { getAllProductsForPanel } from "@/lib/store";
 import { ProductsManager } from "@/components/panel/products-manager";
 
 async function ProductosPanelContent() {
-  const session = await requireRole(["propietario", "recepcion"]);
+  const session = await requireRole(["propietario", "recepcion", "marketing"]);
   const { categories, products } = await getAllProductsForPanel();
 
   return (
@@ -22,7 +22,9 @@ async function ProductosPanelContent() {
       <ProductsManager
         categories={categories}
         initialProducts={products}
-        canEditCatalog={session.role === "propietario"}
+        canEditCatalog={
+          session.role === "propietario" || session.role === "marketing"
+        }
       />
     </div>
   );

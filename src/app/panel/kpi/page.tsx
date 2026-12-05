@@ -14,6 +14,10 @@ import {
   getKpiDashboardData,
   type TrafficLightColor,
 } from "@/lib/kpi";
+import {
+  getAcquisitionAndCesReport,
+  type AttributionModel,
+} from "@/lib/attribution";
 import { formatMoney, formatPercentPe } from "@/lib/money";
 import { KpiCharts } from "@/components/panel/kpi-charts";
 
@@ -122,7 +126,7 @@ function KpiCard({
 async function KpiDashboardContent({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; attr?: string }>;
 }) {
   await requireRole(["propietario"]);
 
@@ -134,8 +138,12 @@ async function KpiDashboardContent({
     (params.from ? parseLimaDateInput(params.from) : null) ?? defaults.from;
   const parsedTo = params.to ? parseLimaDateInput(params.to) : null;
   const to = parsedTo && parsedTo >= from ? parsedTo : defaults.to >= from ? defaults.to : from;
+  const attrModel: AttributionModel = params.attr === "first" ? "first" : "last";
 
-  const data = await getKpiDashboardData({ from, to });
+  const [data, acquisition] = await Promise.all([
+    getKpiDashboardData({ from, to }),
+    getAcquisitionAndCesReport(from, to, attrModel),
+  ]);
   const { current, previous, goals, crm } = data;
 
   const last30From = addDaysISO(today, -29);
@@ -501,6 +509,82 @@ async function KpiDashboardContent({
         ) : null}
       </section>
 
+      {/* Adquisición (Atribución primer vs último contacto) y CES */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-brand-deep">
+              Adquisición (Fuente / Medio / Campaña)
+            </h2>
+            <p className="text-xs text-text-secondary">
+              Facilidad de reserva promedio (CES):{" "}
+              <strong>
+                {acquisition.cesAverage !== null
+                  ? `${acquisition.cesAverage.toFixed(1)} / 5 (${acquisition.cesCount} resp.)`
+                  : "Sin respuestas aún"}
+              </strong>
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-border-subtle bg-surface p-0.5 text-xs font-semibold">
+            <Link
+              href={`/panel/kpi?from=${from}&to=${to}&attr=last`}
+              className={`rounded-md px-3 py-1.5 ${
+                attrModel === "last"
+                  ? "bg-brand-action text-white"
+                  : "text-text-secondary hover:text-brand-deep"
+              }`}
+            >
+              Último contacto
+            </Link>
+            <Link
+              href={`/panel/kpi?from=${from}&to=${to}&attr=first`}
+              className={`rounded-md px-3 py-1.5 ${
+                attrModel === "first"
+                  ? "bg-brand-action text-white"
+                  : "text-text-secondary hover:text-brand-deep"
+              }`}
+            >
+              Primer contacto (30d)
+            </Link>
+          </div>
+        </div>
+
+        {acquisition.rows.length === 0 ? (
+          <p className="mt-3 text-sm text-text-secondary">
+            Sin eventos UTM en este periodo.
+          </p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-border-subtle uppercase text-text-secondary">
+                  <th className="py-2 pr-3">Fuente</th>
+                  <th className="py-2 pr-3">Medio</th>
+                  <th className="py-2 pr-3">Campaña</th>
+                  <th className="py-2 pr-3">Búsquedas</th>
+                  <th className="py-2 pr-3">Reservas</th>
+                  <th className="py-2 text-right">Ingresos</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {acquisition.rows.map((r) => (
+                  <tr key={r.key}>
+                    <td className="py-2 pr-3 font-semibold">{r.source}</td>
+                    <td className="py-2 pr-3">{r.medium}</td>
+                    <td className="py-2 pr-3 font-mono">{r.campaign}</td>
+                    <td className="py-2 pr-3">{r.searches}</td>
+                    <td className="py-2 pr-3 font-semibold">{r.bookings}</td>
+                    <td className="py-2 text-right font-semibold text-brand-action">
+                      {formatMoney(r.revenue)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       {/* Tabla de desglose por canal */}
       <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
         <h2 className="text-base font-bold text-brand-deep">
@@ -548,7 +632,7 @@ async function KpiDashboardContent({
 export default function KpiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; attr?: string }>;
 }) {
   return (
     <Suspense

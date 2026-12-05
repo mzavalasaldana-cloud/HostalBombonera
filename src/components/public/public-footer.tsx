@@ -78,6 +78,11 @@ export async function PublicFooter() {
                 {tNav("myBooking")}
               </Link>
             </li>
+            <li>
+              <Link href="/regala-una-noche" className="hover:underline">
+                {isEn ? "Gift a night" : "Regala una noche"}
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -99,6 +104,11 @@ export async function PublicFooter() {
             <li>
               <Link href="/legal/cookies" className="hover:underline">
                 Cookies
+              </Link>
+            </li>
+            <li>
+              <Link href="/legal/cancelacion-y-reembolsos" className="hover:underline">
+                {isEn ? "Cancellation & refunds" : "Cancelación y reembolsos"}
               </Link>
             </li>
             <li>
@@ -143,8 +153,13 @@ export async function PublicFooter() {
       </div>
 
       <div className="border-t border-white/15 px-4 py-4 text-center text-xs text-surface/90">
-        © 2026 {info.name} · RUC {info.ruc} (de ejemplo) · {info.email} (de
-        ejemplo) · Chepén, La Libertad, Perú.
+        <p className="font-semibold text-white">
+          {isEn ? "Seller:" : "Quién vende:"} {info.name} (Razón social de ejemplo)
+        </p>
+        <p className="mt-0.5">
+          RUC {info.ruc} (de ejemplo) · {info.address} · Tel. {info.phoneDisplay}{" "}
+          · {info.email} (de ejemplo) · Chepén, La Libertad, Perú.
+        </p>
       </div>
     </footer>
   );

@@ -43,6 +43,7 @@ export async function saveProductAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "marketing",
     ]);
 
     const id = String(formData.get("id") ?? "").trim();

@@ -13,6 +13,7 @@ import {
 import { PublicShell } from "@/components/public/public-shell";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
 import { ConfirmationTracker } from "@/components/public/confirmation-tracker";
+import { CesWidget } from "@/components/public/ces-widget";
 import { db } from "@/lib/db";
 import {
   guests,
@@ -64,6 +65,7 @@ async function ConfirmationQueryContent({
       paymentReported: reservations.paymentReported,
       paymentObservation: reservations.paymentObservation,
       invoiceType: reservations.invoiceType,
+      cesScore: reservations.cesScore,
       checkIn: reservations.checkIn,
       checkOut: reservations.checkOut,
       nights: reservations.nights,
@@ -338,6 +340,11 @@ async function ConfirmationQueryContent({
             </button>
           )}
         </div>
+
+        <CesWidget
+          code={row.code}
+          alreadySubmitted={typeof row.cesScore === "number"}
+        />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a

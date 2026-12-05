@@ -24,10 +24,12 @@ export function StoreCatalog({
   categories,
   products,
   whatsappNumber,
+  initialRoomNumber,
 }: {
   categories: PublicCategoryItem[];
   products: PublicProductItem[];
   whatsappNumber: string;
+  initialRoomNumber?: string;
 }) {
   const locale = useLocale() === "en" ? "en" : "es";
   const isEn = locale === "en";
@@ -50,7 +52,9 @@ export function StoreCatalog({
   const [cart, setCart] = useState<Record<string, number>>({});
   const [resCode, setResCode] = useState("");
   const [phoneLast4, setPhoneLast4] = useState("");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(
+    initialRoomNumber ? `Hab. ${initialRoomNumber}` : ""
+  );
   const [feedback, setFeedback] = useState<{
     ok: boolean;
     message: string;
@@ -433,6 +437,13 @@ export function StoreCatalog({
           ) : null}
 
           <form onSubmit={handleRoomOrder} className="space-y-3">
+            {initialRoomNumber ? (
+              <div className="rounded-lg border border-brand-light bg-surface px-3 py-2 text-xs font-bold text-brand-deep">
+                {isEn
+                  ? `Pre-selected room: Room ${initialRoomNumber}`
+                  : `Habitación precargada: Hab. ${initialRoomNumber}`}
+              </div>
+            ) : null}
             <p className="text-[11px] text-text-secondary">
               {t("roomChargeHint")}
             </p>

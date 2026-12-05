@@ -12,6 +12,7 @@ import { releaseExpiredHolds } from "@/lib/availability";
 import { addDaysISO, formatDateLima, todayLimaISO } from "@/lib/dates";
 import { normalizePhoneE164 } from "@/lib/guests";
 import { purgeExpiredProofFiles } from "@/lib/payment-proofs";
+import { publishDueScheduledContent } from "@/lib/marketing";
 import {
   getWhatsAppConfig,
   sendWhatsAppText,
@@ -165,6 +166,7 @@ export async function runDailyCronJob(
   }
 
   const purgedProofFiles = await purgeExpiredProofFiles(90, database);
+  const scheduledEditorial = await publishDueScheduledContent(database);
 
   await database.insert(auditLog).values({
     userId: null,
@@ -176,6 +178,7 @@ export async function runDailyCronJob(
       arrivalReminders,
       reviewRequests,
       purgedProofFiles,
+      scheduledEditorial,
       sendLive,
       templates: [
         WHATSAPP_TEMPLATES.RECORDATORIO_RESERVA,

@@ -64,7 +64,7 @@ function renderInEn(node: React.ReactNode): string {
         locale: "en",
         messages: enMessages,
         timeZone: "America/Lima",
-      } as React.ComponentProps<typeof NextIntlClientProvider>,
+      } as unknown as React.ComponentProps<typeof NextIntlClientProvider>,
       node
     )
   );

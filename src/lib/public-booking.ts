@@ -1,10 +1,13 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { fromZonedTime } from "date-fns-tz";
 import { db, type Database } from "@/lib/db";
 import {
   auditLog,
   consents,
+  giftVouchers,
   guests,
+  packages,
+  promoCodes,
   reservations,
   rooms,
   roomTypes,
@@ -14,11 +17,13 @@ import {
   createReservationWithAssignment,
   getAvailabilityByRoomType,
 } from "@/lib/availability";
-import { addDaysISO, diffNights, LIMA_TIMEZONE } from "@/lib/dates";
+import { addDaysISO, diffNights, LIMA_TIMEZONE, todayLimaISO } from "@/lib/dates";
 import { isValidPhoneE164, normalizePhoneE164 } from "@/lib/guests";
 import { matchesPhoneLast4 } from "@/lib/booking-access";
+import { validatePromoCodeFromDb } from "@/lib/marketing";
+import { roundMoney, toNumber } from "@/lib/money";
 import { ReservationRuleError, validateRuc } from "@/lib/reservations";
-import type { UtmParams } from "@/lib/utm";
+import type { AbVariant, UtmParams } from "@/lib/utm";
 
 export interface DateSuggestion {
   checkIn: string;
@@ -87,6 +92,11 @@ export interface CreateWebHoldInput {
   acceptPrivacy: boolean;
   acceptPromotions: boolean;
   utm: UtmParams;
+  firstUtm?: UtmParams | null;
+  abVariant?: AbVariant | null;
+  promoCode?: string | null;
+  packageId?: string | null;
+  giftVoucherCode?: string | null;
 }
 
 /**
@@ -218,12 +228,105 @@ export async function createWebReservationHold(
       throw err;
     }
 
+    let finalTotal = toNumber(createdResult.reservation.total);
+    let appliedPromoId: string | null = null;
+    let appliedPromoCode: string | null = null;
+    let discountAmount = 0;
+    let appliedPackageId: string | null = null;
+    let appliedVoucherId: string | null = null;
+
+    if (input.packageId) {
+      const [pkg] = await tx
+        .select()
+        .from(packages)
+        .where(
+          and(
+            eq(packages.id, input.packageId),
+            eq(packages.active, true)
+          )
+        )
+        .limit(1);
+      if (pkg && pkg.roomTypeId === input.roomTypeId) {
+        finalTotal = roundMoney(toNumber(pkg.packagePrice));
+        appliedPackageId = pkg.id;
+      }
+    }
+
+    if (input.promoCode && input.promoCode.trim()) {
+      const promoCheck = await validatePromoCodeFromDb(
+        input.promoCode,
+        finalTotal,
+        txDb
+      );
+      if (!promoCheck.ok) {
+        throw new ReservationRuleError("VALIDATION_ERROR", promoCheck.reason);
+      }
+      appliedPromoId = promoCheck.promoCodeId;
+      appliedPromoCode = promoCheck.code;
+      discountAmount = promoCheck.discount;
+      finalTotal = promoCheck.finalAmount;
+
+      await tx
+        .update(promoCodes)
+        .set({ usesCount: sql`${promoCodes.usesCount} + 1` })
+        .where(eq(promoCodes.id, promoCheck.promoCodeId));
+    }
+
+    if (input.giftVoucherCode && input.giftVoucherCode.trim()) {
+      const vCode = input.giftVoucherCode.trim().toUpperCase();
+      const today = todayLimaISO();
+      const [voucher] = await tx
+        .select()
+        .from(giftVouchers)
+        .where(eq(giftVouchers.code, vCode))
+        .limit(1);
+      if (!voucher || voucher.status !== "activo" || voucher.expiresAt < today) {
+        throw new ReservationRuleError(
+          "VALIDATION_ERROR",
+          "El vale de regalo no es válido, está vencido o ya fue canjeado."
+        );
+      }
+      const voucherCredit = Math.min(finalTotal, roundMoney(toNumber(voucher.amount)));
+      discountAmount = roundMoney(discountAmount + voucherCredit);
+      finalTotal = roundMoney(Math.max(0, finalTotal - voucherCredit));
+      appliedVoucherId = voucher.id;
+
+      await tx
+        .update(giftVouchers)
+        .set({
+          status: "canjeado",
+          redeemedReservationId: createdResult.reservation.id,
+          redeemedAt: new Date(),
+        })
+        .where(eq(giftVouchers.id, voucher.id));
+    }
+
+    const updatedDeposit =
+      finalTotal < toNumber(createdResult.reservation.deposit)
+        ? finalTotal
+        : toNumber(createdResult.reservation.deposit);
+
     const [updatedReservation] = await tx
       .update(reservations)
       .set({
+        total: finalTotal.toFixed(2),
+        deposit: updatedDeposit.toFixed(2),
         utmSource: input.utm.utmSource,
         utmMedium: input.utm.utmMedium,
         utmCampaign: input.utm.utmCampaign,
+        firstUtmJson: input.firstUtm
+          ? {
+              source: input.firstUtm.utmSource,
+              medium: input.firstUtm.utmMedium,
+              campaign: input.firstUtm.utmCampaign,
+            }
+          : null,
+        abVariant: input.abVariant ?? null,
+        promoCodeId: appliedPromoId,
+        promoCode: appliedPromoCode,
+        discountAmount: discountAmount.toFixed(2),
+        packageId: appliedPackageId,
+        giftVoucherId: appliedVoucherId,
         invoiceType: input.invoiceType,
         invoiceDni:
           input.invoiceType === "boleta" ? input.invoiceDni?.trim() || null : null,

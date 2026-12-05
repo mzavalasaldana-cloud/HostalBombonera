@@ -4,7 +4,7 @@ import { getAllPromotionsForPanel } from "@/lib/promotions";
 import { PromotionsManager } from "@/components/panel/promotions-manager";
 
 async function PromosPanelContent() {
-  await requireRole(["propietario"]);
+  await requireRole(["propietario", "marketing"]);
   const promos = await getAllPromotionsForPanel();
 
   return (

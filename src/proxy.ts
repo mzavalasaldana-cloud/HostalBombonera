@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth-token";
+import { canAccessPanelRoute } from "@/lib/permissions";
 import {
+  AB_VARIANT_COOKIE_NAME,
   extractUtmFromSearchParams,
+  FIRST_UTM_COOKIE_NAME,
+  normalizeAbVariant,
+  pickRandomAbVariant,
   serializeUtmCookie,
   UTM_COOKIE_NAME,
 } from "@/lib/utm";
-
-const OWNER_ONLY_PREFIXES = [
-  "/panel/kpi",
-  "/panel/ajustes",
-  "/panel/huespedes/duplicados",
-];
 
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -27,10 +26,7 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(loginUrl);
       }
 
-      const isOwnerOnly = OWNER_ONLY_PREFIXES.some(
-        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-      );
-      if (isOwnerOnly && session.role !== "propietario") {
+      if (!canAccessPanelRoute(session.role, pathname)) {
         const panelUrl = new URL("/panel", request.url);
         panelUrl.searchParams.set("error", "sin_permiso");
         return NextResponse.redirect(panelUrl);
@@ -78,11 +74,33 @@ export async function proxy(request: NextRequest) {
 
   const utm = extractUtmFromSearchParams(searchParams);
   if (utm) {
-    response.cookies.set(UTM_COOKIE_NAME, serializeUtmCookie(utm), {
+    const serializedUtm = serializeUtmCookie(utm);
+    response.cookies.set(UTM_COOKIE_NAME, serializedUtm, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
+    });
+    if (!request.cookies.get(FIRST_UTM_COOKIE_NAME)?.value) {
+      response.cookies.set(FIRST_UTM_COOKIE_NAME, serializedUtm, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+  }
+
+  const existingAb = normalizeAbVariant(
+    request.cookies.get(AB_VARIANT_COOKIE_NAME)?.value
+  );
+  if (!existingAb) {
+    response.cookies.set(AB_VARIANT_COOKIE_NAME, pickRandomAbVariant(), {
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
     });
   }
 

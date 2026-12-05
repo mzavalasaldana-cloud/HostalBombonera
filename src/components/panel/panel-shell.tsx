@@ -20,6 +20,14 @@ import {
   BookText,
   Megaphone,
   BadgeCheck,
+  Gift,
+  Globe,
+  Link2,
+  Package,
+  Send,
+  ShieldAlert,
+  Tag,
+  UserX,
   LogOut,
   Menu,
   X,
@@ -49,13 +57,21 @@ interface NavItem {
     | "promociones"
     | "blog"
     | "resenas"
+    | "reputacion"
+    | "landings"
+    | "codigos"
+    | "utm"
+    | "paquetes"
+    | "vales"
+    | "abandonadas"
+    | "mensajes"
     | "kpi"
     | "ajustes";
   roles: readonly UserRole[];
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Hoy", href: "/panel", iconName: "hoy", roles: ["propietario", "recepcion"] },
+  { label: "Hoy", href: "/panel", iconName: "hoy", roles: ["propietario", "recepcion", "marketing"] },
   {
     label: "Calendario",
     href: "/panel/calendario",
@@ -102,6 +118,12 @@ const NAV_ITEMS: readonly NavItem[] = [
     label: "Productos",
     href: "/panel/productos",
     iconName: "productos",
+    roles: ["propietario", "recepcion", "marketing"],
+  },
+  {
+    label: "Mensajes del día",
+    href: "/panel/mensajes-del-dia",
+    iconName: "mensajes",
     roles: ["propietario", "recepcion"],
   },
   {
@@ -120,19 +142,61 @@ const NAV_ITEMS: readonly NavItem[] = [
     label: "Reseñas",
     href: "/panel/resenas",
     iconName: "resenas",
-    roles: ["propietario", "recepcion"],
+    roles: ["propietario", "recepcion", "marketing"],
+  },
+  {
+    label: "Reputación",
+    href: "/panel/reputacion",
+    iconName: "reputacion",
+    roles: ["propietario", "recepcion", "marketing"],
   },
   {
     label: "Promociones",
     href: "/panel/promociones",
     iconName: "promociones",
-    roles: ["propietario"],
+    roles: ["propietario", "marketing"],
   },
   {
     label: "Blog",
     href: "/panel/blog",
     iconName: "blog",
-    roles: ["propietario"],
+    roles: ["propietario", "marketing"],
+  },
+  {
+    label: "Landings SEO",
+    href: "/panel/landings",
+    iconName: "landings",
+    roles: ["propietario", "marketing"],
+  },
+  {
+    label: "Códigos promo",
+    href: "/panel/codigos",
+    iconName: "codigos",
+    roles: ["propietario", "marketing"],
+  },
+  {
+    label: "Enlaces UTM",
+    href: "/panel/utm",
+    iconName: "utm",
+    roles: ["propietario", "marketing"],
+  },
+  {
+    label: "Paquetes",
+    href: "/panel/paquetes",
+    iconName: "paquetes",
+    roles: ["propietario", "marketing"],
+  },
+  {
+    label: "Vales regalo",
+    href: "/panel/vales",
+    iconName: "vales",
+    roles: ["propietario", "recepcion", "marketing"],
+  },
+  {
+    label: "Abandonadas",
+    href: "/panel/abandonadas",
+    iconName: "abandonadas",
+    roles: ["propietario", "marketing"],
   },
   {
     label: "KPI",
@@ -190,6 +254,22 @@ function NavIcon({
       return <FileText className={cls} />;
     case "resenas":
       return <MessageSquareQuote className={cls} />;
+    case "reputacion":
+      return <ShieldAlert className={cls} />;
+    case "landings":
+      return <Globe className={cls} />;
+    case "codigos":
+      return <Tag className={cls} />;
+    case "utm":
+      return <Link2 className={cls} />;
+    case "paquetes":
+      return <Package className={cls} />;
+    case "vales":
+      return <Gift className={cls} />;
+    case "abandonadas":
+      return <UserX className={cls} />;
+    case "mensajes":
+      return <Send className={cls} />;
     case "kpi":
       return <BarChart3 className={cls} />;
     case "ajustes":
@@ -212,7 +292,11 @@ export function PanelShell({
   );
 
   const roleLabel =
-    session.role === "propietario" ? "Propietario" : "Recepción";
+    session.role === "propietario"
+      ? "Propietario"
+      : session.role === "marketing"
+        ? "Marketing"
+        : "Recepción";
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-brand-deep text-surface">

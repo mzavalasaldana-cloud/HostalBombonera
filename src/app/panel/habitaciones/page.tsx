@@ -56,12 +56,20 @@ async function HabitacionesContent({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-brand-deep">Habitaciones</h1>
-        <p className="text-sm text-text-secondary">
-          12 habitaciones en 3 pisos · Cambia rápidamente entre limpieza,
-          disponible y mantenimiento.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-brand-deep">Habitaciones</h1>
+          <p className="text-sm text-text-secondary">
+            12 habitaciones en 3 pisos · Cambia rápidamente entre limpieza,
+            disponible y mantenimiento.
+          </p>
+        </div>
+        <Link
+          href="/panel/habitaciones/qr"
+          className="inline-flex min-h-[42px] items-center rounded-lg border border-brand-action bg-white px-4 py-2 text-xs font-semibold text-brand-action hover:bg-surface"
+        >
+          Imprimir QRs de habitaciones
+        </Link>
       </div>
 
       {params.ok === "1" ? (

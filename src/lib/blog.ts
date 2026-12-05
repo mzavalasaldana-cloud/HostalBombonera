@@ -16,6 +16,10 @@ export interface PublicBlogPost {
   content: string;
   contentEn?: string | null;
   image: string;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  editorialStatus?: "borrador" | "en_revision" | "publicado";
+  scheduledAt?: string | null;
   published: boolean;
   publishedAt: string | null;
   createdAt: string;
@@ -59,6 +63,10 @@ function mapPostRow(row: typeof posts.$inferSelect): PublicBlogPost {
     content: row.content,
     contentEn: row.contentEn,
     image: row.image || "/fotos/hero-hostal.jpg",
+    metaTitle: row.metaTitle,
+    metaDescription: row.metaDescription,
+    editorialStatus: row.editorialStatus,
+    scheduledAt: row.scheduledAt ? row.scheduledAt.toISOString() : null,
     published: row.published,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),

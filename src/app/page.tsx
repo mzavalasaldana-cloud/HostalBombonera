@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -30,6 +31,8 @@ import {
 import { getActivePromotions } from "@/lib/promotions";
 import { computeReviewSummary, getApprovedReviews } from "@/lib/reviews";
 import { getCurrentLocale } from "@/lib/i18n-helpers";
+import { getLandingBySlug, pickAbHeadline } from "@/lib/marketing";
+import { AB_VARIANT_COOKIE_NAME, normalizeAbVariant } from "@/lib/utm";
 import { formatMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,18 +56,32 @@ async function DynamicHero({
 }: {
   searchParams: Promise<{ utm_campaign?: string }>;
 }) {
-  const [params, { info, minPrice }, live, variants, locale] = await Promise.all([
-    searchParams,
-    getPublicHostelData(),
-    getLiveHomeAvailability(),
-    getCampaignVariants(),
-    getCurrentLocale(),
-  ]);
+  const [params, { info, minPrice }, live, variants, locale, cookieStore, homeLanding] =
+    await Promise.all([
+      searchParams,
+      getPublicHostelData(),
+      getLiveHomeAvailability(),
+      getCampaignVariants(),
+      getCurrentLocale(),
+      cookies(),
+      getLandingBySlug("hospedaje-en-chepen"),
+    ]);
   const isEn = locale === "en";
+  const abVariant =
+    normalizeAbVariant(cookieStore.get(AB_VARIANT_COOKIE_NAME)?.value) ?? "A";
 
   const campaignKey = (params.utm_campaign ?? "").trim().toLowerCase();
   const variant = campaignKey ? variants[campaignKey] : undefined;
-  const heroTitle = variant?.title || info.name;
+  const heroTitle =
+    variant?.title ||
+    (isEn
+      ? info.name
+      : pickAbHeadline(
+          abVariant,
+          info.name,
+          homeLanding?.abHeadlineA ?? info.name,
+          homeLanding?.abHeadlineB ?? "Hostal La Bombonera — Reserva directo en Chepén"
+        ));
   const heroSubtitle =
     variant?.subtitle ||
     (isEn ? "“Your rest, in downtown Chepén”" : `“${info.slogan}”`);

@@ -20,7 +20,14 @@ export const metadata: Metadata = {
   },
 };
 
-async function BarYTiendaContent() {
+async function BarYTiendaContent({
+  searchParams,
+}: {
+  searchParams?: Promise<{ hab?: string }>;
+}) {
+  const sp = searchParams ? await searchParams : {};
+  const rawHab = (sp.hab ?? "").trim().replace(/[^a-zA-Z0-9-]/g, "").slice(0, 10);
+
   const [{ categories, products, schedule }, hostelData, t] = await Promise.all([
     getPublicStoreData(),
     getPublicHostelData(),
@@ -91,17 +98,22 @@ async function BarYTiendaContent() {
           categories={categories}
           products={products}
           whatsappNumber={hostelData.info.whatsappNumber}
+          initialRoomNumber={rawHab || undefined}
         />
       </section>
     </>
   );
 }
 
-export default function BarYTiendaPage() {
+export default function BarYTiendaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ hab?: string }>;
+}) {
   return (
     <PublicShell>
       <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10" />}>
-        <BarYTiendaContent />
+        <BarYTiendaContent searchParams={searchParams} />
       </Suspense>
     </PublicShell>
   );

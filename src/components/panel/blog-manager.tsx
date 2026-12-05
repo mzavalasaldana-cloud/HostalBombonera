@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { PublicBlogPost } from "@/lib/blog";
+import { SeoPreviewFields } from "@/components/panel/seo-preview-fields";
 import {
   deleteBlogPostAction,
   saveBlogPostAction,
@@ -217,6 +218,15 @@ export function BlogManager({ initialPosts }: { initialPosts: PublicBlogPost[] }
               className="w-full rounded-lg border border-border-subtle bg-white p-3 text-sm text-text-primary outline-none focus:border-brand-action"
             />
           </div>
+
+          <SeoPreviewFields
+            defaultMetaTitle={editing?.metaTitle}
+            defaultMetaDescription={editing?.metaDescription}
+            defaultStatus={editing?.editorialStatus ?? (editing?.published ? "publicado" : "borrador")}
+            defaultScheduledAt={editing?.scheduledAt}
+            previewSlug={`blog/${editing?.slug ?? "mi-articulo"}`}
+            fallbackTitle={editing?.title ?? "Guía de Chepén | Hostal La Bombonera"}
+          />
 
           <button
             type="submit"

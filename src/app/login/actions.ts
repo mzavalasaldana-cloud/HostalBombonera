@@ -18,7 +18,7 @@ import {
 const loginSchema = z.object({
   email: z.string().trim().email("Ingresa un correo electrónico válido."),
   password: z.string().min(1, "Ingresa tu contraseña."),
-  expectedAccess: z.enum(["recepcion", "administracion"]).optional(),
+  expectedAccess: z.enum(["recepcion", "administracion", "marketing"]).optional(),
   totpCode: z.string().optional(),
   next: z.string().optional(),
 });
@@ -101,7 +101,12 @@ export async function loginAction(
 
   if (parsed.data.expectedAccess === "recepcion" && user.role !== "recepcion") {
     return {
-      error: "Esta cuenta es de Administración. Elige la opción correcta.",
+      error: `Esta cuenta es de ${user.role === "marketing" ? "Marketing" : "Administración"}. Elige la opción correcta.`,
+    };
+  }
+  if (parsed.data.expectedAccess === "marketing" && user.role !== "marketing") {
+    return {
+      error: `Esta cuenta es de ${user.role === "recepcion" ? "Recepción" : "Administración"}. Elige la opción correcta.`,
     };
   }
   if (
@@ -109,7 +114,7 @@ export async function loginAction(
     user.role !== "propietario"
   ) {
     return {
-      error: "Esta cuenta es de Recepción. Elige la opción correcta.",
+      error: `Esta cuenta es de ${user.role === "marketing" ? "Marketing" : "Recepción"}. Elige la opción correcta.`,
     };
   }
 
