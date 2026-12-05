@@ -155,3 +155,66 @@ export async function updateCampaignVariantsAction(
     return { ok: false, message: "No se pudieron guardar las campañas." };
   }
 }
+
+export async function updatePaymentSettingsAction(
+  _prev: ExtraSettingsResult,
+  formData: FormData
+): Promise<ExtraSettingsResult> {
+  try {
+    const session = assertAuthorizedSession(await getSession(), [
+      "propietario",
+    ]);
+
+    const cancellationPolicy = String(
+      formData.get("cancellationPolicy") ?? ""
+    ).trim();
+    const unpaidCutoffTime = String(
+      formData.get("unpaidCutoffTime") ?? "18:00"
+    ).trim();
+    const ownerWhatsapp = String(formData.get("ownerWhatsapp") ?? "").trim();
+    const depositNights = Math.max(
+      1,
+      Number.parseInt(String(formData.get("depositNights") ?? "1"), 10) || 1
+    );
+
+    if (cancellationPolicy.length < 5) {
+      return {
+        ok: false,
+        message: "Ingresa el texto de política de cancelación.",
+      };
+    }
+
+    const payload = {
+      cancellationPolicy,
+      unpaidCutoffTime,
+      ownerWhatsapp,
+      depositNights,
+    };
+
+    await db
+      .insert(settings)
+      .values({ key: "payment_settings", value: payload })
+      .onConflictDoUpdate({
+        target: settings.key,
+        set: { value: payload },
+      });
+
+    await db.insert(auditLog).values({
+      userId: session.userId,
+      action: "actualizar_ajustes_pagos",
+      entity: "settings",
+      entityId: "payment_settings",
+      detail: { unpaidCutoffTime, depositNights, hasOwnerWa: Boolean(ownerWhatsapp) },
+    });
+
+    revalidatePath("/reservar");
+    revalidatePath("/panel/pagos-por-verificar");
+    revalidatePath("/panel/ajustes");
+    return { ok: true, message: "Ajustes de pagos actualizados." };
+  } catch (err) {
+    if (err instanceof PermissionError) {
+      return { ok: false, message: err.message };
+    }
+    return { ok: false, message: "No se pudieron guardar los ajustes de pagos." };
+  }
+}

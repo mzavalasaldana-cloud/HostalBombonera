@@ -1,9 +1,17 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { BookText, MapPin, Phone } from "lucide-react";
 import { getPublicHostelData } from "@/lib/public-data";
+import { getCurrentLocale } from "@/lib/i18n-helpers";
+import { LanguageSwitcher } from "./language-switcher";
 
 export async function PublicFooter() {
-  const { info } = await getPublicHostelData();
+  const [{ info }, tNav, locale] = await Promise.all([
+    getPublicHostelData(),
+    getTranslations("nav"),
+    getCurrentLocale(),
+  ]);
+  const isEn = locale === "en";
 
   return (
     <footer className="mt-auto border-t border-border-subtle bg-brand-deep text-surface">
@@ -19,48 +27,50 @@ export async function PublicFooter() {
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-xs text-surface/90">
             <Phone className="h-4 w-4 shrink-0 text-brand-light" />
-            <span>{info.phoneDisplay} · Recepción 24 h</span>
+            <span>
+              {info.phoneDisplay} · {isEn ? "24h Reception" : "Recepción 24 h"}
+            </span>
           </p>
         </div>
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
-            Explorar
+            {isEn ? "Explore" : "Explorar"}
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
               <Link href="/habitaciones" className="hover:underline">
-                Habitaciones y tarifas
+                {tNav("rooms")}
               </Link>
             </li>
             <li>
               <Link href="/servicios" className="hover:underline">
-                Servicios incluidos
+                {tNav("services")}
               </Link>
             </li>
             <li>
               <Link href="/bar-y-tienda" className="hover:underline">
-                Bar y tienda
+                {tNav("store")}
               </Link>
             </li>
             <li>
               <Link href="/ubicacion" className="hover:underline">
-                Cómo llegar
+                {tNav("location")}
               </Link>
             </li>
             <li>
               <Link href="/blog" className="hover:underline">
-                Guía de Chepén
+                {tNav("guide")}
               </Link>
             </li>
             <li>
               <Link href="/resenas" className="hover:underline">
-                Reseñas de huéspedes
+                {tNav("reviews")}
               </Link>
             </li>
             <li>
               <Link href="/preguntas-frecuentes" className="hover:underline">
-                Preguntas frecuentes
+                {tNav("faq")}
               </Link>
             </li>
           </ul>
@@ -68,17 +78,17 @@ export async function PublicFooter() {
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
-            Legal y consumidor
+            {isEn ? "Legal & Consumer" : "Legal y consumidor"}
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
               <Link href="/legal/terminos" className="hover:underline">
-                Términos de reserva
+                {isEn ? "Booking terms" : "Términos de reserva"}
               </Link>
             </li>
             <li>
               <Link href="/legal/privacidad" className="hover:underline">
-                Privacidad
+                {isEn ? "Privacy" : "Privacidad"}
               </Link>
             </li>
             <li>
@@ -92,7 +102,7 @@ export async function PublicFooter() {
                 className="inline-flex items-center gap-1.5 font-semibold text-brand-light hover:underline"
               >
                 <BookText className="h-4 w-4" />
-                Libro de Reclamaciones
+                {isEn ? "Complaints Book" : "Libro de Reclamaciones"}
               </Link>
             </li>
           </ul>
@@ -100,23 +110,28 @@ export async function PublicFooter() {
 
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-brand-light">
-            Reservas y gestión
+            {isEn ? "Bookings & Staff" : "Reservas y gestión"}
           </h3>
           <p className="mt-3 text-xs text-surface/90">
-            Emitimos boleta y factura electrónica. Proyecto académico (UNT).
+            {isEn
+              ? "Academic project (UNT). Simulated receipts only."
+              : "Emitimos boleta y factura electrónica. Proyecto académico (UNT)."}
           </p>
+          <div className="mt-3">
+            <LanguageSwitcher />
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/reservar"
               className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-light px-4 py-2 text-xs font-bold text-brand-deep hover:bg-brand-light/90"
             >
-              Reservar en línea
+              {isEn ? "Book online" : "Reservar en línea"}
             </Link>
             <Link
               href="/login"
               className="inline-flex min-h-[44px] items-center rounded-lg border border-white/30 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
             >
-              Acceso personal
+              {isEn ? "Staff login" : "Acceso personal"}
             </Link>
           </div>
         </div>

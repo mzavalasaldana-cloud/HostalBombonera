@@ -8,6 +8,7 @@ import type {
 
 export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
   pendiente_pago: "Pendiente pago",
+  pago_observado: "Pago observado",
   confirmada: "Confirmada",
   en_casa: "En casa",
   finalizada: "Finalizada",
@@ -17,6 +18,7 @@ export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
 
 export const RESERVATION_STATUS_BADGE: Record<ReservationStatus, string> = {
   pendiente_pago: "bg-amber-100 text-amber-900 border-amber-300",
+  pago_observado: "bg-red-100 text-red-900 border-red-300",
   confirmada: "bg-emerald-100 text-emerald-900 border-emerald-300",
   en_casa: "bg-brand-deep text-white border-brand-deep",
   finalizada: "bg-stone-200 text-stone-800 border-stone-300",

@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "rooms": "Habitaciones",
+    "services": "Servicios",
+    "store": "Bar y tienda",
+    "location": "Ubicación",
+    "guide": "Guía de Chepén",
+    "reviews": "Reseñas",
+    "book": "Reservar",
+    "faq": "Preguntas frecuentes"
+  },
+  "common": {
+    "spanishOnly": "Disponible solo en español",
+    "legalRefNote": "",
+    "bookNow": "Reservar ahora",
+    "viewDetails": "Ver detalles",
+    "from": "Desde",
+    "perNight": "/ noche",
+    "referentialImage": "Imagen referencial"
+  },
+  "home": {
+    "availableToday": "Hoy: {count} habitaciones disponibles desde {price}",
+    "remaining": "Quedan {count}",
+    "benefitsTitle": "Comodidad y seguridad en cada estancia",
+    "roomsTitle": "Nuestras habitaciones"
+  },
+  "booking": {
+    "title": "Reserva en línea",
+    "subtitle": "Disponibilidad real en el Hostal La Bombonera — Chepén.",
+    "step1": "1. Fechas y huéspedes",
+    "step2": "2. Habitación y resumen",
+    "step3": "3. Datos y consentimiento",
+    "step4": "4. Pago",
+    "checkIn": "Llegada",
+    "checkOut": "Salida",
+    "guests": "Huéspedes",
+    "search": "Ver disponibilidad",
+    "continueDraft": "Continuar tu reserva →"
+  },
+  "legal": {
+    "complaintsNote": ""
+  }
+}

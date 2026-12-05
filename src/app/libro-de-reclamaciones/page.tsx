@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/public/public-shell";
 import { ComplaintForm } from "@/components/public/complaint-form";
+import { ComplaintsTranslationNotice } from "@/components/public/legal-translation-notice";
 import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default async function LibroReclamacionesPage() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+        <ComplaintsTranslationNotice />
         <div>
           <h1 className="text-3xl font-bold text-brand-deep">
             Libro de Reclamaciones Virtual

@@ -29,6 +29,8 @@ const TABLES = [
   "stock_movements",
   "promotions",
   "booking_funnel_events",
+  "payment_proofs",
+  "invoices",
 ] as const;
 
 async function runBackup() {

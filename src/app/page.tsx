@@ -29,6 +29,7 @@ import {
 } from "@/lib/public-data";
 import { getActivePromotions } from "@/lib/promotions";
 import { computeReviewSummary, getApprovedReviews } from "@/lib/reviews";
+import { getCurrentLocale } from "@/lib/i18n-helpers";
 import { formatMoney } from "@/lib/money";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,17 +53,21 @@ async function DynamicHero({
 }: {
   searchParams: Promise<{ utm_campaign?: string }>;
 }) {
-  const [params, { info, minPrice }, live, variants] = await Promise.all([
+  const [params, { info, minPrice }, live, variants, locale] = await Promise.all([
     searchParams,
     getPublicHostelData(),
     getLiveHomeAvailability(),
     getCampaignVariants(),
+    getCurrentLocale(),
   ]);
+  const isEn = locale === "en";
 
   const campaignKey = (params.utm_campaign ?? "").trim().toLowerCase();
   const variant = campaignKey ? variants[campaignKey] : undefined;
   const heroTitle = variant?.title || info.name;
-  const heroSubtitle = variant?.subtitle || `“${info.slogan}”`;
+  const heroSubtitle =
+    variant?.subtitle ||
+    (isEn ? "“Your rest, in downtown Chepén”" : `“${info.slogan}”`);
   const heroImage = variant?.image || "/fotos/hero-hostal.jpg";
 
   return (
@@ -70,12 +75,13 @@ async function DynamicHero({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-deep">
-            {info.address} · Centro de Chepén
+            {info.address} · {isEn ? "Downtown Chepén" : "Centro de Chepén"}
           </span>
           {live.totalAvailableToday > 0 ? (
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-brand-light/70">
-              Hoy: {live.totalAvailableToday} habitaciones disponibles desde{" "}
-              {formatMoney(minPrice)}
+              {isEn
+                ? `Today: ${live.totalAvailableToday} rooms available from ${formatMoney(minPrice)}`
+                : `Hoy: ${live.totalAvailableToday} habitaciones disponibles desde ${formatMoney(minPrice)}`}
             </span>
           ) : null}
         </div>
@@ -84,10 +90,9 @@ async function DynamicHero({
         </h1>
         <p className="text-lg text-surface">{heroSubtitle}</p>
         <p className="text-sm leading-relaxed text-surface/90">
-          Habitaciones matrimoniales desde {formatMoney(minPrice)} la noche y
-          habitaciones dobles familiares, con cochera gratis, recepción 24 h,
-          Wi-Fi y streaming en tu habitación. Check-in {info.checkInTime} ·
-          Check-out {info.checkOutTime}.
+          {isEn
+            ? `Double and twin rooms from ${formatMoney(minPrice)} per night, with free private garage, 24h reception, Wi-Fi, and streaming TV. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`
+            : `Habitaciones matrimoniales desde ${formatMoney(minPrice)} la noche y habitaciones dobles familiares, con cochera gratis, recepción 24 h, Wi-Fi y streaming en tu habitación. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`}
         </p>
       </div>
 
@@ -107,20 +112,22 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ utm_campaign?: string }>;
 }) {
-  const [{ info, roomTypes, faq, minPrice }, live, activePromos, approvedReviews] =
+  const [{ info, roomTypes, faq, minPrice }, live, activePromos, approvedReviews, locale] =
     await Promise.all([
       getPublicHostelData(),
       getLiveHomeAvailability(),
       getActivePromotions(),
       getApprovedReviews(),
+      getCurrentLocale(),
     ]);
+  const isEn = locale === "en";
 
   const reviewSummary = computeReviewSummary(approvedReviews);
 
   return (
     <PublicShell>
       <LodgingJsonLd />
-      <PromoBanner promotions={activePromos} />
+      <PromoBanner promotions={activePromos} locale={locale} />
 
       {/* Hero + Buscador de fechas */}
       <section className="relative border-b border-border-subtle bg-brand-deep text-white">
@@ -161,7 +168,9 @@ export default async function HomePage({
       {/* 3 beneficios principales (SPEC §7) */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-center text-2xl font-bold text-brand-deep">
-          Comodidad y seguridad en cada estancia
+          {isEn
+            ? "Comfort and safety in every stay"
+            : "Comodidad y seguridad en cada estancia"}
         </h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-3">
           <article className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs">
@@ -169,11 +178,12 @@ export default async function HomePage({
               <Car className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-lg font-bold text-brand-deep">
-              Cochera gratis
+              {isEn ? "Free garage" : "Cochera gratis"}
             </h3>
             <p className="mt-1.5 text-sm text-text-primary">
-              Estacionamiento gratuito para huéspedes dentro del hostal, sin
-              costos ocultos.
+              {isEn
+                ? "Complimentary indoor parking for guests inside the property, no hidden fees."
+                : "Estacionamiento gratuito para huéspedes dentro del hostal, sin costos ocultos."}
             </p>
           </article>
 
@@ -182,11 +192,12 @@ export default async function HomePage({
               <Clock className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-lg font-bold text-brand-deep">
-              Recepción 24 h
+              {isEn ? "24h reception" : "Recepción 24 h"}
             </h3>
             <p className="mt-1.5 text-sm text-text-primary">
-              Atención continua día y noche, cámaras de seguridad y emisión de
-              boleta o factura electrónica.
+              {isEn
+                ? "Continuous day and night attention, security cameras, and receipt/invoice issuance."
+                : "Atención continua día y noche, cámaras de seguridad y emisión de boleta o factura electrónica."}
             </p>
           </article>
 
@@ -195,25 +206,28 @@ export default async function HomePage({
               <Tv className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-lg font-bold text-brand-deep">
-              Wi-Fi y Netflix
+              {isEn ? "Wi-Fi & Netflix" : "Wi-Fi y Netflix"}
             </h3>
             <p className="mt-1.5 text-sm text-text-primary">
-              Wi-Fi en todos los pisos, agua caliente y TV con Netflix, Disney
-              Plus y YouTube.
+              {isEn
+                ? "Wi-Fi on all floors, hot water 24/7, and TV with Netflix, Disney+, and YouTube."
+                : "Wi-Fi en todos los pisos, agua caliente y TV con Netflix, Disney Plus y YouTube."}
             </p>
           </article>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
-            <Wifi className="h-4 w-4 text-brand-action" /> Wi-Fi en 3 pisos
+            <Wifi className="h-4 w-4 text-brand-action" />{" "}
+            {isEn ? "Wi-Fi on 3 floors" : "Wi-Fi en 3 pisos"}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Droplets className="h-4 w-4 text-brand-action" /> Agua caliente 24 h
+            <Droplets className="h-4 w-4 text-brand-action" />{" "}
+            {isEn ? "24h hot water" : "Agua caliente 24 h"}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-brand-action" /> Cámaras de
-            seguridad
+            <ShieldCheck className="h-4 w-4 text-brand-action" />{" "}
+            {isEn ? "Security cameras" : "Cámaras de seguridad"}
           </span>
         </div>
       </section>
@@ -224,17 +238,19 @@ export default async function HomePage({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-brand-deep">
-                Nuestras habitaciones
+                {isEn ? "Our rooms" : "Nuestras habitaciones"}
               </h2>
               <p className="mt-1 text-sm text-text-secondary">
-                12 habitaciones distribuidas en 3 pisos con tarifa transparente.
+                {isEn
+                  ? "12 rooms across 3 floors with transparent rates."
+                  : "12 habitaciones distribuidas en 3 pisos con tarifa transparente."}
               </p>
             </div>
             <Link
               href="/habitaciones"
               className="inline-flex items-center gap-1 text-sm font-semibold text-brand-action hover:underline"
             >
-              Ver todas <ArrowRight className="h-4 w-4" />
+              {isEn ? "View all" : "Ver todas"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -258,9 +274,9 @@ export default async function HomePage({
                           {rt.name}
                         </h3>
                         <p className="text-sm font-bold text-brand-action">
-                          Desde {formatMoney(rt.basePrice)}{" "}
+                          {isEn ? "From" : "Desde"} {formatMoney(rt.basePrice)}{" "}
                           <span className="font-normal text-text-secondary">
-                            / noche
+                            {isEn ? "/ night" : "/ noche"}
                           </span>
                         </p>
                       </div>
@@ -268,10 +284,14 @@ export default async function HomePage({
                         {rt.description}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-text-secondary">
-                        <span>Capacidad máxima: {rt.capacity} persona(s)</span>
+                        <span>
+                          {isEn
+                            ? `Max capacity: ${rt.capacity} guest(s)`
+                            : `Capacidad máxima: ${rt.capacity} persona(s)`}
+                        </span>
                         {countToday > 0 && countToday <= 2 ? (
                           <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                            Quedan {countToday}
+                            {isEn ? `Only ${countToday} left` : `Quedan ${countToday}`}
                           </span>
                         ) : null}
                       </div>
@@ -282,13 +302,13 @@ export default async function HomePage({
                         href={`/habitaciones/${rt.slug}`}
                         className="inline-flex min-h-[44px] items-center rounded-lg border border-brand-action px-4 py-2 text-sm font-semibold text-brand-action hover:bg-brand-action hover:text-white"
                       >
-                        Ver detalles
+                        {isEn ? "View details" : "Ver detalles"}
                       </Link>
                       <Link
                         href="/reservar"
                         className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
                       >
-                        Reservar ahora
+                        {isEn ? "Book now" : "Reservar ahora"}
                       </Link>
                     </div>
                   </div>
@@ -310,14 +330,18 @@ export default async function HomePage({
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-brand-deep">
             <MapPin className="h-5 w-5 text-brand-action" />
-            Ubicación céntrica en Chepén
+            {isEn ? "Central location in Chepén" : "Ubicación céntrica en Chepén"}
           </h2>
           <p className="mt-1 text-sm text-text-primary">
             {info.address} — {info.reference}.
           </p>
           <div className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs">
             <iframe
-              title="Mapa de ubicación del Hostal La Bombonera en Chepén"
+              title={
+                isEn
+                  ? "Location map of Hostal La Bombonera in Chepén"
+                  : "Mapa de ubicación del Hostal La Bombonera en Chepén"
+              }
               src={GOOGLE_MAPS_EMBED_URL}
               className="h-64 w-full border-0"
               loading="lazy"
@@ -331,13 +355,13 @@ export default async function HomePage({
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center rounded-lg border border-brand-action px-4 py-2 text-sm font-semibold text-brand-action hover:bg-brand-action hover:text-white"
             >
-              Abrir en Google Maps
+              {isEn ? "Open in Google Maps" : "Abrir en Google Maps"}
             </a>
             <Link
               href="/ubicacion"
               className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-brand-action hover:underline"
             >
-              Indicaciones de llegada →
+              {isEn ? "Directions →" : "Indicaciones de llegada →"}
             </Link>
           </div>
         </div>
@@ -345,7 +369,7 @@ export default async function HomePage({
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-brand-deep">
             <HelpCircle className="h-5 w-5 text-brand-action" />
-            Preguntas frecuentes
+            {isEn ? "Frequently Asked Questions" : "Preguntas frecuentes"}
           </h2>
           <div className="mt-4 space-y-3">
             {faq.slice(0, 4).map((item) => (
@@ -365,7 +389,7 @@ export default async function HomePage({
               href="/preguntas-frecuentes"
               className="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-action hover:underline"
             >
-              Ver todas las preguntas frecuentes →
+              {isEn ? "See all FAQs →" : "Ver todas las preguntas frecuentes →"}
             </Link>
           </div>
         </div>

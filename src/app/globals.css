@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #1f2a37;
@@ -14,6 +16,20 @@
   --brand-whatsapp: #1a7f4b;
   --brand-error: #c0392b;
   --brand-warning: #b7791f;
+}
+
+.dark {
+  --background: #0b1b2b;
+  --foreground: #e6f1fa;
+  --surface: #102a43;
+  --brand-light: #5ab0e6;
+  --brand-action: #3b8fd0;
+  --brand-action-hover: #5ab0e6;
+  --brand-deep: #0f3d5e;
+  --text-primary: #e6f1fa;
+  --text-secondary: #a9bccd;
+  --border-subtle: #1e3a55;
+  --brand-whatsapp: #25a065;
 }
 
 @theme inline {
@@ -37,6 +53,41 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Adaptación de tarjetas, botones y textos al modo oscuro sin invertir fotos ni QR */
+html.dark .bg-white:not(.qr-always-white) {
+  background-color: #102a43;
+  color: #e6f1fa;
+}
+
+html.dark .bg-white\/95 {
+  background-color: rgba(11, 27, 43, 0.95);
+}
+
+html.dark .text-brand-deep {
+  color: #e6f1fa;
+}
+
+html.dark .bg-brand-deep {
+  background-color: #0b1b2b;
+}
+
+html.dark .bg-brand-action {
+  background-color: #3b8fd0;
+  color: #0b1b2b;
+}
+
+html.dark .bg-brand-action:hover {
+  background-color: #5ab0e6;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0b1b2b;
+  color: #e6f1fa;
+  border-color: #1e3a55;
 }
 
 @keyframes fadeSlideUp {

@@ -110,8 +110,8 @@ describe("reglas de check-out, documento y fidelización (SPEC §6)", () => {
     expect(validateDocumentNumber("PAS", "AB12345")).toBe(true);
     expect(validateDocumentNumber("PAS", "123")).toBe(false);
 
-    expect(validateRuc("20601234567")).toBe(true);
-    expect(validateRuc("10456789012")).toBe(true);
+    expect(validateRuc("20601234565")).toBe(true);
+    expect(validateRuc("10456789019")).toBe(true);
     expect(validateRuc("30123456789")).toBe(false);
     expect(validateRuc("2060123")).toBe(false);
   });

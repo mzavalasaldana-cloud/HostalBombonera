@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { useLocale } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -17,6 +18,7 @@ import { formatMoney } from "@/lib/money";
 import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
 import type { PublicCategoryItem, PublicProductItem } from "@/lib/store";
 import { ALCOHOL_WARNINGS } from "@/lib/store-data";
+import { pickLocalizedField } from "@/lib/i18n-shared";
 
 export function StoreCatalog({
   categories,
@@ -27,6 +29,8 @@ export function StoreCatalog({
   products: PublicProductItem[];
   whatsappNumber: string;
 }) {
+  const locale = useLocale() === "en" ? "en" : "es";
+  const isEn = locale === "en";
   const [selectedCat, setSelectedCat] = useState<string>("all");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [resCode, setResCode] = useState("");
@@ -211,6 +215,17 @@ export function StoreCatalog({
           {filtered.map((product) => {
             const outOfStock = product.stock <= 0;
             const inCart = cart[product.id] ?? 0;
+            const namePick = pickLocalizedField(
+              product.name,
+              product.nameEn,
+              locale
+            );
+            const descPick = pickLocalizedField(
+              product.description,
+              product.descriptionEn,
+              locale
+            );
+            const spanishOnly = namePick.spanishOnly || descPick.spanishOnly;
 
             return (
               <article
@@ -219,32 +234,39 @@ export function StoreCatalog({
               >
                 <ReferentialPhoto
                   src={product.photo}
-                  alt={product.name}
+                  alt={namePick.text}
                   className="h-40 w-full"
                 />
 
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-brand-deep">
                         {product.categoryName}
                       </span>
-                      {outOfStock ? (
-                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-800">
-                          Agotado
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-text-secondary">
-                          Stock: {product.stock}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {spanishOnly ? (
+                          <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand-deep">
+                            Available in Spanish only
+                          </span>
+                        ) : null}
+                        {outOfStock ? (
+                          <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-800">
+                            {isEn ? "Out of stock" : "Agotado"}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-text-secondary">
+                            Stock: {product.stock}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <h2 className="mt-2 text-base font-bold text-brand-deep">
-                      {product.name}
+                      {namePick.text}
                     </h2>
                     <p className="mt-1 text-xs text-text-secondary">
-                      {product.description}
+                      {descPick.text}
                     </p>
 
                     {product.isAlcohol ? (

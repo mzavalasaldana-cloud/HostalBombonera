@@ -94,6 +94,16 @@ export function ReservationActions({
   const [payRemainingOnCheckout, setPayRemainingOnCheckout] = useState(
     balance > 0
   );
+  const [selectedPayMethod, setSelectedPayMethod] = useState<string>("yape");
+  const [payAmountInput, setPayAmountInput] = useState<string>(
+    (status === "pendiente_pago" && balance >= deposit && deposit > 0
+      ? deposit
+      : balance > 0
+        ? balance
+        : 50
+    ).toFixed(2)
+  );
+  const [cashReceivedInput, setCashReceivedInput] = useState<string>("");
 
   const canPay = status !== "cancelada" && status !== "no_show";
   const canCheckIn = status === "confirmada" || status === "pendiente_pago";
@@ -103,13 +113,6 @@ export function ReservationActions({
     status === "confirmada" ||
     status === "en_casa";
   const canCancel = status === "pendiente_pago" || status === "confirmada";
-
-  const suggestedPayment =
-    status === "pendiente_pago" && balance >= deposit && deposit > 0
-      ? deposit
-      : balance > 0
-        ? balance
-        : 50;
 
   return (
     <div className="space-y-5">
@@ -143,7 +146,8 @@ export function ReservationActions({
                 step="0.01"
                 min="0.10"
                 required
-                defaultValue={suggestedPayment.toFixed(2)}
+                value={payAmountInput}
+                onChange={(e) => setPayAmountInput(e.target.value)}
                 className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
@@ -158,13 +162,14 @@ export function ReservationActions({
               <select
                 id="pay-method"
                 name="method"
-                defaultValue="yape"
+                value={selectedPayMethod}
+                onChange={(e) => setSelectedPayMethod(e.target.value)}
                 className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
               >
                 <option value="yape">Yape</option>
                 <option value="plin">Plin</option>
                 <option value="efectivo">Efectivo</option>
-                <option value="tarjeta">Tarjeta</option>
+                <option value="tarjeta">Tarjeta (POS)</option>
                 <option value="transferencia">Transferencia</option>
               </select>
             </div>
@@ -184,6 +189,83 @@ export function ReservationActions({
                 className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
               />
             </div>
+
+            {selectedPayMethod === "tarjeta" ? (
+              <div className="grid gap-3 rounded-xl bg-surface p-3 sm:col-span-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-text-secondary">
+                    Marca POS *
+                  </label>
+                  <select
+                    name="posBrand"
+                    required
+                    className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-2 text-xs"
+                  >
+                    <option value="Visa">Visa</option>
+                    <option value="Mastercard">Mastercard</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-text-secondary">
+                    Últimos 4 dígitos *
+                  </label>
+                  <input
+                    name="posLast4"
+                    type="text"
+                    maxLength={4}
+                    pattern="\d{4}"
+                    required
+                    placeholder="1234"
+                    className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-text-secondary">
+                    N.° voucher POS *
+                  </label>
+                  <input
+                    name="posVoucher"
+                    type="text"
+                    required
+                    placeholder="004512"
+                    className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-2 text-xs"
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {selectedPayMethod === "efectivo" ? (
+              <div className="flex flex-wrap items-center gap-4 rounded-xl bg-surface p-3 sm:col-span-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-text-secondary">
+                    Efectivo recibido (S/)
+                  </label>
+                  <input
+                    name="cashReceived"
+                    type="number"
+                    step="0.10"
+                    min="0"
+                    value={cashReceivedInput}
+                    onChange={(e) => setCashReceivedInput(e.target.value)}
+                    placeholder={payAmountInput}
+                    className="min-h-[40px] w-36 rounded-lg border border-border-subtle bg-white px-3 text-xs"
+                  />
+                </div>
+                <div className="text-xs font-semibold text-brand-deep">
+                  Vuelto:{" "}
+                  <span className="text-sm font-bold text-brand-action">
+                    {formatMoney(
+                      Math.max(
+                        0,
+                        (Number(cashReceivedInput) || 0) -
+                          (Number(payAmountInput) || 0)
+                      )
+                    )}
+                  </span>
+                </div>
+              </div>
+            ) : null}
 
             <div className="sm:col-span-3">
               <button

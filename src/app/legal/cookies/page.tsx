@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/public/public-shell";
 import { CookiePreferencesControl } from "@/components/public/cookie-preferences-control";
+import { LegalTranslationNotice } from "@/components/public/legal-translation-notice";
 import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default async function CookiesPage() {
   return (
     <PublicShell>
       <article className="mx-auto max-w-4xl space-y-5 px-4 py-10 text-sm leading-relaxed text-text-primary">
+        <LegalTranslationNotice />
         <h1 className="text-3xl font-bold text-brand-deep">
           Política de Cookies
         </h1>

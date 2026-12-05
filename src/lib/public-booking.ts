@@ -80,7 +80,10 @@ export interface CreateWebHoldInput {
   email?: string | null;
   arrivalTime?: string | null;
   invoiceType: "boleta" | "factura";
+  invoiceDni?: string | null;
   ruc?: string | null;
+  invoiceBusinessName?: string | null;
+  invoiceAddress?: string | null;
   acceptPrivacy: boolean;
   acceptPromotions: boolean;
   utm: UtmParams;
@@ -114,9 +117,26 @@ export async function createWebReservationHold(
     if (!input.ruc || !validateRuc(input.ruc)) {
       throw new ReservationRuleError(
         "VALIDATION_ERROR",
-        "Para factura electrónica debes ingresar un RUC válido de 11 dígitos (inicia con 10 o 20)."
+        "Para factura electrónica debes ingresar un RUC válido de 11 dígitos (con dígito verificador)."
       );
     }
+    if (!input.invoiceBusinessName?.trim()) {
+      throw new ReservationRuleError(
+        "VALIDATION_ERROR",
+        "Ingresa la razón social para emitir la factura."
+      );
+    }
+    if (!input.invoiceAddress?.trim()) {
+      throw new ReservationRuleError(
+        "VALIDATION_ERROR",
+        "Ingresa la dirección fiscal para emitir la factura."
+      );
+    }
+  } else if (input.invoiceDni?.trim() && !/^\d{8}$/.test(input.invoiceDni.trim())) {
+    throw new ReservationRuleError(
+      "VALIDATION_ERROR",
+      "El DNI para boleta debe tener exactamente 8 dígitos."
+    );
   }
 
   return database.transaction(async (tx) => {
@@ -205,7 +225,17 @@ export async function createWebReservationHold(
         utmMedium: input.utm.utmMedium,
         utmCampaign: input.utm.utmCampaign,
         invoiceType: input.invoiceType,
+        invoiceDni:
+          input.invoiceType === "boleta" ? input.invoiceDni?.trim() || null : null,
         ruc: input.invoiceType === "factura" ? input.ruc?.trim() || null : null,
+        invoiceBusinessName:
+          input.invoiceType === "factura"
+            ? input.invoiceBusinessName?.trim() || null
+            : null,
+        invoiceAddress:
+          input.invoiceType === "factura"
+            ? input.invoiceAddress?.trim() || null
+            : null,
       })
       .where(eq(reservations.id, createdResult.reservation.id))
       .returning();
@@ -454,15 +484,20 @@ export async function getHoldSummaryByCode(
       code: reservations.code,
       status: reservations.status,
       paymentReported: reservations.paymentReported,
+      paymentObservation: reservations.paymentObservation,
       checkIn: reservations.checkIn,
       checkOut: reservations.checkOut,
       nights: reservations.nights,
+      adults: reservations.adults,
+      children: reservations.children,
       total: reservations.total,
       deposit: reservations.deposit,
       arrivalTime: reservations.arrivalTime,
       holdExpiresAt: reservations.holdExpiresAt,
       roomNumber: rooms.number,
       roomTypeName: roomTypes.name,
+      roomTypeCode: roomTypes.code,
+      nightlyRate: roomTypes.basePrice,
     })
     .from(reservations)
     .innerJoin(rooms, eq(reservations.roomId, rooms.id))
@@ -483,13 +518,21 @@ export async function getHoldSummaryByCode(
     code: row.code,
     status: row.status,
     paymentReported: row.paymentReported,
+    paymentObservation: row.paymentObservation,
     checkIn: row.checkIn,
     checkOut: row.checkOut,
     nights: row.nights,
+    adults: row.adults,
+    children: row.children,
+    nightlyRate: Number(row.nightlyRate),
     total: Number(row.total),
     deposit: Number(row.deposit),
     roomNumber: row.roomNumber,
     roomTypeName: row.roomTypeName,
+    roomTypePhoto:
+      row.roomTypeCode === "DOB"
+        ? "/fotos/doble-1.jpg"
+        : "/fotos/matrimonial-1.jpg",
     arrivalTime: row.arrivalTime,
     holdExpiresAtIso: row.holdExpiresAt
       ? row.holdExpiresAt.toISOString()

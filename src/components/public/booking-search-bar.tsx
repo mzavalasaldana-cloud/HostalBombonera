@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Search, Users } from "lucide-react";
 
 function getLocalDates(): { checkIn: string; checkOut: string } {
@@ -19,6 +20,9 @@ function getLocalDates(): { checkIn: string; checkOut: string } {
 
 export function BookingSearchBar() {
   const router = useRouter();
+  const t = useTranslations("booking");
+  const locale = useLocale();
+  const isEn = locale === "en";
   const checkInRef = useRef<HTMLInputElement>(null);
   const checkOutRef = useRef<HTMLInputElement>(null);
   const guestsRef = useRef<HTMLSelectElement>(null);
@@ -53,7 +57,7 @@ export function BookingSearchBar() {
           className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
         >
           <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-          Llegada
+          {t("checkIn")}
         </label>
         <input
           ref={checkInRef}
@@ -71,7 +75,7 @@ export function BookingSearchBar() {
           className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
         >
           <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-          Salida
+          {t("checkOut")}
         </label>
         <input
           ref={checkOutRef}
@@ -89,7 +93,7 @@ export function BookingSearchBar() {
           className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
         >
           <Users className="h-3.5 w-3.5 text-brand-action" />
-          Personas
+          {t("guests")}
         </label>
         <select
           ref={guestsRef}
@@ -98,10 +102,10 @@ export function BookingSearchBar() {
           defaultValue="2"
           className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm text-text-primary outline-none focus:border-brand-action"
         >
-          <option value="1">1 persona</option>
-          <option value="2">2 personas</option>
-          <option value="3">3 personas</option>
-          <option value="4">4 personas</option>
+          <option value="1">{isEn ? "1 guest" : "1 persona"}</option>
+          <option value="2">{isEn ? "2 guests" : "2 personas"}</option>
+          <option value="3">{isEn ? "3 guests" : "3 personas"}</option>
+          <option value="4">{isEn ? "4 guests" : "4 personas"}</option>
         </select>
       </div>
 
@@ -111,7 +115,7 @@ export function BookingSearchBar() {
           className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
         >
           <Search className="h-4 w-4" />
-          Ver disponibilidad
+          {t("search")}
         </button>
       </div>
     </form>

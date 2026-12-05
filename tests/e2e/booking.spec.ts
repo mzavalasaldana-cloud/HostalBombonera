@@ -50,23 +50,21 @@ test.describe("Flujo completo de reserva web (375px mobile)", () => {
 
     await page.getByRole("button", { name: /Continuar al pago/i }).click();
 
-    // Paso 4: Bloqueo temporal de 15 min y pago simulado Yape/Plin
+    // Paso 4: Bloqueo temporal de 15 min y motor de pago
     await expect(page).toHaveURL(/\/reservar\?step=4&code=LB-/);
     await expect(
-      page.getByText(/Bloqueo temporal activo/i)
+      page.getByText(/Asegura tu habitación ahora/i)
     ).toBeVisible();
 
+    await page.getByText(/Paga al llegar/i).click();
     await page
-      .getByRole("button", { name: /Ya pagué \(enviar a verificación\)/i })
+      .getByRole("button", { name: /Confirmar reserva sin pago ahora/i })
       .click();
 
     // Confirmación final (en la misma sesión verificada)
     await expect(page).toHaveURL(/\/reservar\/confirmacion\?codigo=LB-/);
     await expect(
       page.getByRole("heading", { level: 1, name: /Código LB-/i })
-    ).toBeVisible();
-    await expect(
-      page.getByText(/pendiente de verificación de pago/i)
     ).toBeVisible();
 
     // Verificar en un contexto nuevo sin cookie que exige los últimos 4 dígitos del celular

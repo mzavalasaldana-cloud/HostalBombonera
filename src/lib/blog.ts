@@ -9,9 +9,12 @@ export const PUBLIC_POSTS_CACHE_TAG = "public-posts";
 export interface PublicBlogPost {
   id: string;
   title: string;
+  titleEn?: string | null;
   slug: string;
   summary: string;
+  summaryEn?: string | null;
   content: string;
+  contentEn?: string | null;
   image: string;
   published: boolean;
   publishedAt: string | null;
@@ -49,9 +52,12 @@ function mapPostRow(row: typeof posts.$inferSelect): PublicBlogPost {
   return {
     id: row.id,
     title: row.title,
+    titleEn: row.titleEn,
     slug: row.slug,
     summary: row.summary,
+    summaryEn: row.summaryEn,
     content: row.content,
+    contentEn: row.contentEn,
     image: row.image || "/fotos/hero-hostal.jpg",
     published: row.published,
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,

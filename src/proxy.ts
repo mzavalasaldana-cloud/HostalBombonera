@@ -46,9 +46,37 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // En páginas públicas: capturar utm_* de la URL y persistirlos en cookie de sesión
+  // En páginas públicas: detectar prefijo /es o /en, reescribir ruta interna y capturar utm_*
+  const isEn = pathname === "/en" || pathname.startsWith("/en/");
+  const isEs = pathname === "/es" || pathname.startsWith("/es/");
+  const requestHeaders = new Headers(request.headers);
+
+  let response: NextResponse;
+  if (isEn || isEs) {
+    const locale = isEn ? "en" : "es";
+    const stripped = pathname.slice(3) || "/";
+    requestHeaders.set("x-hb-locale", locale);
+    const rewriteUrl = new URL(stripped + request.nextUrl.search, request.url);
+    response = NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    });
+    response.cookies.set("hb_locale", locale, {
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  } else {
+    const cookieLocale = request.cookies.get("hb_locale")?.value;
+    if (cookieLocale === "en" || cookieLocale === "es") {
+      requestHeaders.set("x-hb-locale", cookieLocale);
+    }
+    response = NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
   const utm = extractUtmFromSearchParams(searchParams);
-  const response = NextResponse.next();
   if (utm) {
     response.cookies.set(UTM_COOKIE_NAME, serializeUtmCookie(utm), {
       httpOnly: true,

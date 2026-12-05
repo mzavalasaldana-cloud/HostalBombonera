@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/public/public-shell";
+import { LegalTranslationNotice } from "@/components/public/legal-translation-notice";
 import { getPublicHostelData } from "@/lib/public-data";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default async function PrivacidadPage() {
   return (
     <PublicShell>
       <article className="mx-auto max-w-4xl space-y-4 px-4 py-10 text-sm leading-relaxed text-text-primary">
+        <LegalTranslationNotice />
         <h1 className="text-3xl font-bold text-brand-deep">
           Política de Privacidad
         </h1>

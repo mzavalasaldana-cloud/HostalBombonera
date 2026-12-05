@@ -91,7 +91,7 @@ fbq('track', 'PageView');`}
       {consent === "unset" ? (
         <aside
           aria-label="Preferencias de cookies"
-          className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-2xl rounded-2xl border border-border-subtle bg-white p-4 shadow-xl sm:right-auto"
+          className="fixed bottom-16 left-3 right-3 z-40 mx-auto max-w-xl rounded-xl border border-border-subtle bg-white/95 p-3 shadow-lg backdrop-blur-xs lg:bottom-4 lg:left-4 lg:right-auto"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5">

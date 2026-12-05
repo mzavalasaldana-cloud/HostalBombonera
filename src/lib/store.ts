@@ -58,8 +58,10 @@ export interface PublicProductItem {
   categoryName: string;
   categorySlug: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   description: string;
+  descriptionEn?: string | null;
   priceCents: number;
   stock: number;
   minStock: number;
@@ -193,8 +195,10 @@ export async function getPublicStoreData(): Promise<{
           categoryName: productCategories.name,
           categorySlug: productCategories.slug,
           name: products.name,
+          nameEn: products.nameEn,
           slug: products.slug,
           description: products.description,
+          descriptionEn: products.descriptionEn,
           priceCents: products.priceCents,
           stock: products.stock,
           minStock: products.minStock,

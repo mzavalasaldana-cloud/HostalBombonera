@@ -62,19 +62,25 @@ export function KpiCharts({
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={dailyOccupancy}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#D6E6F2" />
-              <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: "#5B6B7B" }} />
-              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "#5B6B7B" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" />
+              <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }} />
+              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }} />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--color-background)",
+                  borderColor: "var(--color-border-subtle)",
+                  color: "var(--color-text-primary)",
+                  borderRadius: "0.75rem",
+                }}
                 formatter={(value) => [`${String(value ?? 0)} %`, "Ocupación"]}
               />
               <Line
                 type="monotone"
                 dataKey="occupancyPct"
                 name="Ocupación %"
-                stroke="#1E6FA8"
+                stroke="#3B8FD0"
                 strokeWidth={2.5}
-                dot={{ r: 2.5, fill: "#0F3D5E" }}
+                dot={{ r: 2.5, fill: "#5AB0E6" }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -92,16 +98,23 @@ export function KpiCharts({
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={byChannel}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#D6E6F2" />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5B6B7B" }} />
-              <YAxis yAxisId="left" tick={{ fontSize: 11, fill: "#5B6B7B" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }} />
+              <YAxis yAxisId="left" tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }} />
               <YAxis
                 yAxisId="right"
                 orientation="right"
-                tick={{ fontSize: 11, fill: "#5B6B7B" }}
+                tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }}
               />
-              <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--color-background)",
+                  borderColor: "var(--color-border-subtle)",
+                  color: "var(--color-text-primary)",
+                  borderRadius: "0.75rem",
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }} />
               <Bar
                 yAxisId="left"
                 dataKey="count"
@@ -133,19 +146,26 @@ export function KpiCharts({
         <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={funnel} layout="vertical" margin={{ left: 30 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#D6E6F2" />
-              <XAxis type="number" tick={{ fontSize: 11, fill: "#5B6B7B" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-subtle)" />
+              <XAxis type="number" tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }} />
               <YAxis
                 dataKey="stage"
                 type="category"
                 width={150}
-                tick={{ fontSize: 12, fill: "#1F2A37" }}
+                tick={{ fontSize: 12, fill: "var(--color-text-primary)" }}
               />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--color-background)",
+                  borderColor: "var(--color-border-subtle)",
+                  color: "var(--color-text-primary)",
+                  borderRadius: "0.75rem",
+                }}
+              />
               <Bar
                 dataKey="count"
                 name="Cantidad"
-                fill="#0F3D5E"
+                fill="#3B8FD0"
                 radius={[0, 6, 6, 0]}
               />
             </BarChart>

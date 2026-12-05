@@ -27,9 +27,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const postRoutes = posts.map((p) => `/blog/${p.slug}`);
   const allRoutes = [...staticRoutes, ...postRoutes];
 
-  return allRoutes.map((route) => ({
-    url: `${base}${route}`,
-    changeFrequency: route === "" || route === "/reservar" ? "daily" : "monthly",
-    priority: route === "" ? 1 : route === "/reservar" ? 0.9 : 0.7,
-  }));
+  const entries: MetadataRoute.Sitemap = [];
+  for (const route of allRoutes) {
+    const alternates = {
+      languages: {
+        es: `${base}/es${route}`,
+        en: `${base}/en${route}`,
+      },
+    };
+    const priority = route === "" ? 1 : route === "/reservar" ? 0.9 : 0.7;
+    const changeFrequency =
+      route === "" || route === "/reservar" ? "daily" : "monthly";
+
+    entries.push({
+      url: `${base}/es${route}`,
+      changeFrequency,
+      priority,
+      alternates,
+    });
+    entries.push({
+      url: `${base}/en${route}`,
+      changeFrequency,
+      priority,
+      alternates,
+    });
+  }
+
+  return entries;
 }

@@ -19,6 +19,7 @@ import {
   ClipboardList,
   BookText,
   Megaphone,
+  BadgeCheck,
   LogOut,
   Menu,
   X,
@@ -28,6 +29,7 @@ import {
 import type { SessionPayload } from "@/lib/auth-token";
 import type { UserRole } from "@/db/schema";
 import { logoutAction } from "@/app/login/actions";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface NavItem {
   label: string;
@@ -39,6 +41,7 @@ interface NavItem {
     | "habitaciones"
     | "huespedes"
     | "caja"
+    | "pagos"
     | "whatsapp"
     | "productos"
     | "pedidos"
@@ -81,6 +84,12 @@ const NAV_ITEMS: readonly NavItem[] = [
     label: "Caja",
     href: "/panel/caja",
     iconName: "caja",
+    roles: ["propietario", "recepcion"],
+  },
+  {
+    label: "Pagos por verificar",
+    href: "/panel/pagos-por-verificar",
+    iconName: "pagos",
     roles: ["propietario", "recepcion"],
   },
   {
@@ -165,6 +174,8 @@ function NavIcon({
       return <Users className={cls} />;
     case "caja":
       return <Wallet className={cls} />;
+    case "pagos":
+      return <BadgeCheck className={cls} />;
     case "whatsapp":
       return <MessageCircle className={cls} />;
     case "productos":
@@ -265,6 +276,11 @@ export function PanelShell({
           </p>
         </div>
 
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-medium text-surface/80">Tema</span>
+          <ThemeToggle compact />
+        </div>
+
         <form action={logoutAction}>
           <button
             type="submit"
@@ -307,9 +323,12 @@ export function PanelShell({
               Hostal La Bombonera (Chepén).
             </span>
           </div>
-          <span className="hidden rounded-full bg-brand-action px-2.5 py-0.5 text-[11px] font-semibold text-white sm:inline-block">
-            {roleLabel}
-          </span>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <span className="hidden rounded-full bg-brand-action px-2.5 py-0.5 text-[11px] font-semibold text-white sm:inline-block">
+              {roleLabel}
+            </span>
+          </div>
         </div>
 
         {/* Cabecera móvil */}

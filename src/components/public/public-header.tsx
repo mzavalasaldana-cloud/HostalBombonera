@@ -2,23 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Hotel, Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSwitcher } from "./language-switcher";
 
 const LINKS = [
-  { label: "Inicio", href: "/" },
-  { label: "Habitaciones", href: "/habitaciones" },
-  { label: "Servicios", href: "/servicios" },
-  { label: "Bar y tienda", href: "/bar-y-tienda" },
-  { label: "Ubicación", href: "/ubicacion" },
-  { label: "Guía de Chepén", href: "/blog" },
-  { label: "Reseñas", href: "/resenas" },
-];
+  { key: "home", href: "/" },
+  { key: "rooms", href: "/habitaciones" },
+  { key: "services", href: "/servicios" },
+  { key: "store", href: "/bar-y-tienda" },
+  { key: "location", href: "/ubicacion" },
+  { key: "guide", href: "/blog" },
+  { key: "reviews", href: "/resenas" },
+] as const;
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("nav");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-white/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-white/95 backdrop-blur-xs dark:bg-[#0B1B2B]/95">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link
           href="/"
@@ -40,7 +44,7 @@ export function PublicHeader() {
         {/* Navegación escritorio */}
         <nav
           aria-label="Navegación principal"
-          className="hidden items-center gap-4 lg:flex"
+          className="hidden items-center gap-3 lg:flex"
         >
           {LINKS.map((item) => (
             <Link
@@ -48,24 +52,28 @@ export function PublicHeader() {
               href={item.href}
               className="whitespace-nowrap text-sm font-medium text-text-primary transition hover:text-brand-action"
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
+          <LanguageSwitcher />
+          <ThemeToggle compact />
           <Link
             href="/reservar"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-action-hover"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-action-hover"
           >
-            Reservar
+            {t("book")}
           </Link>
         </nav>
 
         {/* Acciones móviles */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <LanguageSwitcher />
+          <ThemeToggle compact />
           <Link
             href="/reservar"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-action px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
           >
-            Reservar
+            {t("book")}
           </Link>
           <button
             type="button"
@@ -83,7 +91,7 @@ export function PublicHeader() {
       {open ? (
         <nav
           aria-label="Menú móvil"
-          className="border-t border-border-subtle bg-white px-4 py-3 lg:hidden"
+          className="border-t border-border-subtle bg-white px-4 py-3 dark:bg-[#0B1B2B] lg:hidden"
         >
           <ul className="space-y-1">
             {LINKS.map((item) => (
@@ -93,7 +101,7 @@ export function PublicHeader() {
                   onClick={() => setOpen(false)}
                   className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-text-primary hover:bg-surface"
                 >
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               </li>
             ))}

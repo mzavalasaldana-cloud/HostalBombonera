@@ -270,12 +270,40 @@ export async function recordPaymentAction(
       };
     }
 
+    const rawPosBrand = String(formData.get("posBrand") ?? "").trim() || null;
+    const rawPosLast4 = String(formData.get("posLast4") ?? "").trim() || null;
+    const rawPosVoucher = String(formData.get("posVoucher") ?? "").trim() || null;
+    const rawCashReceived = formData.get("cashReceived");
+    const cashReceived =
+      parsed.data.method === "efectivo" && rawCashReceived
+        ? Number(rawCashReceived)
+        : null;
+    const cashChange =
+      cashReceived !== null && Number.isFinite(cashReceived) && cashReceived >= parsed.data.amount
+        ? Number((cashReceived - parsed.data.amount).toFixed(2))
+        : null;
+
+    if (parsed.data.method === "tarjeta") {
+      if (!rawPosBrand || !rawPosLast4 || !/^\d{4}$/.test(rawPosLast4) || !rawPosVoucher) {
+        return {
+          ok: false,
+          message:
+            "Para pago con tarjeta (POS) ingresa marca, últimos 4 dígitos y N.° de voucher.",
+        };
+      }
+    }
+
     await recordPayment({
       reservationId: parsed.data.reservationId,
       amount: parsed.data.amount,
       method: parsed.data.method,
       reference: parsed.data.reference,
       confirmIfPending: parsed.data.confirmIfPending,
+      posBrand: parsed.data.method === "tarjeta" ? rawPosBrand : null,
+      posLast4: parsed.data.method === "tarjeta" ? rawPosLast4 : null,
+      posVoucher: parsed.data.method === "tarjeta" ? rawPosVoucher : null,
+      cashReceived,
+      cashChange,
       userId: session.userId,
     });
 

@@ -43,6 +43,13 @@
       "when": 1796423093367,
       "tag": "0005_large_blur",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796425123335,
+      "tag": "0006_typical_eternals",
+      "breakpoints": true
     }
   ]
 }

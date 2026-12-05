@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,10 +8,14 @@ import {
   CalendarDays,
   Check,
   Clock,
-  CreditCard,
+  Copy,
+  FileText,
+  Lock,
   QrCode,
   Search,
+  ShieldCheck,
   ShoppingBag,
+  Upload,
   Users,
 } from "lucide-react";
 import {
@@ -22,10 +26,10 @@ import {
 import { ReferentialPhoto } from "@/components/public/referential-photo";
 import { trackGaEvent } from "@/lib/analytics";
 import type { DailyCalendarSlot } from "@/lib/availability";
+import { prepareProofFileForUpload } from "@/lib/client-image-resize";
 import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DateSuggestion } from "@/lib/public-booking";
-import { DEFAULT_HOSTEL_INFO } from "@/lib/public-constants";
 import type { RoomTypeCode } from "@/db/schema";
 import type { PublicProductItem } from "@/lib/store";
 
@@ -45,13 +49,18 @@ export interface HoldSummary {
   code: string;
   status: string;
   paymentReported?: boolean;
+  paymentObservation?: string | null;
   checkIn: string;
   checkOut: string;
   nights: number;
+  adults?: number;
+  children?: number;
+  nightlyRate?: number;
   total: number;
   deposit: number;
   roomNumber: string;
   roomTypeName: string;
+  roomTypePhoto?: string;
   arrivalTime: string | null;
   holdExpiresAtIso: string | null;
   initialSecondsLeft: number;
@@ -221,9 +230,13 @@ export function BookingWizard({
   roomTypes,
   suggestions,
   holdSummary,
-  phoneDisplay = DEFAULT_HOSTEL_INFO.phoneDisplay,
+  phoneDisplay = "WhatsApp",
   calendarSlots = [],
   extras = [],
+  checkInTime = "13:00",
+  checkOutTime = "12:00",
+  cancellationPolicy = "Política de cancelación por confirmar con el propietario",
+  unpaidCutoffTime = "18:00",
 }: {
   initialStep: 1 | 2 | 3 | 4;
   checkIn: string;
@@ -236,6 +249,10 @@ export function BookingWizard({
   phoneDisplay?: string;
   calendarSlots?: DailyCalendarSlot[];
   extras?: PublicProductItem[];
+  checkInTime?: string;
+  checkOutTime?: string;
+  cancellationPolicy?: string;
+  unpaidCutoffTime?: string;
 }) {
   const router = useRouter();
 
@@ -265,6 +282,18 @@ export function BookingWizard({
   const [paymentMode, setPaymentMode] = useState<"yape_plin" | "recepcion">(
     "yape_plin"
   );
+  const [payMethod, setPayMethod] = useState<"yape" | "plin" | "transferencia">(
+    "yape"
+  );
+  const [amountChoice, setAmountChoice] = useState<"deposit" | "total">(
+    "deposit"
+  );
+  const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
+  const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
+  const [proofFileName, setProofFileName] = useState<string | null>(null);
+  const [proofIsPdf, setProofIsPdf] = useState(false);
+  const [proofClientError, setProofClientError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [holdState, holdAction, holdPending] = useActionState(
     createWebHoldAction,
@@ -356,178 +385,586 @@ export function BookingWizard({
       holdSummary.holdExpiresAtIso !== null &&
       holdSummary.initialSecondsLeft > 0;
 
+    const payNowAmount =
+      paymentMode === "recepcion"
+        ? 0
+        : amountChoice === "total"
+          ? holdSummary.total
+          : holdSummary.deposit;
+    const payAtHostelAmount = Math.max(0, holdSummary.total - payNowAmount);
+
+    const copyText = async (text: string, label: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedLabel(label);
+        window.setTimeout(() => setCopiedLabel(null), 2000);
+      } catch {
+        // ignore clipboard denial
+      }
+    };
+
+    const handleProofFileChange = async (
+      e: React.ChangeEvent<HTMLInputElement>
+    ) => {
+      setProofClientError(null);
+      const selected = e.target.files?.[0];
+      if (!selected) {
+        setProofFileName(null);
+        setProofPreviewUrl(null);
+        setProofIsPdf(false);
+        return;
+      }
+      try {
+        const prepared = await prepareProofFileForUpload(selected);
+        if (fileInputRef.current) {
+          const dt = new DataTransfer();
+          dt.items.add(prepared.file);
+          fileInputRef.current.files = dt.files;
+        }
+        setProofFileName(prepared.file.name);
+        setProofPreviewUrl(prepared.previewUrl);
+        setProofIsPdf(prepared.isPdf);
+      } catch (err) {
+        setProofClientError(
+          err instanceof Error ? err.message : "Archivo no válido."
+        );
+        e.target.value = "";
+        setProofFileName(null);
+        setProofPreviewUrl(null);
+        setProofIsPdf(false);
+      }
+    };
+
+    const summaryCard = (
+      <div className="space-y-4 rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
+        <div className="flex items-center gap-3">
+          <ReferentialPhoto
+            src={holdSummary.roomTypePhoto ?? "/fotos/matrimonial-1.jpg"}
+            alt={holdSummary.roomTypeName}
+            className="h-16 w-20 shrink-0 rounded-xl"
+          />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-action">
+              Resumen de tu reserva
+            </p>
+            <h3 className="text-base font-bold text-brand-deep">
+              {holdSummary.roomTypeName}
+            </h3>
+            <p className="text-xs text-text-secondary">
+              Código <strong className="font-mono">{holdSummary.code}</strong> ·
+              Hab. {holdSummary.roomNumber}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2 border-t border-border-subtle pt-3 text-xs">
+          <div className="flex justify-between">
+            <span className="text-text-secondary">Check-in ({checkInTime})</span>
+            <strong className="text-text-primary">
+              {formatDateLima(holdSummary.checkIn)}
+            </strong>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-text-secondary">Check-out ({checkOutTime})</span>
+            <strong className="text-text-primary">
+              {formatDateLima(holdSummary.checkOut)}
+            </strong>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-text-secondary">Estancia</span>
+            <strong className="text-text-primary">
+              {holdSummary.nights} noche{holdSummary.nights === 1 ? "" : "s"} ·{" "}
+              {holdSummary.adults ?? guestsCount} huésped(es)
+            </strong>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-text-secondary">
+              {formatMoney(holdSummary.nightlyRate ?? holdSummary.deposit)} ×{" "}
+              {holdSummary.nights} noche{holdSummary.nights === 1 ? "" : "s"}
+            </span>
+            <span>{formatMoney(holdSummary.total)}</span>
+          </div>
+          <p className="text-[11px] font-medium text-emerald-800">
+            Impuestos incluidos
+          </p>
+        </div>
+
+        <div className="space-y-1.5 border-t border-border-subtle pt-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-bold text-brand-deep">TOTAL</span>
+            <span className="text-2xl font-bold text-brand-deep">
+              {formatMoney(holdSummary.total)}
+            </span>
+          </div>
+          <div className="flex justify-between rounded-lg bg-surface px-3 py-1.5 text-xs font-bold text-brand-action">
+            <span>Pagas ahora:</span>
+            <span>{formatMoney(payNowAmount)}</span>
+          </div>
+          <div className="flex justify-between rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary">
+            <span>Pagas en el hostal:</span>
+            <span>{formatMoney(payAtHostelAmount)}</span>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-border-subtle bg-surface p-3 text-[11px] text-text-secondary">
+          <strong className="block text-brand-deep">
+            Política de cancelación
+          </strong>
+          {cancellationPolicy}
+        </div>
+      </div>
+    );
+
+    const canSubmitOnlineProof = Boolean(proofFileName);
+
     return (
       <div>
         <StepIndicator currentStep={4} />
 
-        <div className="space-y-5">
-          {isActiveHold && holdSummary.holdExpiresAtIso ? (
+        {isActiveHold && holdSummary.holdExpiresAtIso ? (
+          <div className="mb-5">
             <HoldCountdown
               expiresAtIso={holdSummary.holdExpiresAtIso}
               initialSecondsLeft={holdSummary.initialSecondsLeft}
             />
-          ) : null}
-
-          <div className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold uppercase text-text-secondary">
-                  Pre-reserva registrada
-                </p>
-                <h2 className="text-xl font-bold text-brand-deep">
-                  Código {holdSummary.code} · {holdSummary.roomTypeName} (Hab.{" "}
-                  {holdSummary.roomNumber})
-                </h2>
-                <p className="text-xs text-text-secondary">
-                  {formatDateLima(holdSummary.checkIn)} al{" "}
-                  {formatDateLima(holdSummary.checkOut)} ({holdSummary.nights}{" "}
-                  noche{holdSummary.nights === 1 ? "" : "s"})
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-text-secondary">Total estancia</p>
-                <p className="text-xl font-bold text-brand-action">
-                  {formatMoney(holdSummary.total)}
-                </p>
-                <p className="text-xs font-medium text-text-secondary">
-                  Adelanto (1 noche): {formatMoney(holdSummary.deposit)}
-                </p>
-              </div>
-            </div>
           </div>
+        ) : null}
 
-          <section className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs">
-            <h3 className="text-lg font-bold text-brand-deep">
-              Elige cómo deseas pagar
-            </h3>
+        {/* Móvil: resumen plegable arriba */}
+        <details className="mb-5 rounded-2xl border border-border-subtle bg-white p-4 lg:hidden">
+          <summary className="flex cursor-pointer items-center justify-between text-sm font-bold text-brand-deep">
+            <span>
+              Resumen de tu reserva ({holdSummary.code})
+            </span>
+            <span className="text-brand-action">
+              {formatMoney(holdSummary.total)}
+            </span>
+          </summary>
+          <div className="mt-4">{summaryCard}</div>
+        </details>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setPaymentMode("yape_plin")}
-                className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
-                  paymentMode === "yape_plin"
-                    ? "border-brand-action bg-brand-action/5 text-brand-action"
-                    : "border-border-subtle text-text-primary hover:bg-surface"
-                }`}
-              >
-                <QrCode className="h-5 w-5 shrink-0 text-brand-action" />
-                <span>Yape / Plin (simulado)</span>
-              </button>
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Columna izquierda: opciones de pago */}
+          <div className="space-y-5 lg:col-span-7">
+            <section className="rounded-2xl border border-border-subtle bg-white p-5 shadow-xs sm:p-6">
+              <h2 className="text-xl font-bold text-brand-deep">
+                ¿Cómo quieres pagar?
+              </h2>
 
-              <button
-                type="button"
-                onClick={() => setPaymentMode("recepcion")}
-                className={`flex min-h-[52px] items-center gap-3 rounded-xl border p-3.5 text-left text-sm font-semibold transition ${
-                  paymentMode === "recepcion"
-                    ? "border-brand-action bg-brand-action/5 text-brand-action"
-                    : "border-border-subtle text-text-primary hover:bg-surface"
-                }`}
-              >
-                <CreditCard className="h-5 w-5 shrink-0 text-brand-action" />
-                <span>Pagar en recepción al llegar</span>
-              </button>
-            </div>
-
-            {payState.error ? (
-              <div
-                role="alert"
-                className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                <span>{payState.error}</span>
-              </div>
-            ) : null}
-
-            <form action={payAction} className="mt-5 space-y-4">
-              <input type="hidden" name="code" value={holdSummary.code} />
-              <input type="hidden" name="mode" value={paymentMode} />
-
-              {paymentMode === "yape_plin" ? (
-                <div className="rounded-xl border border-border-subtle bg-surface p-4">
-                  <div className="flex flex-col items-center gap-4 sm:flex-row">
-                    {/* QR de ejemplo SVG para prototipo académico */}
-                    <div className="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-brand-action bg-white p-2 text-center">
-                      <QrCode className="h-20 w-20 text-brand-action" />
-                      <span className="text-[10px] font-bold text-brand-action">
-                        QR DE EJEMPLO
+              <div className="mt-4 grid gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode("yape_plin")}
+                  className={`flex items-start justify-between gap-3 rounded-xl border-2 p-4 text-left transition ${
+                    paymentMode === "yape_plin"
+                      ? "border-brand-action bg-surface"
+                      : "border-border-subtle bg-white hover:bg-surface/60"
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-bold text-brand-deep">
+                        Asegura tu habitación ahora
+                      </span>
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                        Habitación garantizada
                       </span>
                     </div>
-                    <div className="space-y-1.5 text-xs text-text-primary">
-                      <p className="text-sm font-bold text-brand-action">
-                        Abono sugerido: {formatMoney(holdSummary.deposit)}
+                    <p className="mt-1 text-xs text-text-secondary">
+                      Yape, Plin o transferencia bancaria al titular del hostal.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode("recepcion")}
+                  className={`flex items-start justify-between gap-3 rounded-xl border-2 p-4 text-left transition ${
+                    paymentMode === "recepcion"
+                      ? "border-brand-action bg-surface"
+                      : "border-border-subtle bg-white hover:bg-surface/60"
+                  }`}
+                >
+                  <div>
+                    <span className="text-base font-bold text-brand-deep">
+                      Paga al llegar
+                    </span>
+                    <p className="mt-1 text-xs text-text-secondary">
+                      Efectivo, Yape, Plin o tarjeta Visa / Mastercard en
+                      recepción (POS).
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              {payState.error ? (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                  <span>{payState.error}</span>
+                </div>
+              ) : null}
+
+              <form action={payAction} className="mt-5 space-y-5">
+                <input type="hidden" name="code" value={holdSummary.code} />
+                <input type="hidden" name="mode" value={paymentMode} />
+                <input type="hidden" name="payMethod" value={payMethod} />
+                <input
+                  type="hidden"
+                  name="declaredAmount"
+                  value={payNowAmount.toFixed(2)}
+                />
+
+                {paymentMode === "yape_plin" ? (
+                  <div className="space-y-5">
+                    {/* Monto a pagar ahora */}
+                    <div>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-text-secondary">
+                        Elige el monto a pagar ahora
                       </p>
-                      <p>
-                        Número Yape / Plin:{" "}
-                        <strong>999 999 999 (número de ejemplo — pago simulado)</strong>
-                        .
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => setAmountChoice("deposit")}
+                          className={`min-h-[46px] rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
+                            amountChoice === "deposit"
+                              ? "border-brand-action bg-brand-action text-white"
+                              : "border-border-subtle bg-white text-brand-deep"
+                          }`}
+                        >
+                          Adelanto (1 noche) {formatMoney(holdSummary.deposit)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAmountChoice("total")}
+                          className={`min-h-[46px] rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
+                            amountChoice === "total"
+                              ? "border-brand-action bg-brand-action text-white"
+                              : "border-border-subtle bg-white text-brand-deep"
+                          }`}
+                        >
+                          Total {formatMoney(holdSummary.total)}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Método */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          { id: "yape", label: "Yape" },
+                          { id: "plin", label: "Plin" },
+                          { id: "transferencia", label: "Transferencia" },
+                        ] as const
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setPayMethod(m.id)}
+                          className={`min-h-[42px] rounded-lg border px-2 text-xs font-bold ${
+                            payMethod === m.id
+                              ? "border-brand-action bg-surface text-brand-action"
+                              : "border-border-subtle bg-white text-text-primary"
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* 3 pasos numerados */}
+                    <ol className="space-y-4">
+                      <li className="rounded-xl border border-border-subtle bg-surface p-4">
+                        <p className="text-xs font-bold text-brand-deep">
+                          1) Transfiere {formatMoney(payNowAmount)}
+                        </p>
+                        {payMethod === "transferencia" ? (
+                          <div className="mt-2 space-y-2 text-xs text-text-primary">
+                            <p>
+                              <strong>Banco de ejemplo</strong> · Cta.{" "}
+                              <code>000-0000000-0-00</code> · CCI{" "}
+                              <code>000-000-000000000000-00</code> · Titular:{" "}
+                              <strong>Hostal La Bombonera</strong> (datos de
+                              ejemplo — pago simulado)
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyText("000-0000000-0-00", "cuenta")
+                                }
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                                {copiedLabel === "cuenta"
+                                  ? "¡Copiado!"
+                                  : "Copiar cuenta"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyText("000-000-000000000000-00", "cci")
+                                }
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                                {copiedLabel === "cci"
+                                  ? "¡Copiado!"
+                                  : "Copiar CCI"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyText(payNowAmount.toFixed(2), "monto")
+                                }
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                                {copiedLabel === "monto"
+                                  ? "¡Copiado!"
+                                  : "Copiar monto"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-center">
+                            <div className="flex-1 space-y-2 text-xs text-text-primary">
+                              <p>
+                                Yapea o plinea{" "}
+                                <strong>{formatMoney(payNowAmount)}</strong> a:{" "}
+                                <strong>999 999 999</strong> — Titular:{" "}
+                                <strong>Hostal La Bombonera</strong> (número de
+                                ejemplo — pago simulado)
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyText("999999999", "numero")
+                                  }
+                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
+                                >
+                                  <Copy className="h-3.5 w-3.5" />
+                                  {copiedLabel === "numero"
+                                    ? "¡Número copiado!"
+                                    : "Copiar número"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    copyText(payNowAmount.toFixed(2), "monto")
+                                  }
+                                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
+                                >
+                                  <Copy className="h-3.5 w-3.5" />
+                                  {copiedLabel === "monto"
+                                    ? "¡Monto copiado!"
+                                    : "Copiar monto"}
+                                </button>
+                              </div>
+                            </div>
+                            <div className="qr-always-white hidden h-28 w-28 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-brand-action bg-white p-2 text-center lg:flex">
+                              <QrCode className="h-16 w-16 text-[#1E6FA8]" />
+                              <span className="text-[9px] font-bold text-[#1E6FA8]">
+                                QR DE EJEMPLO
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </li>
+
+                      <li className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-text-primary">
+                        <p className="font-bold text-brand-deep">
+                          2) En el mensaje del Yape escribe tu código{" "}
+                          <span className="font-mono">{holdSummary.code}</span>
+                        </p>
+                      </li>
+
+                      <li className="space-y-3 rounded-xl border border-border-subtle bg-surface p-4">
+                        <p className="text-xs font-bold text-brand-deep">
+                          3) Envíanos tu comprobante (captura obligatoria)
+                        </p>
+
+                        <div>
+                          <label
+                            htmlFor="proofFile"
+                            className="mb-1 block text-xs font-semibold text-text-secondary"
+                          >
+                            Captura del pago (JPG, PNG, WEBP o PDF, máx. 5 MB) *
+                          </label>
+                          <input
+                            ref={fileInputRef}
+                            id="proofFile"
+                            name="proofFile"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            required
+                            onChange={handleProofFileChange}
+                            className="block w-full text-xs text-text-primary file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-brand-action file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-action-hover"
+                          />
+                          {proofClientError ? (
+                            <p className="mt-1 text-xs font-semibold text-red-700">
+                              {proofClientError}
+                            </p>
+                          ) : null}
+                          {proofFileName ? (
+                            <div className="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-white p-2.5">
+                              {proofPreviewUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={proofPreviewUrl}
+                                  alt="Vista previa del comprobante"
+                                  className="h-16 w-16 rounded-lg object-cover"
+                                />
+                              ) : proofIsPdf ? (
+                                <FileText className="h-8 w-8 text-brand-action" />
+                              ) : null}
+                              <div className="min-w-0 flex-1 text-xs">
+                                <p className="truncate font-semibold text-brand-deep">
+                                  {proofFileName}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => fileInputRef.current?.click()}
+                                  className="mt-1 inline-flex items-center gap-1 font-semibold text-brand-action underline"
+                                >
+                                  <Upload className="h-3 w-3" />
+                                  Cambiar archivo
+                                </button>
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="payerName"
+                              className="mb-1 block text-xs font-semibold text-text-secondary"
+                            >
+                              Nombre que aparece en tu Yape/Plin *
+                            </label>
+                            <input
+                              id="payerName"
+                              name="payerName"
+                              type="text"
+                              required
+                              placeholder="Ej. Valeria Mendoza"
+                              className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="paymentTime"
+                              className="mb-1 block text-xs font-semibold text-text-secondary"
+                            >
+                              Hora del pago *
+                            </label>
+                            <input
+                              id="paymentTime"
+                              name="paymentTime"
+                              type="time"
+                              required
+                              defaultValue="14:00"
+                              className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="operationRef"
+                            className="mb-1 block text-xs font-semibold text-text-secondary"
+                          >
+                            N.° de operación (opcional)
+                          </label>
+                          <input
+                            id="operationRef"
+                            name="operationRef"
+                            type="text"
+                            placeholder="Ej. 849201"
+                            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
+                          />
+                        </div>
+                      </li>
+                    </ol>
+
+                    <button
+                      type="submit"
+                      disabled={payPending || !canSubmitOnlineProof}
+                      className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {payPending
+                        ? "Enviando comprobante..."
+                        : !canSubmitOnlineProof
+                          ? "Adjunta la captura de tu pago"
+                          : "Enviar comprobante"}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-text-primary">
+                      <p className="font-bold text-brand-deep">
+                        Reserva sin pago anticipado
                       </p>
-                      <p>
-                        Modo prototipo: al pulsar <strong>“Ya pagué”</strong> tu
-                        reserva quedará registrada para que recepción verifique
-                        el abono en el panel.
+                      <p className="mt-1">
+                        Tu reserva queda registrada sin pago; la mantenemos
+                        hasta las <strong>{unpaidCutoffTime}</strong> del día
+                        de llegada. En recepción podrás pagar con efectivo,
+                        Yape, Plin o tarjeta Visa / Mastercard (POS).
                       </p>
-                      <div className="pt-2">
+                      <div className="mt-3 max-w-xs">
                         <label
-                          htmlFor="operationRef"
+                          htmlFor="pay-arrivalTime"
                           className="mb-1 block font-semibold text-text-secondary"
                         >
-                          N.° de operación (opcional)
+                          Hora estimada de llegada *
                         </label>
                         <input
-                          id="operationRef"
-                          name="operationRef"
+                          id="pay-arrivalTime"
+                          name="arrivalTime"
                           type="text"
-                          placeholder="Ej. 849201"
-                          className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
+                          required
+                          defaultValue={holdSummary.arrivalTime ?? "14:00"}
+                          placeholder="Ej. 15:30"
+                          className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                         />
                       </div>
                     </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-text-primary">
-                  <p className="font-semibold text-brand-action">
-                    Reserva con pago presencial en recepción
-                  </p>
-                  <p className="mt-1">
-                    La habitación se reserva hasta tu hora estimada de llegada y
-                    se libera automáticamente si no llegas dentro de las 2 horas
-                    posteriores.
-                  </p>
-                  <div className="mt-3 max-w-xs">
-                    <label
-                      htmlFor="pay-arrivalTime"
-                      className="mb-1 block font-semibold text-text-secondary"
-                    >
-                      Hora estimada de llegada *
-                    </label>
-                    <input
-                      id="pay-arrivalTime"
-                      name="arrivalTime"
-                      type="text"
-                      required
-                      defaultValue={holdSummary.arrivalTime ?? "14:00"}
-                      placeholder="Ej. 15:30"
-                      className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
-                    />
-                  </div>
-                </div>
-              )}
 
-              <button
-                type="submit"
-                disabled={payPending}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:opacity-60"
-              >
-                {payPending
-                  ? "Confirmando..."
-                  : paymentMode === "yape_plin"
-                    ? "Ya pagué (enviar a verificación)"
-                    : "Confirmar pago en recepción"}
-              </button>
-            </form>
-          </section>
+                    <button
+                      type="submit"
+                      disabled={payPending}
+                      className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:opacity-60"
+                    >
+                      {payPending
+                        ? "Confirmando..."
+                        : "Confirmar reserva sin pago ahora"}
+                    </button>
+                  </div>
+                )}
+              </form>
+
+              <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border-subtle pt-4 text-xs text-text-secondary">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-brand-action" />
+                  Pago directo al hostal, sin intermediarios
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock className="h-4 w-4 text-brand-action" />
+                  No pedimos datos de tarjeta en la web
+                </span>
+              </div>
+            </section>
+          </div>
+
+          {/* Columna derecha fija en escritorio */}
+          <aside className="hidden lg:col-span-5 lg:block">
+            <div className="sticky top-24">{summaryCard}</div>
+          </aside>
         </div>
       </div>
     );
@@ -967,25 +1404,77 @@ export function BookingWizard({
                 </select>
               </div>
 
-              {invoiceType === "factura" ? (
+              {invoiceType === "boleta" ? (
                 <div className="sm:col-span-2">
                   <label
-                    htmlFor="ruc"
+                    htmlFor="invoiceDni"
                     className="mb-1 block text-xs font-semibold text-text-secondary"
                   >
-                    RUC (11 dígitos) *
+                    DNI para boleta (8 dígitos, opcional)
                   </label>
                   <input
-                    id="ruc"
-                    name="ruc"
+                    id="invoiceDni"
+                    name="invoiceDni"
                     type="text"
-                    required
-                    maxLength={11}
-                    placeholder="20XXXXXXXXX"
+                    maxLength={8}
+                    pattern="\d{8}"
+                    placeholder="Ej. 71234567"
                     className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                   />
                 </div>
-              ) : null}
+              ) : (
+                <>
+                  <div>
+                    <label
+                      htmlFor="ruc"
+                      className="mb-1 block text-xs font-semibold text-text-secondary"
+                    >
+                      RUC (11 dígitos) *
+                    </label>
+                    <input
+                      id="ruc"
+                      name="ruc"
+                      type="text"
+                      required
+                      maxLength={11}
+                      placeholder="20601234567"
+                      className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="invoiceBusinessName"
+                      className="mb-1 block text-xs font-semibold text-text-secondary"
+                    >
+                      Razón social *
+                    </label>
+                    <input
+                      id="invoiceBusinessName"
+                      name="invoiceBusinessName"
+                      type="text"
+                      required
+                      placeholder="Empresa S.A.C."
+                      className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="invoiceAddress"
+                      className="mb-1 block text-xs font-semibold text-text-secondary"
+                    >
+                      Dirección fiscal *
+                    </label>
+                    <input
+                      id="invoiceAddress"
+                      name="invoiceAddress"
+                      type="text"
+                      required
+                      placeholder="Av. Principal 123, Chepén"
+                      className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
+                    />
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Consentimientos obligatorios separados sin premarcar (Ley N.° 29733) */}

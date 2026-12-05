@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   pgTable,
   pgEnum,
+  customType,
   uuid,
   text,
   integer,
@@ -14,6 +15,12 @@ import {
   uniqueIndex,
   check,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 // =============================================================================
 // Enums (SPEC §5)
@@ -66,11 +73,23 @@ export const consentMediumEnum = pgEnum("consent_medium", [
 
 export const reservationStatusEnum = pgEnum("reservation_status", [
   "pendiente_pago",
+  "pago_observado",
   "confirmada",
   "en_casa",
   "finalizada",
   "cancelada",
   "no_show",
+]);
+
+export const paymentProofStatusEnum = pgEnum("payment_proof_status", [
+  "pendiente",
+  "confirmado",
+  "observado",
+]);
+
+export const invoiceStatusEnum = pgEnum("invoice_status", [
+  "emitido",
+  "anulado",
 ]);
 
 export const invoiceTypeEnum = pgEnum("invoice_type", ["boleta", "factura"]);
@@ -274,12 +293,16 @@ export const reservations = pgTable(
       .default("0.00"),
     status: reservationStatusEnum("status").notNull().default("pendiente_pago"),
     paymentReported: boolean("payment_reported").notNull().default(false),
+    paymentObservation: text("payment_observation"),
     channel: channelEnum("channel").notNull().default("web"),
     utmSource: text("utm_source"),
     utmMedium: text("utm_medium"),
     utmCampaign: text("utm_campaign"),
     invoiceType: invoiceTypeEnum("invoice_type").notNull().default("boleta"),
+    invoiceDni: text("invoice_dni"),
     ruc: text("ruc"),
+    invoiceBusinessName: text("invoice_business_name"),
+    invoiceAddress: text("invoice_address"),
     arrivalTime: text("arrival_time"),
     notes: text("notes"),
     holdExpiresAt: timestamp("hold_expires_at", { withTimezone: true }),
@@ -323,6 +346,12 @@ export const payments = pgTable(
     amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
     method: paymentMethodEnum("method").notNull(),
     reference: text("reference"),
+    confirmedByOwner: boolean("confirmed_by_owner").notNull().default(false),
+    posBrand: text("pos_brand"),
+    posLast4: text("pos_last4"),
+    posVoucher: text("pos_voucher"),
+    cashReceived: numeric("cash_received", { precision: 10, scale: 2 }),
+    cashChange: numeric("cash_change", { precision: 10, scale: 2 }),
     verifiedBy: uuid("verified_by").references(() => users.id, {
       onDelete: "set null",
     }),
@@ -332,6 +361,97 @@ export const payments = pgTable(
     index("payments_reservation_idx").on(table.reservationId),
     index("payments_paid_at_idx").on(table.paidAt),
     check("payments_amount_positive", sql`${table.amount} > 0`),
+  ]
+);
+
+export const paymentProofs = pgTable(
+  "payment_proofs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    declaredAmount: numeric("declared_amount", {
+      precision: 10,
+      scale: 2,
+    }).notNull(),
+    method: paymentMethodEnum("method").notNull(),
+    payerName: text("payer_name").notNull(),
+    operationNumber: text("operation_number"),
+    paymentTime: text("payment_time").notNull(),
+    fileData: bytea("file_data"),
+    fileMimeType: text("file_mime_type").notNull(),
+    fileSizeBytes: integer("file_size_bytes").notNull(),
+    status: paymentProofStatusEnum("status").notNull().default("pendiente"),
+    observationReason: text("observation_reason"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("payment_proofs_reservation_idx").on(table.reservationId),
+    index("payment_proofs_status_created_idx").on(
+      table.status,
+      table.createdAt
+    ),
+    check("payment_proofs_amount_positive", sql`${table.declaredAmount} > 0`),
+  ]
+);
+
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "restrict" }),
+    paymentId: uuid("payment_id")
+      .notNull()
+      .references(() => payments.id, { onDelete: "restrict" }),
+    type: invoiceTypeEnum("type").notNull(),
+    series: text("series").notNull(),
+    correlative: integer("correlative").notNull(),
+    fullNumber: text("full_number").notNull().unique(),
+    issuedAt: timestamp("issued_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    customerName: text("customer_name").notNull(),
+    customerDocType: text("customer_doc_type").notNull(),
+    customerDocNumber: text("customer_doc_number").notNull(),
+    customerAddress: text("customer_address"),
+    items: jsonb("items")
+      .$type<
+        Array<{
+          description: string;
+          quantity: number;
+          unitPrice: number;
+          total: number;
+        }>
+      >()
+      .notNull(),
+    subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull(),
+    igv: numeric("igv", { precision: 10, scale: 2 }).notNull(),
+    total: numeric("total", { precision: 10, scale: 2 }).notNull(),
+    totalInWords: text("total_in_words").notNull(),
+    paymentMethod: paymentMethodEnum("payment_method").notNull(),
+    status: invoiceStatusEnum("status").notNull().default("emitido"),
+    voidReason: text("void_reason"),
+    voidedBy: uuid("voided_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("invoices_reservation_idx").on(table.reservationId),
+    index("invoices_payment_idx").on(table.paymentId),
+    uniqueIndex("invoices_series_correlative_uidx").on(
+      table.series,
+      table.correlative
+    ),
   ]
 );
 
@@ -464,9 +584,12 @@ export const posts = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     title: text("title").notNull(),
+    titleEn: text("title_en"),
     slug: text("slug").notNull().unique(),
     summary: text("summary").notNull(),
+    summaryEn: text("summary_en"),
     content: text("content").notNull(),
+    contentEn: text("content_en"),
     image: text("image").notNull().default("/fotos/hero-hostal.jpg"),
     published: boolean("published").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -517,8 +640,10 @@ export const products = pgTable(
       .notNull()
       .references(() => productCategories.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
+    nameEn: text("name_en"),
     slug: text("slug").notNull().unique(),
     description: text("description").notNull().default(""),
+    descriptionEn: text("description_en"),
     priceCents: integer("price_cents").notNull(),
     stock: integer("stock").notNull().default(0),
     minStock: integer("min_stock").notNull().default(3),
@@ -625,7 +750,9 @@ export const promotions = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     title: text("title").notNull(),
+    titleEn: text("title_en"),
     text: text("text").notNull(),
+    textEn: text("text_en"),
     image: text("image").notNull().default("/fotos/hero-hostal.jpg"),
     link: text("link").notNull().default("/reservar"),
     startsAt: date("starts_at", { mode: "string" }).notNull(),
@@ -688,3 +815,6 @@ export type OrderChannel = (typeof orderChannelEnum.enumValues)[number];
 export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];
 export type BookingFunnelStep =
   (typeof bookingFunnelStepEnum.enumValues)[number];
+export type PaymentProofStatus =
+  (typeof paymentProofStatusEnum.enumValues)[number];
+export type InvoiceStatus = (typeof invoiceStatusEnum.enumValues)[number];

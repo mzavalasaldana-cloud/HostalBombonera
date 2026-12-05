@@ -283,6 +283,42 @@ async function CajaContent({
         )}
       </section>
 
+      {/* Yape/Plin a cuadrar con el propietario (B.5) */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-brand-deep">
+          Yape / Plin a cuadrar con el propietario
+        </h2>
+        <p className="mt-1 text-xs text-text-secondary">
+          Total Yape + Plin del día:{" "}
+          <strong>
+            {formatMoney(totalsByMethod.yape + totalsByMethod.plin)}
+          </strong>
+        </p>
+        {paymentRows.filter((p) => p.method === "yape" || p.method === "plin")
+          .length === 0 ? (
+          <p className="mt-2 text-xs text-text-secondary">
+            Sin operaciones Yape/Plin registradas en esta fecha.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border-subtle text-xs">
+            {paymentRows
+              .filter((p) => p.method === "yape" || p.method === "plin")
+              .map((p) => (
+                <li key={p.id} className="flex justify-between py-2">
+                  <span>
+                    <strong>{PAYMENT_METHOD_LABELS[p.method]}</strong> ·{" "}
+                    {p.reservationCode} ({p.guestFirst} {p.guestLast}) · Ref.:{" "}
+                    {p.reference ?? "—"}
+                  </span>
+                  <span className="font-bold text-brand-action">
+                    {formatMoney(p.amount)}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
+
       {/* Ventas de mostrador (Bar y tienda) */}
       <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
         <h2 className="text-base font-semibold text-brand-deep">

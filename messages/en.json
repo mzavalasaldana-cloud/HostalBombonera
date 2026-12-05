@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "home": "Home",
+    "rooms": "Rooms",
+    "services": "Services",
+    "store": "Bar & Store",
+    "location": "Location",
+    "guide": "Chepén Guide",
+    "reviews": "Reviews",
+    "book": "Book Now",
+    "faq": "FAQ"
+  },
+  "common": {
+    "spanishOnly": "Available in Spanish only",
+    "legalRefNote": "Translation for reference; the Spanish version prevails.",
+    "bookNow": "Book now",
+    "viewDetails": "View details",
+    "from": "From",
+    "perNight": "/ night",
+    "referentialImage": "Reference image"
+  },
+  "home": {
+    "availableToday": "Today: {count} rooms available from {price}",
+    "remaining": "Only {count} left",
+    "benefitsTitle": "Comfort and safety in every stay",
+    "roomsTitle": "Our rooms"
+  },
+  "booking": {
+    "title": "Online Booking",
+    "subtitle": "Real-time availability at Hostal La Bombonera — Chepén.",
+    "step1": "1. Dates & guests",
+    "step2": "2. Room & summary",
+    "step3": "3. Details & consent",
+    "step4": "4. Payment",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "guests": "Guests",
+    "search": "Check availability",
+    "continueDraft": "Continue your booking →"
+  },
+  "legal": {
+    "complaintsNote": "Official Peruvian Complaints Book (Libro de Reclamaciones — INDECOPI). The form is presented in Spanish as required by local regulation; you may submit any complaint or claim regarding our hospitality services here."
+  }
+}

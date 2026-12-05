@@ -123,7 +123,7 @@ describe("motor conversacional WhatsApp (SPEC §8)", () => {
     res = await step("Factura", "inv_factura");
     expect(res.newState).toBe("BOOK_RUC");
 
-    res = await step("20601234567");
+    res = await step("20601234565");
     expect(res.newState).toBe("BOOK_PAYMENT");
     expect(res.replies[0]?.body).toContain("S/ 100,00");
     expect(res.replies[0]?.body).toContain("S/ 50,00");
@@ -144,7 +144,7 @@ describe("motor conversacional WhatsApp (SPEC §8)", () => {
         acceptPrivacy: true,
         acceptPromotions: true,
         invoiceType: "factura",
-        ruc: "20601234567",
+        ruc: "20601234565",
         paymentMode: "yape_plin",
         arrivalTime: null,
       },

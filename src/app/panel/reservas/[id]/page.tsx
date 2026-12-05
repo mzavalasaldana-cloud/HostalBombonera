@@ -2,16 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, desc, eq } from "drizzle-orm";
-import { ArrowLeft, CheckCircle2, Star } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileDown, MessageCircle, Star } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   guests,
+  invoices,
   payments,
   reservations,
   rooms,
   roomTypes,
   users,
 } from "@/db/schema";
+import { getSession } from "@/lib/auth";
 import { formatDateLima, formatDateTimeLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { getPublicSiteUrl } from "@/lib/public-constants";
@@ -23,6 +25,7 @@ import {
   RESERVATION_STATUS_LABELS,
 } from "@/lib/ui-labels";
 import { ReservationActions } from "@/components/panel/reservation-actions";
+import { InvoiceVoidButton } from "@/components/panel/invoice-void-button";
 
 async function ReservaDetailContent({
   params,
@@ -58,7 +61,8 @@ async function ReservaDetailContent({
     notFound();
   }
 
-  const [paymentRows, allRooms] = await Promise.all([
+  const [session, paymentRows, allRooms, invoiceRows] = await Promise.all([
+    getSession(),
     db
       .select({
         id: payments.id,
@@ -83,6 +87,11 @@ async function ReservaDetailContent({
       .from(rooms)
       .innerJoin(roomTypes, eq(rooms.roomTypeId, roomTypes.id))
       .orderBy(asc(rooms.floor), asc(rooms.number)),
+    db
+      .select()
+      .from(invoices)
+      .where(eq(invoices.reservationId, id))
+      .orderBy(desc(invoices.issuedAt)),
   ]);
 
   const { reservation, guest, room, roomType } = row;
@@ -301,6 +310,81 @@ async function ReservaDetailContent({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </section>
+
+      {/* Comprobantes PDF simulados (Complemento B.4 y B.5) */}
+      <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-brand-deep">
+          Comprobantes emitidos (Boleta / Factura PDF simulada)
+        </h2>
+        {invoiceRows.length === 0 ? (
+          <p className="mt-2 text-sm text-text-secondary">
+            Aún no hay comprobantes emitidos. Se generan automáticamente al
+            confirmar cada pago.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {invoiceRows.map((inv) => {
+              const pdfUrl = `${getPublicSiteUrl()}/api/invoices/${inv.id}/pdf`;
+              const waPhone = (guest.phone ?? "").replace(/\D/g, "");
+              return (
+                <div
+                  key={inv.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 text-xs"
+                >
+                  <div>
+                    <p className="font-bold text-brand-deep">
+                      {inv.fullNumber} ({inv.type.toUpperCase()}) ·{" "}
+                      {formatMoney(inv.total)}
+                    </p>
+                    <p className="text-text-secondary">
+                      Estado:{" "}
+                      <strong
+                        className={
+                          inv.status === "anulado"
+                            ? "text-red-700"
+                            : "text-emerald-800"
+                        }
+                      >
+                        {inv.status === "anulado"
+                          ? `Anulado (simulado): ${inv.voidReason ?? ""}`
+                          : "Emitido (simulado)"}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={`/api/invoices/${inv.id}/pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-brand-action px-3 py-1.5 font-semibold text-white hover:bg-brand-action-hover"
+                    >
+                      <FileDown className="h-3.5 w-3.5" />
+                      Descargar PDF
+                    </a>
+                    {waPhone ? (
+                      <a
+                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
+                          `Hola ${guest.firstName}, aquí tienes tu comprobante ${inv.fullNumber} de tu reserva ${reservation.code} en Hostal La Bombonera: ${pdfUrl}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#1A7F4B] px-3 py-1.5 font-semibold text-white hover:bg-[#14653b]"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Reenviar por WhatsApp
+                      </a>
+                    ) : null}
+                    {session?.role === "propietario" && inv.status !== "anulado" ? (
+                      <InvoiceVoidButton invoiceId={inv.id} />
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

@@ -14,6 +14,7 @@ import {
   type DailyCalendarSlot,
 } from "@/lib/availability";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
+import { getPaymentSettings } from "@/lib/billing";
 import { addDaysISO, parseLimaDateInput, todayLimaISO } from "@/lib/dates";
 import {
   findAlternativeAvailableDates,
@@ -58,7 +59,10 @@ async function ReservarContent({
     Math.max(1, Number.parseInt(params.guests ?? "2", 10) || 2)
   );
 
-  const hostelData = await getPublicHostelData();
+  const [hostelData, paymentSettings] = await Promise.all([
+    getPublicHostelData(),
+    getPaymentSettings(),
+  ]);
 
   // Si estamos en paso 4 con código, exigir sesión verificada por los últimos 4 dígitos antes de mostrar datos o pago
   let holdSummary: HoldSummary | null = null;
@@ -140,6 +144,10 @@ async function ReservarContent({
       phoneDisplay={hostelData.info.phoneDisplay}
       calendarSlots={calendarSlots}
       extras={extras}
+      checkInTime={hostelData.info.checkInTime}
+      checkOutTime={hostelData.info.checkOutTime}
+      cancellationPolicy={paymentSettings.cancellationPolicy}
+      unpaidCutoffTime={paymentSettings.unpaidCutoffTime}
     />
   );
 }

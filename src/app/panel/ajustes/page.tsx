@@ -13,13 +13,14 @@ import { UsersManagementPanel } from "@/components/panel/ajustes-users";
 import { TwoFactorSettingsCard } from "@/components/panel/ajustes-totp";
 import { ExtraSettingsForms } from "@/components/panel/ajustes-extra";
 import { DEFAULT_NATIONAL_HOLIDAYS } from "@/lib/complaints";
+import { getPaymentSettings } from "@/lib/billing";
 import { DEFAULT_CAMPAIGN_VARIANTS, type CampaignVariant } from "@/lib/public-data";
 import { DEFAULT_BAR_SCHEDULE, type BarSchedule } from "@/lib/store";
 
 async function AjustesContent() {
   const session = await requireRole(["propietario"]);
 
-  const [goals, settingRows, typeRows, userRows] = await Promise.all([
+  const [goals, settingRows, typeRows, userRows, paymentSettings] = await Promise.all([
     getKpiGoals(),
     db.select().from(settings),
     db.select().from(roomTypes),
@@ -34,6 +35,7 @@ async function AjustesContent() {
       })
       .from(users)
       .orderBy(asc(users.createdAt)),
+    getPaymentSettings(),
   ]);
 
   const map = new Map(settingRows.map((s) => [s.key, s.value]));
@@ -114,6 +116,7 @@ async function AjustesContent() {
         barSchedule={barSchedule}
         holidays={holidays}
         campaignVariants={campaignVariants}
+        paymentSettings={paymentSettings}
       />
     </div>
   );

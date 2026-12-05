@@ -26,6 +26,7 @@ export const RECEPTION_ALLOWED_ROUTES = [
   "/panel/habitaciones",
   "/panel/huespedes",
   "/panel/caja",
+  "/panel/pagos-por-verificar",
   "/panel/productos",
   "/panel/pedidos",
   "/panel/reclamaciones",

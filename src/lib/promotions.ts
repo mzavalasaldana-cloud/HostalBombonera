@@ -9,7 +9,9 @@ export const PUBLIC_PROMOTIONS_CACHE_TAG = "public-promotions";
 export interface PublicPromotion {
   id: string;
   title: string;
+  titleEn?: string | null;
   text: string;
+  textEn?: string | null;
   image: string;
   link: string;
   startsAt: string;
@@ -54,7 +56,9 @@ export async function getActivePromotions(): Promise<PublicPromotion[]> {
     return rows.map((r) => ({
       id: r.id,
       title: r.title,
+      titleEn: r.titleEn,
       text: r.text,
+      textEn: r.textEn,
       image: r.image,
       link: r.link,
       startsAt: r.startsAt,
@@ -75,7 +79,9 @@ export async function getAllPromotionsForPanel(): Promise<PublicPromotion[]> {
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
+    titleEn: r.titleEn,
     text: r.text,
+    textEn: r.textEn,
     image: r.image,
     link: r.link,
     startsAt: r.startsAt,

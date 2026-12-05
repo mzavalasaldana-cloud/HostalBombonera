@@ -24,6 +24,7 @@ import {
 } from "@/db/schema";
 import { formatDateLima, formatDateTimeLima, todayLimaISO } from "@/lib/dates";
 import { getComplaintsForPanel } from "@/lib/complaints";
+import { getPendingPaymentProofs } from "@/lib/payment-proofs";
 import { formatMoney } from "@/lib/money";
 import { computeReservationBalance } from "@/lib/reservations";
 import {
@@ -51,6 +52,7 @@ async function HoyContent({
     cleaningRooms,
     handoffConvs,
     complaintRows,
+    pendingProofs,
   ] = await Promise.all([
     db
       .select({
@@ -169,6 +171,7 @@ async function HoyContent({
       .where(eq(waConversations.handoff, true))
       .orderBy(desc(waConversations.lastMessageAt)),
     getComplaintsForPanel(),
+    getPendingPaymentProofs(),
   ]);
 
   const expiringComplaints = complaintRows.filter(
@@ -306,6 +309,21 @@ async function HoyContent({
           </div>
           <p className="mt-2 text-3xl font-bold text-[#1A7F4B]">
             {handoffConvs.length}
+          </p>
+        </Link>
+
+        <Link
+          href="/panel/pagos-por-verificar"
+          className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs transition hover:border-brand-action/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              Pagos por verificar
+            </span>
+            <Clock className="h-4 w-4 text-brand-action" />
+          </div>
+          <p className="mt-2 text-3xl font-bold text-brand-action">
+            {pendingProofs.length}
           </p>
         </Link>
       </div>

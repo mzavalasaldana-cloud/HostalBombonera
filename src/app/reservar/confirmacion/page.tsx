@@ -1,18 +1,26 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   CheckCircle2,
   MapPin,
   MessageCircle,
   Clock,
+  FileDown,
+  AlertTriangle,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
 import { ConfirmationTracker } from "@/components/public/confirmation-tracker";
 import { db } from "@/lib/db";
-import { guests, reservations, rooms, roomTypes } from "@/db/schema";
+import {
+  guests,
+  invoices,
+  reservations,
+  rooms,
+  roomTypes,
+} from "@/db/schema";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -50,9 +58,12 @@ async function ConfirmationQueryContent({
 
   const [row] = await db
     .select({
+      id: reservations.id,
       code: reservations.code,
       status: reservations.status,
       paymentReported: reservations.paymentReported,
+      paymentObservation: reservations.paymentObservation,
+      invoiceType: reservations.invoiceType,
       checkIn: reservations.checkIn,
       checkOut: reservations.checkOut,
       nights: reservations.nights,
@@ -95,12 +106,36 @@ async function ConfirmationQueryContent({
     );
   }
 
-  const hostelData = await getPublicHostelData();
+  const [hostelData, issuedInvoices] = await Promise.all([
+    getPublicHostelData(),
+    db
+      .select({
+        id: invoices.id,
+        type: invoices.type,
+        fullNumber: invoices.fullNumber,
+        total: invoices.total,
+      })
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.reservationId, row.id),
+          eq(invoices.status, "emitido")
+        )
+      )
+      .orderBy(desc(invoices.issuedAt)),
+  ]);
   const balance = computeReservationBalance(row.total, row.paid);
   const waUrl = buildPublicWhatsAppUrl(
-    `Hola, acabo de registrar mi reserva ${row.code} (${formatDateLima(row.checkIn)} al ${formatDateLima(row.checkOut)}) en ${hostelData.info.name}.`,
+    `Hola, acabo de registrar mi reserva ${row.code} (${formatDateLima(row.checkIn)} al ${formatDateLima(row.checkOut)}, monto ${formatMoney(row.deposit)}) en ${hostelData.info.name}.`,
     hostelData.info.whatsappNumber
   );
+
+  const isConfirmed =
+    row.status === "confirmada" ||
+    row.status === "en_casa" ||
+    row.status === "finalizada";
+  const isObserved = row.status === "pago_observado";
+  const isVerifying = row.status === "pendiente_pago" && row.paymentReported;
 
   const remainingStaysForBenefit = Math.max(0, 5 - row.staysCount);
 
@@ -114,7 +149,13 @@ async function ConfirmationQueryContent({
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-              Reserva registrada
+              {isConfirmed
+                ? "Reserva confirmada"
+                : isObserved
+                  ? "Pago observado"
+                  : isVerifying
+                    ? "Pago en verificación"
+                    : "Reserva registrada"}
             </p>
             <h1 className="text-2xl font-bold text-brand-deep">
               Código {row.code}
@@ -122,13 +163,82 @@ async function ConfirmationQueryContent({
           </div>
         </div>
 
+        {/* Línea de tiempo de verificación */}
+        <ol
+          aria-label="Estado de verificación"
+          className="mt-5 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4"
+        >
+          <li className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-900">
+            Reserva registrada ✓
+          </li>
+          <li
+            className={`rounded-lg border px-2.5 py-2 font-semibold ${
+              isVerifying || isConfirmed
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                : "border-border-subtle bg-surface text-text-secondary"
+            }`}
+          >
+            Comprobante enviado {isVerifying || isConfirmed ? "✓" : "·"}
+          </li>
+          <li
+            className={`rounded-lg border px-2.5 py-2 font-semibold ${
+              isConfirmed
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                : isVerifying
+                  ? "border-brand-light bg-surface text-brand-deep"
+                  : "border-border-subtle bg-surface text-text-secondary"
+            }`}
+          >
+            Recepción verifica {isConfirmed ? "✓" : "·"}
+          </li>
+          <li
+            className={`rounded-lg border px-2.5 py-2 font-semibold ${
+              isConfirmed
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                : "border-border-subtle bg-surface text-text-secondary"
+            }`}
+          >
+            Reserva confirmada {isConfirmed ? "✓" : "·"}
+          </li>
+        </ol>
+
+        {isVerifying ? (
+          <div className="mt-4 rounded-xl border border-brand-light bg-surface px-4 py-3 text-xs font-medium text-brand-deep">
+            <strong>Tu habitación queda bloqueada 24 h mientras verificamos.</strong>{" "}
+            Puedes recargar esta página o{" "}
+            <Link
+              href={`/reservar/confirmacion?codigo=${encodeURIComponent(row.code)}`}
+              className="font-bold text-brand-action underline"
+            >
+              consultar el estado aquí
+            </Link>
+            .
+          </div>
+        ) : null}
+
+        {isObserved ? (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
+            <span>
+              <strong>Pago observado:</strong>{" "}
+              {row.paymentObservation ??
+                "Recepción no pudo validar tu comprobante. Por favor envía uno nuevo o contáctanos por WhatsApp."}
+            </span>
+          </div>
+        ) : null}
+
         <p className="mt-4 text-sm text-text-primary">
           ¡Gracias,{" "}
           <strong>
             {row.guestFirst} {row.guestLast}
           </strong>
-          ! Tu reserva está registrada en nuestro sistema de recepción como{" "}
-          <strong>pendiente de verificación de pago</strong>.
+          !{" "}
+          {isConfirmed
+            ? "Tu pago fue verificado y tu reserva está confirmada."
+            : "Tu reserva está registrada en nuestro sistema de recepción."}
         </p>
 
         <dl className="mt-6 grid gap-3 rounded-xl bg-surface p-4 text-sm sm:grid-cols-2">
@@ -178,23 +288,56 @@ async function ConfirmationQueryContent({
             : `Te faltan ${remainingStaysForBenefit} estancia(s) para tu beneficio de noche de descuento (llevas ${row.staysCount}/5).`}
         </div>
 
-        {row.status === "pendiente_pago" ? (
+        {row.status === "pendiente_pago" || row.status === "pago_observado" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs text-text-primary">
             <span>
-              {row.paymentReported
-                ? "Pago reportado correctamente. Recepción validará tu abono pronto."
-                : "¿Deseas cambiar tu medio de pago o reportar tu abono Yape/Plin?"}
+              {row.paymentReported && !isObserved
+                ? "Comprobante enviado. Recepción validará tu abono pronto."
+                : "¿Deseas cambiar tu medio de pago o subir tu comprobante?"}
             </span>
             <Link
               href={`/reservar?step=4&code=${encodeURIComponent(row.code)}`}
               className="font-semibold text-brand-action underline"
             >
-              {row.paymentReported
-                ? "Actualizar referencia"
-                : "Cambiar o reportar pago"}
+              {row.paymentReported && !isObserved
+                ? "Enviar otro comprobante"
+                : "Subir comprobante o cambiar pago"}
             </Link>
           </div>
         ) : null}
+
+        {/* Descarga de boleta / factura PDF simulada (Complemento B.4) */}
+        <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-4">
+          <p className="text-xs font-bold text-brand-deep">
+            Comprobante de pago (PDF simulado)
+          </p>
+          {issuedInvoices.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {issuedInvoices.map((inv) => (
+                <a
+                  key={inv.id}
+                  href={`/api/invoices/${inv.id}/pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover"
+                >
+                  <FileDown className="h-4 w-4" />
+                  Descargar {inv.type === "factura" ? "factura" : "boleta"} (PDF) ·{" "}
+                  {inv.fullNumber}
+                </a>
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="mt-2 inline-flex min-h-[42px] cursor-not-allowed items-center gap-2 rounded-lg border border-border-subtle bg-white px-4 py-2 text-xs font-semibold text-text-secondary opacity-70"
+            >
+              <FileDown className="h-4 w-4" />
+              Disponible cuando recepción confirme tu pago
+            </button>
+          )}
+        </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a

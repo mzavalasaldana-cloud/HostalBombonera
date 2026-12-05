@@ -7,6 +7,7 @@ import {
   updateBarScheduleAction,
   updateCampaignVariantsAction,
   updateHolidaysAction,
+  updatePaymentSettingsAction,
   type ExtraSettingsResult,
 } from "@/app/panel/ajustes/extra-actions";
 
@@ -16,11 +17,22 @@ export function ExtraSettingsForms({
   barSchedule,
   holidays,
   campaignVariants,
+  paymentSettings,
 }: {
   barSchedule: BarSchedule;
   holidays: string[];
   campaignVariants: Record<string, CampaignVariant>;
+  paymentSettings: {
+    cancellationPolicy: string;
+    unpaidCutoffTime: string;
+    ownerWhatsapp: string;
+    depositNights: number;
+  };
 }) {
+  const [paySetState, paySetAction, paySetPending] = useActionState(
+    updatePaymentSettingsAction,
+    initialState
+  );
   const [barState, barAction, barPending] = useActionState(
     updateBarScheduleAction,
     initialState
@@ -36,6 +48,80 @@ export function ExtraSettingsForms({
 
   return (
     <div className="space-y-6">
+      {/* Ajustes de pagos y verificación */}
+      <section className="rounded-2xl border border-border-subtle bg-white p-6 shadow-xs">
+        <h2 className="text-lg font-bold text-brand-deep">
+          Pagos, verificación y políticas de reserva
+        </h2>
+        {paySetState.message ? (
+          <p
+            role="status"
+            className={`mt-2 text-xs font-semibold ${paySetState.ok ? "text-emerald-800" : "text-red-700"}`}
+          >
+            {paySetState.message}
+          </p>
+        ) : null}
+        <form action={paySetAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
+              Texto de política de cancelación (visible en /reservar)
+            </label>
+            <input
+              name="cancellationPolicy"
+              required
+              defaultValue={paymentSettings.cancellationPolicy}
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-xs"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
+              Hora límite para reservas sin pago (HH:MM)
+            </label>
+            <input
+              name="unpaidCutoffTime"
+              type="time"
+              required
+              defaultValue={paymentSettings.unpaidCutoffTime}
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-xs"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
+              Noches de adelanto por defecto
+            </label>
+            <input
+              name="depositNights"
+              type="number"
+              min={1}
+              max={10}
+              defaultValue={paymentSettings.depositNights}
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-xs"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-text-secondary">
+              WhatsApp del propietario (OWNER_WHATSAPP — solo uso interno del panel)
+            </label>
+            <input
+              name="ownerWhatsapp"
+              type="text"
+              placeholder="Ej. 51999888777"
+              defaultValue={paymentSettings.ownerWhatsapp}
+              className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-xs"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              disabled={paySetPending}
+              className="min-h-[42px] rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover disabled:opacity-60"
+            >
+              {paySetPending ? "Guardando..." : "Guardar ajustes de pagos"}
+            </button>
+          </div>
+        </form>
+      </section>
+
       {/* Horario Bar y tienda */}
       <section className="rounded-2xl border border-border-subtle bg-white p-6 shadow-xs">
         <h2 className="text-lg font-bold text-brand-deep">

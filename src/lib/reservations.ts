@@ -23,6 +23,10 @@ import {
 } from "@/lib/availability";
 import { formatMoney, roundMoney, toNumber } from "@/lib/money";
 import { applyNightDiscountBenefit, normalizePhoneE164 } from "@/lib/guests";
+import {
+  issueSimulatedInvoiceForPayment,
+  validateRucWithCheckDigit,
+} from "@/lib/billing";
 
 export class ReservationRuleError extends Error {
   readonly code:
@@ -64,7 +68,7 @@ export function validateDocumentNumber(
 }
 
 export function validateRuc(ruc: string): boolean {
-  return /^(10|20)\d{9}$/.test(ruc.trim());
+  return validateRucWithCheckDigit(ruc);
 }
 
 /**
@@ -449,6 +453,12 @@ export async function recordPayment(
     method: PaymentMethod;
     reference?: string | null;
     confirmIfPending?: boolean;
+    confirmedByOwner?: boolean;
+    posBrand?: string | null;
+    posLast4?: string | null;
+    posVoucher?: string | null;
+    cashReceived?: number | null;
+    cashChange?: number | null;
     userId: string;
   },
   database: Database = db
@@ -462,6 +472,7 @@ export async function recordPayment(
   }
 
   return database.transaction(async (tx) => {
+    const txDb = tx as unknown as Database;
     const [res] = await tx
       .select()
       .from(reservations)
@@ -486,13 +497,26 @@ export async function recordPayment(
         amount: amt.toFixed(2),
         method: params.method,
         reference: params.reference?.trim() || null,
+        confirmedByOwner: Boolean(params.confirmedByOwner),
+        posBrand: params.posBrand?.trim() || null,
+        posLast4: params.posLast4?.trim() || null,
+        posVoucher: params.posVoucher?.trim() || null,
+        cashReceived:
+          params.cashReceived !== null && params.cashReceived !== undefined
+            ? roundMoney(params.cashReceived).toFixed(2)
+            : null,
+        cashChange:
+          params.cashChange !== null && params.cashChange !== undefined
+            ? roundMoney(params.cashChange).toFixed(2)
+            : null,
         verifiedBy: params.userId,
       })
       .returning();
 
     const newPaid = roundMoney(toNumber(res.paid) + amt);
     const shouldConfirm =
-      res.status === "pendiente_pago" && (params.confirmIfPending ?? true);
+      (res.status === "pendiente_pago" || res.status === "pago_observado") &&
+      (params.confirmIfPending ?? true);
 
     const [updatedRes] = await tx
       .update(reservations)
@@ -500,9 +524,20 @@ export async function recordPayment(
         paid: newPaid.toFixed(2),
         status: shouldConfirm ? "confirmada" : res.status,
         holdExpiresAt: shouldConfirm ? null : res.holdExpiresAt,
+        paymentObservation: shouldConfirm ? null : res.paymentObservation,
       })
       .where(eq(reservations.id, res.id))
       .returning();
+
+    const invoice = await issueSimulatedInvoiceForPayment(
+      {
+        reservationId: res.id,
+        paymentId: payment.id,
+        amount: amt,
+        paymentMethod: params.method,
+      },
+      txDb
+    );
 
     await tx.insert(auditLog).values({
       userId: params.userId,
@@ -515,10 +550,11 @@ export async function recordPayment(
         amount: amt,
         method: params.method,
         reference: params.reference?.trim() || null,
+        invoiceNumber: invoice.fullNumber,
       },
     });
 
-    return { payment, reservation: updatedRes };
+    return { payment, reservation: updatedRes, invoice };
   });
 }
 

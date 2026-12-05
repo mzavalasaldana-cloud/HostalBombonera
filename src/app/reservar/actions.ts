@@ -15,6 +15,7 @@ import {
   verifyWebBookingPhoneLast4,
 } from "@/lib/public-booking";
 import { getPublicHostelData } from "@/lib/public-data";
+import { submitPaymentProof } from "@/lib/payment-proofs";
 import { ReservationRuleError } from "@/lib/reservations";
 import { createStoreOrder, StoreError } from "@/lib/store";
 import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
@@ -60,7 +61,22 @@ const createWebHoldSchema = z.object({
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
   invoiceType: z.enum(["boleta", "factura"]),
+  invoiceDni: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   ruc: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  invoiceBusinessName: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  invoiceAddress: z
     .string()
     .trim()
     .optional()
@@ -89,7 +105,10 @@ export async function createWebHoldAction(
       email: formData.get("email") ?? undefined,
       arrivalTime: formData.get("arrivalTime") ?? undefined,
       invoiceType: formData.get("invoiceType") || "boleta",
+      invoiceDni: formData.get("invoiceDni") ?? undefined,
       ruc: formData.get("ruc") ?? undefined,
+      invoiceBusinessName: formData.get("invoiceBusinessName") ?? undefined,
+      invoiceAddress: formData.get("invoiceAddress") ?? undefined,
       acceptPrivacy: formData.get("acceptPrivacy") === "on",
       acceptPromotions: formData.get("acceptPromotions") === "on",
       extraItems: (formData.get("extraItems") as string | null) ?? undefined,
@@ -126,7 +145,10 @@ export async function createWebHoldAction(
       email: parsed.data.email,
       arrivalTime: parsed.data.arrivalTime,
       invoiceType: parsed.data.invoiceType,
+      invoiceDni: parsed.data.invoiceDni,
       ruc: parsed.data.ruc,
+      invoiceBusinessName: parsed.data.invoiceBusinessName,
+      invoiceAddress: parsed.data.invoiceAddress,
       acceptPrivacy: parsed.data.acceptPrivacy,
       acceptPromotions: parsed.data.acceptPromotions,
       utm,
@@ -229,6 +251,10 @@ export async function verifyWebBookingPhoneAction(
 const paymentStepSchema = z.object({
   code: z.string().trim().min(3, "Código de reserva inválido."),
   mode: z.enum(["yape_plin", "recepcion"]),
+  payMethod: z.enum(["yape", "plin", "transferencia"]).default("yape"),
+  declaredAmount: z.coerce.number().positive().optional(),
+  payerName: z.string().trim().optional(),
+  paymentTime: z.string().trim().optional(),
   phoneLast4: z
     .string()
     .trim()
@@ -256,6 +282,10 @@ export async function confirmWebPaymentAction(
     const parsed = paymentStepSchema.safeParse({
       code: formData.get("code"),
       mode: formData.get("mode"),
+      payMethod: formData.get("payMethod") || "yape",
+      declaredAmount: formData.get("declaredAmount") ?? undefined,
+      payerName: formData.get("payerName") ?? undefined,
+      paymentTime: formData.get("paymentTime") ?? undefined,
       phoneLast4: formData.get("phoneLast4") ?? undefined,
       operationRef: formData.get("operationRef") ?? undefined,
       arrivalTime: formData.get("arrivalTime") ?? undefined,
@@ -288,13 +318,32 @@ export async function confirmWebPaymentAction(
 
     const hostelData = await getPublicHostelData();
 
-    await submitWebPaymentChoice({
-      code: parsed.data.code,
-      mode: parsed.data.mode,
-      operationRef: parsed.data.operationRef,
-      arrivalTime: parsed.data.arrivalTime,
-      checkInTime: hostelData.info.checkInTime,
-    });
+    if (parsed.data.mode === "recepcion") {
+      await submitWebPaymentChoice({
+        code: parsed.data.code,
+        mode: "recepcion",
+        operationRef: null,
+        arrivalTime: parsed.data.arrivalTime,
+        checkInTime: hostelData.info.checkInTime,
+      });
+    } else {
+      const proofFile = formData.get("proofFile");
+      let fileBuffer: Buffer | null = null;
+      if (proofFile instanceof File && proofFile.size > 0) {
+        const arr = await proofFile.arrayBuffer();
+        fileBuffer = Buffer.from(arr);
+      }
+
+      await submitPaymentProof({
+        code: parsed.data.code,
+        declaredAmount: parsed.data.declaredAmount ?? 50,
+        method: parsed.data.payMethod,
+        payerName: parsed.data.payerName ?? "",
+        operationNumber: parsed.data.operationRef,
+        paymentTime: parsed.data.paymentTime || "12:00",
+        fileBuffer,
+      });
+    }
 
     code = parsed.data.code;
   } catch (err) {
