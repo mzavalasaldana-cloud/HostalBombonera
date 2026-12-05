@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useLocale } from "next-intl";
 import { AlertCircle, ShieldCheck } from "lucide-react";
 import {
   verifyWebBookingPhoneAction,
@@ -14,8 +15,9 @@ export function VerifyBookingPhoneCard({
   redirectTo = "confirmacion",
 }: {
   code?: string;
-  redirectTo?: "confirmacion" | "step4";
+  redirectTo?: "confirmacion" | "step4" | "mi_reserva";
 }) {
+  const isEn = useLocale() === "en";
   const [state, formAction, isPending] = useActionState(
     verifyWebBookingPhoneAction,
     initialState
@@ -30,18 +32,33 @@ export function VerifyBookingPhoneCard({
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-            Verificación de seguridad
+            {isEn ? "Security verification" : "Verificación de seguridad"}
           </p>
           <h1 className="text-xl font-bold text-brand-deep">
-            {trimmedCode ? `Reserva ${trimmedCode}` : "Consultar tu reserva"}
+            {trimmedCode
+              ? `${isEn ? "Booking" : "Reserva"} ${trimmedCode}`
+              : isEn
+                ? "Check your booking"
+                : "Consultar tu reserva"}
           </h1>
         </div>
       </div>
 
       <p className="mt-4 text-sm text-text-primary">
-        Para proteger tus datos personales y mostrar el resumen de tu reserva,
-        ingresa {trimmedCode ? "" : "tu código de reserva y "}los{" "}
-        <strong>últimos 4 dígitos del celular</strong> registrado al reservar.
+        {isEn ? (
+          <>
+            To protect your personal data and show your booking details, enter{" "}
+            {trimmedCode ? "" : "your booking code and "}the{" "}
+            <strong>last 4 digits of the phone number</strong> used when booking.
+          </>
+        ) : (
+          <>
+            Para proteger tus datos personales y mostrar el resumen de tu
+            reserva, ingresa {trimmedCode ? "" : "tu código de reserva y "}los{" "}
+            <strong>últimos 4 dígitos del celular</strong> registrado al
+            reservar.
+          </>
+        )}
       </p>
 
       {state.error ? (
@@ -64,14 +81,14 @@ export function VerifyBookingPhoneCard({
               htmlFor="bookingCodeInput"
               className="mb-1 block text-xs font-semibold text-text-secondary"
             >
-              Código de reserva *
+              {isEn ? "Booking code *" : "Código de reserva *"}
             </label>
             <input
               id="bookingCodeInput"
               name="code"
               type="text"
               required
-              placeholder="Ej. LB-7K3Q9M2P"
+              placeholder={isEn ? "e.g. LB-7K3Q9M2P" : "Ej. LB-7K3Q9M2P"}
               className="min-h-[46px] w-full rounded-lg border border-border-subtle px-3 font-mono text-sm uppercase outline-none focus:border-brand-action"
             />
           </div>
@@ -82,7 +99,9 @@ export function VerifyBookingPhoneCard({
             htmlFor="phoneLast4"
             className="mb-1 block text-xs font-semibold text-text-secondary"
           >
-            Últimos 4 dígitos de tu celular *
+            {isEn
+              ? "Last 4 digits of your phone *"
+              : "Últimos 4 dígitos de tu celular *"}
           </label>
           <input
             id="phoneLast4"

@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useTranslations } from "next-intl";
 import { Cookie } from "lucide-react";
@@ -40,6 +41,11 @@ function getServerSnapshot(): ConsentValue {
 
 export function CookieConsentAnalytics() {
   const t = useTranslations("cookies");
+  const pathname = usePathname();
+  const isBookingPage =
+    pathname === "/reservar" ||
+    pathname.startsWith("/es/reservar") ||
+    pathname.startsWith("/en/reservar");
   const consent = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -47,7 +53,7 @@ export function CookieConsentAnalytics() {
   );
 
   useEffect(() => {
-    if (consent !== "unset") {
+    if (consent !== "unset" || isBookingPage) {
       document.body.style.paddingBottom = "";
       return;
     }
@@ -56,7 +62,7 @@ export function CookieConsentAnalytics() {
     return () => {
       document.body.style.paddingBottom = prev;
     };
-  }, [consent]);
+  }, [consent, isBookingPage]);
 
   function choose(value: "accepted" | "rejected") {
     try {
@@ -102,7 +108,7 @@ fbq('track', 'PageView');`}
         </Script>
       ) : null}
 
-      {consent === "unset" ? (
+      {consent === "unset" && !isBookingPage ? (
         <aside
           aria-label={t("ariaLabel")}
           className="fixed bottom-16 left-0 right-0 z-40 border-t border-border-subtle bg-white/95 px-3 py-2 shadow-md backdrop-blur-xs dark:bg-[#0B1B2B]/95 lg:bottom-0"

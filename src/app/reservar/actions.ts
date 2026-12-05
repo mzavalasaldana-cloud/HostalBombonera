@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AvailabilityError } from "@/lib/availability";
@@ -17,6 +17,11 @@ import {
 import { getPublicHostelData } from "@/lib/public-data";
 import { submitPaymentProof } from "@/lib/payment-proofs";
 import { ReservationRuleError } from "@/lib/reservations";
+import {
+  checkLoginRateLimit,
+  clearLoginAttempts,
+  recordFailedLoginAttempt,
+} from "@/lib/rate-limit";
 import { createStoreOrder, StoreError } from "@/lib/store";
 import { parseUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 
@@ -199,8 +204,15 @@ const verifyBookingPhoneSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{4}$/, "Ingresa exactamente los últimos 4 dígitos de tu celular."),
-  redirectTo: z.enum(["confirmacion", "step4"]).default("confirmacion"),
+  redirectTo: z.enum(["confirmacion", "step4", "mi_reserva"]).default("confirmacion"),
 });
+
+async function getClientIp(): Promise<string> {
+  const hdrs = await headers();
+  const forwarded = hdrs.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return hdrs.get("x-real-ip") ?? "local";
+}
 
 export async function verifyWebBookingPhoneAction(
   _prev: PublicBookingFeedback,
@@ -209,6 +221,17 @@ export async function verifyWebBookingPhoneAction(
   let targetUrl = "";
 
   try {
+    const clientIp = await getClientIp();
+    const rateKey = `booking-verify:${clientIp}`;
+    const limitCheck = checkLoginRateLimit(rateKey);
+    if (!limitCheck.allowed) {
+      const minutes = Math.max(1, Math.ceil(limitCheck.retryAfterSeconds / 60));
+      return {
+        ok: false,
+        error: `Demasiados intentos fallidos. Intenta nuevamente en ${minutes} minuto(s).`,
+      };
+    }
+
     const parsed = verifyBookingPhoneSchema.safeParse({
       code: formData.get("code"),
       phoneLast4: formData.get("phoneLast4"),
@@ -229,6 +252,14 @@ export async function verifyWebBookingPhoneAction(
       parsed.data.phoneLast4
     );
     if (!ok) {
+      const afterFail = recordFailedLoginAttempt(rateKey);
+      if (!afterFail.allowed) {
+        return {
+          ok: false,
+          error:
+            "Has superado el límite de 5 intentos fallidos. Espera 15 minutos antes de volver a intentar.",
+        };
+      }
       return {
         ok: false,
         error:
@@ -236,11 +267,14 @@ export async function verifyWebBookingPhoneAction(
       };
     }
 
+    clearLoginAttempts(rateKey);
     await grantVerifiedBookingAccess(parsed.data.code);
     targetUrl =
       parsed.data.redirectTo === "step4"
         ? `/reservar?step=4&code=${encodeURIComponent(parsed.data.code)}`
-        : `/reservar/confirmacion?codigo=${encodeURIComponent(parsed.data.code)}`;
+        : parsed.data.redirectTo === "mi_reserva"
+          ? `/mi-reserva?codigo=${encodeURIComponent(parsed.data.code)}`
+          : `/reservar/confirmacion?codigo=${encodeURIComponent(parsed.data.code)}`;
   } catch (err) {
     return { ok: false, error: mapBookingError(err) };
   }

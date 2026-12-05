@@ -73,6 +73,11 @@ export async function PublicFooter() {
                 {tNav("faq")}
               </Link>
             </li>
+            <li>
+              <Link href="/mi-reserva" className="hover:underline">
+                {tNav("myBooking")}
+              </Link>
+            </li>
           </ul>
         </div>
 

@@ -360,10 +360,16 @@ async function ConfirmationQueryContent({
           </a>
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-center">
+          <Link
+            href={`/mi-reserva?codigo=${encodeURIComponent(row.code)}`}
+            className="text-xs font-semibold text-brand-action hover:underline"
+          >
+            Ver estado completo en Mi reserva →
+          </Link>
           <Link
             href="/"
-            className="text-xs font-medium text-brand-action hover:underline"
+            className="text-xs font-medium text-text-secondary hover:underline"
           >
             Volver al inicio
           </Link>

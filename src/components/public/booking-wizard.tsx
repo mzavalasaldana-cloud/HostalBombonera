@@ -682,7 +682,13 @@ export function BookingWizard({
                     <ol className="space-y-4">
                       <li className="rounded-xl border border-border-subtle bg-surface p-4">
                         <p className="text-xs font-bold text-brand-deep">
-                          1) Transfiere {formatMoney(payNowAmount)}
+                          1){" "}
+                          {payMethod === "yape"
+                            ? "Yapea"
+                            : payMethod === "plin"
+                              ? "Plinea"
+                              : "Transfiere"}{" "}
+                          {formatMoney(payNowAmount)}
                         </p>
                         {payMethod === "transferencia" ? (
                           <div className="mt-2 space-y-2 text-xs text-text-primary">

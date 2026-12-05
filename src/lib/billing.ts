@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db, type Database } from "@/lib/db";
 import {
   guests,
@@ -143,6 +143,133 @@ export function amountToSpanishWords(amount: number): string {
   return `${integerToSpanishWords(intVal)} CON ${decStr}/100 SOLES`;
 }
 
+export interface InvoiceLineItem {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+function formatDayMonth(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}`;
+}
+
+function shortenRoomTypeName(name: string): string {
+  return name.replace(/^Habitación\s+/i, "Hab. ");
+}
+
+export function buildInvoiceItemsForPayment(params: {
+  code: string;
+  roomTypeName: string;
+  nights: number;
+  checkIn: string;
+  checkOut: string;
+  reservationTotal: number;
+  previousInvoicedTotal: number;
+  paymentAmount: number;
+  roomOrders: Array<{ code: string; totalSoles: number }>;
+}): InvoiceLineItem[] {
+  const amount = roundMoney(Math.max(0, params.paymentAmount));
+  const resTotal = roundMoney(Math.max(0, params.reservationTotal));
+  const prevInvoiced = roundMoney(Math.max(0, params.previousInvoicedTotal));
+  const dateRange = `${formatDayMonth(params.checkIn)} al ${formatDayMonth(params.checkOut)}`;
+  const shortRoom = shortenRoomTypeName(params.roomTypeName);
+  const nightsLabel = `${params.nights} noche${params.nights === 1 ? "" : "s"}`;
+
+  const ordersTotal = roundMoney(
+    params.roomOrders.reduce((s, o) => s + Math.max(0, o.totalSoles), 0)
+  );
+
+  // Caso 1: Pago previo existente -> Saldo (+ consumos de bar/tienda aparte si caben)
+  if (prevInvoiced > 0) {
+    const balanceScope =
+      params.nights > 1
+        ? `noche ${params.nights} de ${params.nights}`
+        : "noche 1 de 1";
+
+    if (ordersTotal > 0 && amount > ordersTotal) {
+      const lodgingBalance = roundMoney(amount - ordersTotal);
+      const lines: InvoiceLineItem[] = [
+        {
+          description: `Saldo de hospedaje — ${balanceScope} (${dateRange}) — Reserva ${params.code}`,
+          quantity: 1,
+          unitPrice: lodgingBalance,
+          total: lodgingBalance,
+        },
+      ];
+      for (const ord of params.roomOrders) {
+        const ordAmt = roundMoney(ord.totalSoles);
+        if (ordAmt > 0) {
+          lines.push({
+            description: `Consumo Bar y Tienda — Pedido ${ord.code}`,
+            quantity: 1,
+            unitPrice: ordAmt,
+            total: ordAmt,
+          });
+        }
+      }
+      return lines;
+    }
+
+    return [
+      {
+        description: `Saldo de hospedaje — ${balanceScope} (${dateRange}) — Reserva ${params.code}`,
+        quantity: 1,
+        unitPrice: amount,
+        total: amount,
+      },
+    ];
+  }
+
+  // Caso 2: Primer pago cubre todo el total -> Hospedaje completo (+ consumos aparte si existen)
+  if (amount >= resTotal - 0.01) {
+    if (ordersTotal > 0 && amount > ordersTotal) {
+      const lodgingPart = roundMoney(amount - ordersTotal);
+      const lines: InvoiceLineItem[] = [
+        {
+          description: `Hospedaje — ${nightsLabel} (${shortRoom}, ${dateRange}) — Reserva ${params.code}`,
+          quantity: 1,
+          unitPrice: lodgingPart,
+          total: lodgingPart,
+        },
+      ];
+      for (const ord of params.roomOrders) {
+        const ordAmt = roundMoney(ord.totalSoles);
+        if (ordAmt > 0) {
+          lines.push({
+            description: `Consumo Bar y Tienda — Pedido ${ord.code}`,
+            quantity: 1,
+            unitPrice: ordAmt,
+            total: ordAmt,
+          });
+        }
+      }
+      return lines;
+    }
+
+    return [
+      {
+        description: `Hospedaje — ${nightsLabel} (${shortRoom}, ${dateRange}) — Reserva ${params.code}`,
+        quantity: 1,
+        unitPrice: amount,
+        total: amount,
+      },
+    ];
+  }
+
+  // Caso 3: Primer pago parcial -> Adelanto
+  return [
+    {
+      description: `Adelanto de hospedaje — ${shortRoom}, noche 1 de ${params.nights} (${dateRange}) — Reserva ${params.code}`,
+      quantity: 1,
+      unitPrice: amount,
+      total: amount,
+    },
+  ];
+}
+
 export async function issueSimulatedInvoiceForPayment(
   params: {
     reservationId: string;
@@ -156,6 +283,8 @@ export async function issueSimulatedInvoiceForPayment(
     .select({
       id: reservations.id,
       code: reservations.code,
+      checkIn: reservations.checkIn,
+      checkOut: reservations.checkOut,
       nights: reservations.nights,
       total: reservations.total,
       invoiceType: reservations.invoiceType,
@@ -193,27 +322,48 @@ export async function issueSimulatedInvoiceForPayment(
 
   const breakdown = computeIgvBreakdown(params.amount);
 
-  const roomOrders = await database
-    .select({
-      code: orders.code,
-      totalCents: orders.totalCents,
-    })
-    .from(orders)
-    .where(eq(orders.reservationId, params.reservationId));
+  const [roomOrders, prevInvoices] = await Promise.all([
+    database
+      .select({
+        code: orders.code,
+        totalCents: orders.totalCents,
+      })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.reservationId, params.reservationId),
+          ne(orders.status, "cancelado")
+        )
+      ),
+    database
+      .select({ total: invoices.total })
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.reservationId, params.reservationId),
+          ne(invoices.status, "anulado")
+        )
+      ),
+  ]);
 
-  const items: Array<{
-    description: string;
-    quantity: number;
-    unitPrice: number;
-    total: number;
-  }> = [
-    {
-      description: `Hospedaje ${res.roomTypeName} (${res.nights} noche${res.nights === 1 ? "" : "s"}) — Reserva ${res.code}${roomOrders.length > 0 ? ` (incl. consumos: ${roomOrders.map((o) => o.code).join(", ")})` : ""}`,
-      quantity: 1,
-      unitPrice: breakdown.total,
-      total: breakdown.total,
-    },
-  ];
+  const previousInvoicedTotal = roundMoney(
+    prevInvoices.reduce((s, inv) => s + toNumber(inv.total), 0)
+  );
+
+  const items = buildInvoiceItemsForPayment({
+    code: res.code,
+    roomTypeName: res.roomTypeName,
+    nights: res.nights,
+    checkIn: res.checkIn,
+    checkOut: res.checkOut,
+    reservationTotal: toNumber(res.total),
+    previousInvoicedTotal,
+    paymentAmount: breakdown.total,
+    roomOrders: roomOrders.map((o) => ({
+      code: o.code,
+      totalSoles: roundMoney(o.totalCents / 100),
+    })),
+  });
 
   const isFactura = res.invoiceType === "factura";
   const customerName = isFactura

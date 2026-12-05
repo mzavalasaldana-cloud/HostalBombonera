@@ -18,6 +18,7 @@ import {
 const loginSchema = z.object({
   email: z.string().trim().email("Ingresa un correo electrónico válido."),
   password: z.string().min(1, "Ingresa tu contraseña."),
+  expectedAccess: z.enum(["recepcion", "administracion"]).optional(),
   totpCode: z.string().optional(),
   next: z.string().optional(),
 });
@@ -49,6 +50,7 @@ export async function loginAction(
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    expectedAccess: formData.get("expectedAccess") || undefined,
     totpCode: formData.get("totpCode") ?? undefined,
     next: formData.get("next") ?? undefined,
   });
@@ -95,6 +97,20 @@ export async function loginAction(
       };
     }
     return { error: "Correo o contraseña incorrectos." };
+  }
+
+  if (parsed.data.expectedAccess === "recepcion" && user.role !== "recepcion") {
+    return {
+      error: "Esta cuenta es de Administración. Elige la opción correcta.",
+    };
+  }
+  if (
+    parsed.data.expectedAccess === "administracion" &&
+    user.role !== "propietario"
+  ) {
+    return {
+      error: "Esta cuenta es de Recepción. Elige la opción correcta.",
+    };
   }
 
   if (user.role === "propietario" && user.totpEnabled && user.totpSecret) {

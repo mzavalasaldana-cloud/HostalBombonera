@@ -1,12 +1,27 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Lock, Mail, LogIn, AlertCircle, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ConciergeBell,
+  KeyRound,
+  Lock,
+  LogIn,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: null, requiresTotp: false };
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
+  const [selectedAccess, setSelectedAccess] = useState<
+    "recepcion" | "administracion" | null
+  >(
+    nextPath?.startsWith("/panel/kpi") || nextPath?.startsWith("/panel/ajustes")
+      ? "administracion"
+      : null
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCancelled, setTotpCancelled] = useState(false);
@@ -17,6 +32,12 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   );
 
   const showTotpStep = Boolean(state.requiresTotp) && !totpCancelled;
+  const heading =
+    selectedAccess === "recepcion"
+      ? "Ingreso de recepción"
+      : selectedAccess === "administracion"
+        ? "Ingreso de administración"
+        : "Elige tu área de acceso";
 
   return (
     <form
@@ -25,6 +46,57 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       className="space-y-5"
     >
       {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
+      {selectedAccess ? (
+        <input type="hidden" name="expectedAccess" value={selectedAccess} />
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => setSelectedAccess("recepcion")}
+          aria-pressed={selectedAccess === "recepcion"}
+          className={`flex flex-col items-start rounded-xl border-2 p-3 text-left transition ${
+            selectedAccess === "recepcion"
+              ? "border-brand-action bg-surface shadow-xs"
+              : "border-border-subtle bg-white hover:border-brand-light"
+          }`}
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-action text-white">
+            <ConciergeBell className="h-5 w-5" />
+          </span>
+          <span className="mt-2 text-sm font-bold text-brand-deep">
+            Recepción
+          </span>
+          <span className="mt-0.5 text-[11px] leading-snug text-text-secondary">
+            Reservas, pagos, check-in/out y caja
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedAccess("administracion")}
+          aria-pressed={selectedAccess === "administracion"}
+          className={`flex flex-col items-start rounded-xl border-2 p-3 text-left transition ${
+            selectedAccess === "administracion"
+              ? "border-brand-action bg-surface shadow-xs"
+              : "border-border-subtle bg-white hover:border-brand-light"
+          }`}
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-deep text-white">
+            <KeyRound className="h-5 w-5" />
+          </span>
+          <span className="mt-2 text-sm font-bold text-brand-deep">
+            Administración
+          </span>
+          <span className="mt-0.5 text-[11px] leading-snug text-text-secondary">
+            Dashboard, ajustes y Libro de Reclamaciones
+          </span>
+        </button>
+      </div>
+
+      <h2 className="text-center text-base font-bold text-brand-deep">
+        {heading}
+      </h2>
 
       {state.error ? (
         <div
@@ -142,11 +214,15 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || !selectedAccess}
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" />
-            {isPending ? "Ingresando..." : "Ingresar al panel"}
+            {isPending
+              ? "Ingresando..."
+              : selectedAccess
+                ? "Ingresar al panel"
+                : "Elige Recepción o Administración"}
           </button>
         </>
       )}

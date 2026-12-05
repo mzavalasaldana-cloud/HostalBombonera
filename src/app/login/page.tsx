@@ -81,10 +81,19 @@ export default function LoginPage({
             <LoginCard searchParams={searchParams} />
           </Suspense>
 
-          <div className="mt-5 text-center">
+          <div className="mt-5 space-y-2 text-center">
+            <p className="text-xs text-text-secondary">
+              ¿Eres huésped?{" "}
+              <Link
+                href="/mi-reserva"
+                className="font-semibold text-brand-action underline-offset-4 hover:underline"
+              >
+                Consulta tu reserva
+              </Link>
+            </p>
             <Link
               href="/"
-              className="text-xs font-medium text-brand-action underline-offset-4 hover:underline"
+              className="inline-block text-xs font-medium text-brand-action underline-offset-4 hover:underline"
             >
               Volver a la web pública
             </Link>

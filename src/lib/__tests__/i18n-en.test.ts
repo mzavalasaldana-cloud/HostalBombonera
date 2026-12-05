@@ -58,12 +58,15 @@ function collectLeaves(obj: Record<string, unknown>, prefix = ""): string[] {
 
 function renderInEn(node: React.ReactNode): string {
   return renderToStaticMarkup(
-    React.createElement(NextIntlClientProvider, {
-      locale: "en",
-      messages: enMessages,
-      timeZone: "America/Lima",
-      children: node,
-    })
+    React.createElement(
+      NextIntlClientProvider,
+      {
+        locale: "en",
+        messages: enMessages,
+        timeZone: "America/Lima",
+      } as React.ComponentProps<typeof NextIntlClientProvider>,
+      node
+    )
   );
 }
 

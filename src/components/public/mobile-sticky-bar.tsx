@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CalendarCheck, MessageCircle } from "lucide-react";
 import { trackGaEvent } from "@/lib/analytics";
@@ -8,7 +9,12 @@ import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
 
 export function MobileStickyBar() {
   const t = useTranslations("mobileBar");
+  const pathname = usePathname();
   const waUrl = buildPublicWhatsAppUrl();
+
+  if (pathname === "/reservar" || pathname.startsWith("/es/reservar") || pathname.startsWith("/en/reservar")) {
+    return null;
+  }
 
   return (
     <div

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   amountToSpanishWords,
+  buildInvoiceItemsForPayment,
   computeIgvBreakdown,
   validateRucWithCheckDigit,
 } from "@/lib/billing";
@@ -135,5 +136,62 @@ describe("Fase Pagos + Comprobantes + i18n", () => {
     );
     expect(translated.text).toBe("English Title");
     expect(translated.spanishOnly).toBe(false);
+  });
+
+  it("buildInvoiceItemsForPayment refleja adelanto, saldo + consumos y pago completo, y suma igual al total pagado", () => {
+    const adelanto = buildInvoiceItemsForPayment({
+      code: "LB-ABCDEFGH",
+      roomTypeName: "Habitación Matrimonial",
+      nights: 2,
+      checkIn: "2026-12-04",
+      checkOut: "2026-12-06",
+      reservationTotal: 100,
+      previousInvoicedTotal: 0,
+      paymentAmount: 50,
+      roomOrders: [],
+    });
+    expect(adelanto).toHaveLength(1);
+    expect(adelanto[0]?.description).toContain(
+      "Adelanto de hospedaje — Hab. Matrimonial, noche 1 de 2 (04/12 al 06/12) — Reserva LB-ABCDEFGH"
+    );
+
+    const saldoConConsumos = buildInvoiceItemsForPayment({
+      code: "LB-ABCDEFGH",
+      roomTypeName: "Habitación Matrimonial",
+      nights: 2,
+      checkIn: "2026-12-04",
+      checkOut: "2026-12-06",
+      reservationTotal: 118,
+      previousInvoicedTotal: 50,
+      paymentAmount: 68,
+      roomOrders: [{ code: "PED-1234", totalSoles: 18 }],
+    });
+    expect(saldoConConsumos).toHaveLength(2);
+    expect(saldoConConsumos[0]?.description).toContain(
+      "Saldo de hospedaje — noche 2 de 2"
+    );
+    expect(saldoConConsumos[1]?.description).toContain(
+      "Consumo Bar y Tienda — Pedido PED-1234"
+    );
+
+    const sumNonVoided =
+      adelanto.reduce((s, i) => s + i.total, 0) +
+      saldoConConsumos.reduce((s, i) => s + i.total, 0);
+    expect(sumNonVoided).toBe(118);
+
+    const fullPay = buildInvoiceItemsForPayment({
+      code: "LB-ZZZZ9999",
+      roomTypeName: "Habitación Doble",
+      nights: 2,
+      checkIn: "2026-12-04",
+      checkOut: "2026-12-06",
+      reservationTotal: 140,
+      previousInvoicedTotal: 0,
+      paymentAmount: 140,
+      roomOrders: [],
+    });
+    expect(fullPay).toHaveLength(1);
+    expect(fullPay[0]?.description).toContain("Hospedaje — 2 noches");
+    expect(fullPay[0]?.total).toBe(140);
   });
 });
