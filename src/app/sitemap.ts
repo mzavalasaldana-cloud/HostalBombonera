@@ -22,9 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/resenas",
     "/preguntas-frecuentes",
     "/reservar",
+    "/regala-una-noche",
     "/legal/privacidad",
     "/legal/terminos",
     "/legal/cookies",
+    "/legal/cancelacion-y-reembolsos",
     "/libro-de-reclamaciones",
   ];
 

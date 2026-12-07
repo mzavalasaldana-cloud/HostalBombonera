@@ -29,6 +29,7 @@ export const metadata: Metadata = {
     ? { index: true, follow: true }
     : { index: false, follow: false },
   alternates: {
+    canonical: "/",
     languages: {
       es: "/es",
       en: "/en",

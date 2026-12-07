@@ -2,19 +2,29 @@ import type { RoomTypeCode } from "@/db/schema";
 
 export const DEFAULT_HOSTEL_INFO = {
   name: "Hostal La Bombonera",
+  legalName: "",
   slogan: "Tu descanso, en el centro de Chepén",
   address: "Calle Arequipa 712, Chepén",
+  fiscalAddress: "",
   reference: "A unas cuadras de la Plaza de Armas de Chepén",
   phoneDisplay: "906 849 277",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "15550000000",
-  email: "contacto@bombonera.test",
-  ruc: "20601234567",
-  checkInTime: "13:00",
-  checkOutTime: "12:00",
+  email: "",
+  ruc: "",
+  checkInTime: "",
+  checkOutTime: "",
   cancellationHours: 24,
   holdMinutes: 15,
   receptionPayHoldHours: 2,
+  depositRule: { type: "first_night" as const, value: 0 },
 } as const;
+
+export type DepositRuleType = "first_night" | "fixed" | "percent";
+
+export interface DepositRule {
+  type: DepositRuleType;
+  value: number;
+}
 
 export const GOOGLE_MAPS_QUERY = encodeURIComponent(
   "Calle Arequipa 712, Chepen, La Libertad, Peru"
@@ -30,6 +40,9 @@ export interface PublicRoomTypeItem {
   capacity: number;
   basePrice: number;
   description: string;
+  bed?: string;
+  bathroom?: string;
+  tv?: string;
   amenities: string[];
   photos: string[];
 }
@@ -43,6 +56,9 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
     basePrice: 50,
     description:
       "Habitación cómoda con cama de dos plazas, ideal para parejas o viajeros por trabajo en el centro de Chepén.",
+    bed: "Cama de 2 plazas",
+    bathroom: "Baño privado con agua caliente",
+    tv: "TV con Netflix, Disney+ y YouTube",
     amenities: [
       "Wi-Fi en todos los pisos",
       "TV con Netflix, Disney Plus y YouTube",
@@ -60,6 +76,9 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
     basePrice: 70,
     description:
       "Habitación amplia con dos camas, perfecta para familias, grupos o estadías de trabajo compartidas.",
+    bed: "2 camas de 2 plazas",
+    bathroom: "Baño privado con agua caliente",
+    tv: "TV con Netflix, Disney+ y YouTube",
     amenities: [
       "Wi-Fi en todos los pisos",
       "TV con Netflix, Disney Plus y YouTube",
@@ -120,9 +139,25 @@ export function buildPublicWhatsAppUrl(
 }
 
 export function getPublicSiteUrl(): string {
-  return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.APP_URL ||
+    "http://localhost:3000"
+  ).replace(/\/+$/, "");
 }
 
 export function isIndexingAllowed(): boolean {
-  return process.env.ALLOW_INDEXING === "true";
+  const enabled =
+    process.env.INDEXING_ENABLED === "true" ||
+    process.env.ALLOW_INDEXING === "true";
+  if (!enabled) return false;
+  try {
+    const hostname = new URL(getPublicSiteUrl()).hostname.toLowerCase();
+    if (hostname.endsWith(".vercel.app") || hostname === "vercel.app") {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
