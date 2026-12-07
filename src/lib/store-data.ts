@@ -1,4 +1,4 @@
-﻿export const ALCOHOL_WARNINGS = [
+export const ALCOHOL_WARNINGS = [
   "PROHIBIDA LA VENTA DE BEBIDAS ALCOHÃ“LICAS A MENORES DE 18 AÃ‘OS",
   "SI HAS INGERIDO BEBIDAS ALCOHÃ“LICAS, NO MANEJES",
   "TOMAR BEBIDAS ALCOHÃ“LICAS EN EXCESO ES DAÃ‘INO",
@@ -68,7 +68,7 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     minStock: 2,
     photo: "",
     isAlcohol: true,
-    isReservationExtra: true,
+    isReservationExtra: false,
     isReferentialPrice: true,
   },
   {
@@ -108,7 +108,7 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     minStock: 3,
     photo: "",
     isAlcohol: false,
-    isReservationExtra: true,
+    isReservationExtra: false,
     isReferentialPrice: true,
   },
   {
@@ -121,7 +121,7 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     minStock: 3,
     photo: "",
     isAlcohol: false,
-    isReservationExtra: true,
+    isReservationExtra: false,
     isReferentialPrice: true,
   },
   {
@@ -187,7 +187,7 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     minStock: 6,
     photo: "",
     isAlcohol: false,
-    isReservationExtra: true,
+    isReservationExtra: false,
     isReferentialPrice: true,
   },
   {

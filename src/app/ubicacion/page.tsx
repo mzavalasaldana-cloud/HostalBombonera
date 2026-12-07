@@ -64,11 +64,13 @@ async function UbicacionContent() {
               <h2 className="text-sm font-bold text-brand-deep">
                 {isEn ? "Hours" : "Horarios"}
               </h2>
-              <p className="mt-1 text-sm text-text-primary">
-                {isEn
-                  ? `Check-in: ${info.checkInTime} · Check-out: ${info.checkOutTime}`
-                  : `Ingreso: ${info.checkInTime} · Salida: ${info.checkOutTime}`}
-              </p>
+              {info.checkInTime && info.checkOutTime ? (
+                <p className="mt-1 text-sm text-text-primary">
+                  {isEn
+                    ? `Check-in: ${info.checkInTime} · Check-out: ${info.checkOutTime}`
+                    : `Ingreso: ${info.checkInTime} · Salida: ${info.checkOutTime}`}
+                </p>
+              ) : null}
               <p className="text-xs text-text-secondary">
                 {isEn ? "24-hour reception" : "Recepción 24 horas"}
               </p>

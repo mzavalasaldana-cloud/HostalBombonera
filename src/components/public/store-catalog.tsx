@@ -217,10 +217,10 @@ export function StoreCatalog({
         {showBarNotice ? (
           <div
             role="note"
-            className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950"
+            className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-100"
           >
             <p className="flex items-center gap-2 font-bold">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
               {t("lawTitle")}
             </p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 font-semibold">
@@ -228,7 +228,7 @@ export function StoreCatalog({
                 <li key={w}>
                   <span>{w}</span>
                   {isEn ? (
-                    <span className="block font-normal text-amber-900">
+                    <span className="block font-normal text-amber-900 dark:text-amber-200">
                       {ALCOHOL_WARNINGS_EN[idx]}
                     </span>
                   ) : null}

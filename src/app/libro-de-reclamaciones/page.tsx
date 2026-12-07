@@ -22,8 +22,14 @@ export default async function LibroReclamacionesPage() {
             Libro de Reclamaciones Virtual
           </h1>
           <p className="mt-2 text-sm text-text-primary">
-            {info.name} · RUC {info.ruc} (dato de ejemplo) · {info.address}.
-            Conforme al Código de Protección y Defensa del Consumidor (Ley N.°
+            {[
+              info.legalName || info.name,
+              info.ruc ? `RUC ${info.ruc}` : null,
+              info.fiscalAddress || info.address || null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            . Conforme al Código de Protección y Defensa del Consumidor (Ley N.°
             29571).
           </p>
         </div>

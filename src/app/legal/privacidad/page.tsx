@@ -53,7 +53,8 @@ export default async function PrivacidadPage() {
         </h2>
         <p>
           Puedes ejercer tus derechos de acceso, rectificación, cancelación y
-          oposición escribiendo a {info.email} (correo de ejemplo) o
+          oposición{" "}
+          {info.email ? `escribiendo a ${info.email} o ` : ""}
           comunicándote al {info.phoneDisplay}.
         </p>
 

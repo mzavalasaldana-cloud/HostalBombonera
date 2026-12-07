@@ -28,9 +28,15 @@ export default async function TerminosPage() {
           1. Horarios de ingreso y salida
         </h2>
         <p>
-          El horario estándar de check-in es desde las{" "}
-          <strong>{info.checkInTime}</strong> y el check-out es hasta las{" "}
-          <strong>{info.checkOutTime}</strong>.
+          {info.checkInTime && info.checkOutTime ? (
+            <>
+              El horario estándar de check-in es desde las{" "}
+              <strong>{info.checkInTime}</strong> y el check-out es hasta las{" "}
+              <strong>{info.checkOutTime}</strong>.
+            </>
+          ) : (
+            "Los horarios de ingreso y salida se confirman al momento de la reserva o en recepción 24 horas."
+          )}
         </p>
 
         <h2 className="pt-2 text-lg font-bold text-brand-deep">

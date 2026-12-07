@@ -112,7 +112,7 @@
     "title": "Bar y tienda",
     "description": "Bebidas, snacks y productos de aseo y limpieza dentro del hostal.",
     "roomChargeNote": "Puedes cargar tus consumos directamente a tu habitación durante tu estancia.",
-    "scheduleLabel": "Horario configurado: {open} a {close}",
+    "scheduleLabel": "Horario: {open} a {close}",
     "cta": "Ver productos",
     "legalNotice": "Prohibida la venta de bebidas alcohólicas y tabaco a menores de 18 años (Ley 28681)."
   },

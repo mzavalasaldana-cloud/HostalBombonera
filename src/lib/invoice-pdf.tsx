@@ -202,10 +202,12 @@ export async function renderInvoicePdfBuffer(
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.brandTitle}>{data.hostelName}</Text>
-            <Text style={styles.brandSub}>
-              RUC: {data.hostelRuc} (de ejemplo)
-            </Text>
-            <Text style={styles.brandSub}>{data.hostelAddress}</Text>
+            {data.hostelRuc.trim() ? (
+              <Text style={styles.brandSub}>RUC: {data.hostelRuc}</Text>
+            ) : null}
+            {data.hostelAddress.trim() ? (
+              <Text style={styles.brandSub}>{data.hostelAddress}</Text>
+            ) : null}
             <Text style={styles.brandSub}>Chepén, La Libertad — Perú</Text>
           </View>
           <View style={styles.box}>

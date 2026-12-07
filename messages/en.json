@@ -112,7 +112,7 @@
     "title": "Bar & Store",
     "description": "Drinks, snacks, and toiletries & cleaning items inside the hostal.",
     "roomChargeNote": "You can charge purchases directly to your room during your stay.",
-    "scheduleLabel": "Configured hours: {open} to {close}",
+    "scheduleLabel": "Hours: {open} to {close}",
     "cta": "View products",
     "legalNotice": "Sale of alcoholic beverages and tobacco to minors under 18 is prohibited (Peruvian Law 28681)."
   },

@@ -22,8 +22,8 @@ export async function LodgingJsonLd() {
       addressRegion: "La Libertad",
       addressCountry: "PE",
     },
-    checkinTime: info.checkInTime,
-    checkoutTime: info.checkOutTime,
+    ...(info.checkInTime ? { checkinTime: info.checkInTime } : {}),
+    ...(info.checkOutTime ? { checkoutTime: info.checkOutTime } : {}),
     makesOffer: roomTypes.map((rt) => ({
       "@type": "Offer",
       name: rt.name,

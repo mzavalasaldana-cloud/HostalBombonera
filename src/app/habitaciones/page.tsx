@@ -47,8 +47,8 @@ async function HabitacionesContent() {
         </h1>
         <p className="mt-2 text-sm text-text-primary">
           {isEn
-            ? `We offer 10 double rooms and 2 twin rooms across 3 floors. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime} · Free cancellation up to ${info.cancellationHours}h prior.`
-            : `Contamos con 10 habitaciones matrimoniales y 2 habitaciones dobles en 3 pisos. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime} · Cancelación gratuita hasta ${info.cancellationHours} h antes.`}
+            ? `We offer 10 double rooms and 2 twin rooms across 3 floors.${info.checkInTime && info.checkOutTime ? ` Check-in ${info.checkInTime} · Check-out ${info.checkOutTime} ·` : ""} Free cancellation up to ${info.cancellationHours}h prior.`
+            : `Contamos con 10 habitaciones matrimoniales y 2 habitaciones dobles en 3 pisos.${info.checkInTime && info.checkOutTime ? ` Check-in ${info.checkInTime} · Check-out ${info.checkOutTime} ·` : ""} Cancelación gratuita hasta ${info.cancellationHours} h antes.`}
         </p>
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">

@@ -7,11 +7,13 @@ export function ReferentialPhoto({
   src,
   alt,
   caption,
+  isStockPhoto = false,
   className = "h-56 w-full",
 }: {
   src: string;
   alt: string;
   caption?: string;
+  isStockPhoto?: boolean;
   className?: string;
 }) {
   const t = useTranslations("common");
@@ -29,9 +31,11 @@ export function ReferentialPhoto({
           {caption}
         </span>
       ) : null}
-      <span className="absolute bottom-2 right-2 rounded bg-brand-deep/90 px-2 py-0.5 text-[11px] font-medium text-white">
-        {t("referentialImage")}
-      </span>
+      {isStockPhoto ? (
+        <span className="absolute bottom-2 right-2 rounded bg-brand-deep/90 px-2 py-0.5 text-[11px] font-medium text-white">
+          {t("referentialImage")}
+        </span>
+      ) : null}
     </div>
   );
 }

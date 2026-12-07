@@ -8,6 +8,7 @@ import {
   DEFAULT_FAQ_ITEMS,
   DEFAULT_HOSTEL_INFO,
   DEFAULT_ROOM_TYPES,
+  type DepositRule,
   type PublicRoomTypeItem,
 } from "@/lib/public-constants";
 
@@ -15,8 +16,10 @@ export const PUBLIC_HOSTEL_CACHE_TAG = "public-hostel-data";
 
 export interface PublicHostelInfo {
   name: string;
+  legalName: string;
   slogan: string;
   address: string;
+  fiscalAddress: string;
   reference: string;
   phoneDisplay: string;
   whatsappNumber: string;
@@ -27,6 +30,7 @@ export interface PublicHostelInfo {
   cancellationHours: number;
   holdMinutes: number;
   receptionPayHoldHours: number;
+  depositRule: DepositRule;
 }
 
 export interface PublicFaqItem {
@@ -77,8 +81,10 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
 
     const rawInfo = (settingsMap.get("hostel_info") ?? {}) as Partial<{
       name: string;
+      legalName: string;
       slogan: string;
       address: string;
+      fiscalAddress: string;
       phone: string;
       whatsappNumber: string;
       email: string;
@@ -92,7 +98,15 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
       freeCancellationHours: number;
       holdMinutes: number;
       receptionPayHoldHours: number;
+      depositRule: { type?: string; value?: number };
     }>;
+
+    const rawRoomSpecs = (settingsMap.get("room_type_specs") ?? {}) as Partial<
+      Record<
+        RoomTypeCode,
+        { bed?: string; bathroom?: string; tv?: string }
+      >
+    >;
 
     const rawFaq = settingsMap.get("faq") as
       | Array<{ question?: unknown; answer?: unknown }>
@@ -100,8 +114,10 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
 
     const info: PublicHostelInfo = {
       name: rawInfo.name?.trim() || DEFAULT_HOSTEL_INFO.name,
+      legalName: rawInfo.legalName?.trim() || "",
       slogan: rawInfo.slogan?.trim() || DEFAULT_HOSTEL_INFO.slogan,
       address: rawInfo.address?.trim() || DEFAULT_HOSTEL_INFO.address,
+      fiscalAddress: rawInfo.fiscalAddress?.trim() || "",
       reference:
         rawInfo.referenceLandmark?.trim() || DEFAULT_HOSTEL_INFO.reference,
       phoneDisplay: rawInfo.phone?.trim() || DEFAULT_HOSTEL_INFO.phoneDisplay,
@@ -109,12 +125,10 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
         process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ||
         rawInfo.whatsappNumber?.trim() ||
         DEFAULT_HOSTEL_INFO.whatsappNumber,
-      email: rawInfo.email?.trim() || DEFAULT_HOSTEL_INFO.email,
-      ruc: rawInfo.ruc?.trim() || DEFAULT_HOSTEL_INFO.ruc,
-      checkInTime:
-        rawPolicies.checkInTime?.trim() || DEFAULT_HOSTEL_INFO.checkInTime,
-      checkOutTime:
-        rawPolicies.checkOutTime?.trim() || DEFAULT_HOSTEL_INFO.checkOutTime,
+      email: rawInfo.email?.trim() || "",
+      ruc: rawInfo.ruc?.trim() || "",
+      checkInTime: rawPolicies.checkInTime?.trim() || "",
+      checkOutTime: rawPolicies.checkOutTime?.trim() || "",
       cancellationHours: Number.isFinite(
         Number(rawPolicies.freeCancellationHours)
       )
@@ -128,28 +142,54 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
       )
         ? Number(rawPolicies.receptionPayHoldHours)
         : DEFAULT_HOSTEL_INFO.receptionPayHoldHours,
+      depositRule: {
+        type:
+          rawPolicies.depositRule?.type === "fixed" ||
+          rawPolicies.depositRule?.type === "percent" ||
+          rawPolicies.depositRule?.type === "first_night"
+            ? rawPolicies.depositRule.type
+            : "first_night",
+        value: Number.isFinite(Number(rawPolicies.depositRule?.value))
+          ? Math.max(0, Number(rawPolicies.depositRule?.value))
+          : 0,
+      },
     };
 
     const mappedTypes: PublicRoomTypeItem[] =
       typeRows.length > 0
-        ? typeRows.map((row) => ({
-            slug: row.code === "DOB" ? "doble" : "matrimonial",
-            code: row.code,
-            name: row.name,
-            capacity: row.capacity,
-            basePrice: Number(row.basePrice),
-            description: row.description,
-            amenities:
-              row.amenities.length > 0
-                ? row.amenities
-                : [...DEFAULT_ROOM_TYPES[0].amenities],
-            photos:
-              row.photos.length > 0
-                ? row.photos
-                : row.code === "DOB"
-                  ? [...DEFAULT_ROOM_TYPES[1].photos]
-                  : [...DEFAULT_ROOM_TYPES[0].photos],
-          }))
+        ? typeRows.map((row) => {
+            const def =
+              row.code === "DOB"
+                ? DEFAULT_ROOM_TYPES[1]
+                : DEFAULT_ROOM_TYPES[0];
+            const spec = rawRoomSpecs[row.code];
+            return {
+              slug: row.code === "DOB" ? "doble" : "matrimonial",
+              code: row.code,
+              name: row.name,
+              capacity: row.capacity,
+              basePrice: Number(row.basePrice),
+              description: row.description,
+              bed:
+                spec && "bed" in spec
+                  ? spec.bed?.trim() || undefined
+                  : def.bed,
+              bathroom:
+                spec && "bathroom" in spec
+                  ? spec.bathroom?.trim() || undefined
+                  : def.bathroom,
+              tv:
+                spec && "tv" in spec
+                  ? spec.tv?.trim() || undefined
+                  : def.tv,
+              amenities:
+                row.amenities.length > 0 ? row.amenities : [...def.amenities],
+              photos:
+                row.photos.length > 0
+                  ? row.photos.slice(0, 10)
+                  : [...def.photos],
+            };
+          })
         : [...DEFAULT_ROOM_TYPES];
 
     const faq: PublicFaqItem[] =

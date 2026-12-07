@@ -175,7 +175,9 @@ export function GiftVoucherForm({
           </span>
         </div>
         <p className="mt-1 text-xs text-text-secondary">
-          Yape / Plin (999 999 999 — número de ejemplo) o transferencia bancaria.
+          {isEn
+            ? "Yape / Plin or bank transfer."
+            : "Yape / Plin o transferencia bancaria."}
         </p>
       </div>
 
