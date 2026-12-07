@@ -39,6 +39,7 @@ export async function LodgingJsonLd() {
       { "@type": "LocationFeatureSpecification", name: "Recepción 24 horas", value: true },
       { "@type": "LocationFeatureSpecification", name: "TV con Netflix y YouTube", value: true },
       { "@type": "LocationFeatureSpecification", name: "Agua caliente", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Bar y tienda", value: true },
     ],
   };
 

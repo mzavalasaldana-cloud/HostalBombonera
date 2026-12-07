@@ -162,6 +162,14 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
             .map((f) => ({ question: f.question, answer: f.answer }))
         : DEFAULT_FAQ_ITEMS.map((item) => ({ ...item }));
 
+    if (!faq.some((item) => /bar o tienda/i.test(item.question))) {
+      faq.push({
+        question: "¿El hostal tiene bar o tienda?",
+        answer:
+          "Sí, contamos con Bar y tienda dentro del hostal con bebidas, snacks y productos de aseo y limpieza. Puedes ver los productos en /bar-y-tienda y cargar tu consumo directamente a tu habitación.",
+      });
+    }
+
     const prices = mappedTypes.map((r) => r.basePrice);
 
     return {

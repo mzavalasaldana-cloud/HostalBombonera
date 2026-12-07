@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { BarStoreServiceCard } from "@/components/public/bar-store-service-card";
 import { getCurrentLocale } from "@/lib/i18n-helpers";
+import { getPublicStoreData } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Servicios del hostal | Hostal La Bombonera",
@@ -97,7 +99,11 @@ const SERVICES_EN = [
 ];
 
 async function ServiciosContent() {
-  const isEn = (await getCurrentLocale()) === "en";
+  const [locale, storeData] = await Promise.all([
+    getCurrentLocale(),
+    getPublicStoreData(),
+  ]);
+  const isEn = locale === "en";
   const items = isEn ? SERVICES_EN : SERVICES;
 
   return (
@@ -155,6 +161,13 @@ async function ServiciosContent() {
             </article>
           );
         })}
+      </div>
+
+      <div className="mt-6">
+        <BarStoreServiceCard
+          schedule={storeData.schedule}
+          scheduleConfigured={storeData.scheduleConfigured}
+        />
       </div>
 
       <div className="mt-10 text-center">

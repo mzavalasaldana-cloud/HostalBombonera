@@ -173,13 +173,14 @@ export async function getPublicStoreData(): Promise<{
   categories: PublicCategoryItem[];
   products: PublicProductItem[];
   schedule: BarSchedule;
+  scheduleConfigured?: boolean;
 }> {
   "use cache";
   cacheTag(PUBLIC_STORE_CACHE_TAG);
   cacheLife("minutes");
 
   if (!process.env.DATABASE_URL) {
-    return buildFallbackStore();
+    return { ...buildFallbackStore(), scheduleConfigured: false };
   }
 
   try {
@@ -223,6 +224,9 @@ export async function getPublicStoreData(): Promise<{
     ]);
 
     const rawSched = (schedRows[0]?.value ?? {}) as Partial<BarSchedule>;
+    const scheduleConfigured = Boolean(
+      schedRows.length > 0 && rawSched.openTime && rawSched.closeTime
+    );
     const schedule: BarSchedule = {
       openTime: rawSched.openTime || DEFAULT_BAR_SCHEDULE.openTime,
       closeTime: rawSched.closeTime || DEFAULT_BAR_SCHEDULE.closeTime,
@@ -233,13 +237,14 @@ export async function getPublicStoreData(): Promise<{
     };
 
     if (catRows.length === 0 && prodRows.length === 0) {
-      return { ...buildFallbackStore(), schedule };
+      return { ...buildFallbackStore(), schedule, scheduleConfigured };
     }
 
     return {
       categories: catRows,
       products: prodRows,
       schedule,
+      scheduleConfigured,
     };
   } catch {
     return buildFallbackStore();

@@ -19,6 +19,8 @@ import { BookingSearchBar } from "@/components/public/booking-search-bar";
 import { LodgingJsonLd } from "@/components/public/lodging-json-ld";
 import { PromoBanner } from "@/components/public/promo-banner";
 import { ReviewsCarousel } from "@/components/public/reviews-carousel";
+import { BarStoreServiceCard } from "@/components/public/bar-store-service-card";
+import { getPublicStoreData } from "@/lib/store";
 import {
   GOOGLE_MAPS_DIRECT_URL,
   GOOGLE_MAPS_EMBED_URL,
@@ -95,18 +97,18 @@ async function DynamicHero({
             {info.address} · {isEn ? "Downtown Chepén" : "Centro de Chepén"}
           </span>
           {live.totalAvailableToday > 0 ? (
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-brand-light/70">
+            <span className="inline-block rounded-full bg-[#132A40] px-3 py-1 text-xs font-semibold text-[#F0F4F8] ring-1 ring-brand-light/70">
               {isEn
                 ? `Today: ${live.totalAvailableToday} rooms available from ${formatMoney(minPrice)}`
                 : `Hoy: ${live.totalAvailableToday} habitaciones disponibles desde ${formatMoney(minPrice)}`}
             </span>
           ) : null}
         </div>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+        <h1 className="text-3xl font-bold leading-tight text-[#F0F4F8] sm:text-4xl">
           {heroTitle}
         </h1>
-        <p className="text-lg text-surface">{heroSubtitle}</p>
-        <p className="text-sm leading-relaxed text-surface/90">
+        <p className="text-lg text-[#E6EDF3]">{heroSubtitle}</p>
+        <p className="text-sm leading-relaxed text-[#A9B8C6]">
           {isEn
             ? `Double and twin rooms from ${formatMoney(minPrice)} per night, with free private garage, 24h reception, Wi-Fi, and streaming TV. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`
             : `Habitaciones matrimoniales desde ${formatMoney(minPrice)} la noche y habitaciones dobles familiares, con cochera gratis, recepción 24 h, Wi-Fi y streaming en tu habitación. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`}
@@ -129,13 +131,14 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ utm_campaign?: string }>;
 }) {
-  const [{ info, roomTypes, faq, minPrice }, live, activePromos, approvedReviews, locale] =
+  const [{ info, roomTypes, faq, minPrice }, live, activePromos, approvedReviews, locale, storeData] =
     await Promise.all([
       getPublicHostelData(),
       getLiveHomeAvailability(),
       getActivePromotions(),
       getApprovedReviews(),
       getCurrentLocale(),
+      getPublicStoreData(),
     ]);
   const isEn = locale === "en";
 
@@ -147,7 +150,7 @@ export default async function HomePage({
       <PromoBanner promotions={activePromos} locale={locale} />
 
       {/* Hero + Buscador de fechas */}
-      <section className="relative border-b border-border-subtle bg-brand-deep text-white">
+      <section className="relative border-b border-border-subtle bg-brand-deep text-[#E6EDF3]">
         <Suspense
           fallback={
             <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:py-14">
@@ -155,11 +158,11 @@ export default async function HomePage({
                 <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-deep">
                   {info.address} · Centro de Chepén
                 </span>
-                <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+                <h1 className="text-3xl font-bold leading-tight text-[#F0F4F8] sm:text-4xl">
                   {info.name}
                 </h1>
-                <p className="text-lg text-surface">“{info.slogan}”</p>
-                <p className="text-sm leading-relaxed text-surface/90">
+                <p className="text-lg text-[#E6EDF3]">“{info.slogan}”</p>
+                <p className="text-sm leading-relaxed text-[#A9B8C6]">
                   Habitaciones matrimoniales desde {formatMoney(minPrice)} la
                   noche y habitaciones dobles familiares.
                 </p>
@@ -246,6 +249,13 @@ export default async function HomePage({
             <ShieldCheck className="h-4 w-4 text-brand-action" />{" "}
             {isEn ? "Security cameras" : "Cámaras de seguridad"}
           </span>
+        </div>
+
+        <div className="mt-6">
+          <BarStoreServiceCard
+            schedule={storeData.schedule}
+            scheduleConfigured={storeData.scheduleConfigured}
+          />
         </div>
       </section>
 

@@ -97,6 +97,11 @@ export const DEFAULT_FAQ_ITEMS = [
     answer:
       "Puedes cancelar sin costo hasta 24 horas antes del ingreso. Al reservar en línea aplicamos un bloqueo temporal de 15 minutos mientras registras tu abono (1 noche de adelanto) o eliges pagar al llegar.",
   },
+  {
+    question: "¿El hostal tiene bar o tienda?",
+    answer:
+      "Sí, contamos con Bar y tienda dentro del hostal con bebidas, snacks y productos de aseo y limpieza. Puedes ver los productos en /bar-y-tienda y cargar tu consumo directamente a tu habitación.",
+  },
 ] as const;
 
 export function buildPublicWhatsAppUrl(
