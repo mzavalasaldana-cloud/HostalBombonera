@@ -300,7 +300,8 @@ export async function renderInvoicePdfBuffer(
               SUNAT.
             </Text>
             <Text style={styles.note}>
-              Consulta tu reserva: {data.reservationUrl}
+              Código de reserva: {data.reservationCode} · Consulta tu reserva en
+              Mi reserva: {data.reservationUrl}
             </Text>
           </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}

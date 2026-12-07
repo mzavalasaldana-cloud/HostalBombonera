@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { CalendarCheck, Hotel, Lock, Menu, MessageCircle, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { CalendarCheck, ChevronDown, Hotel, Lock, Menu, MessageCircle, User, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { trackGaEvent } from "@/lib/analytics";
@@ -37,12 +37,37 @@ function isLinkActive(currentPath: string, href: string): boolean {
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
+  const [accessMenuOpen, setAccessMenuOpen] = useState(false);
   const pathname = usePathname() || "/";
+  const locale = useLocale();
+  const isEn = locale === "en";
   const t = useTranslations("nav");
   const tMobile = useTranslations("mobileBar");
   const drawerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const accessMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!accessMenuOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (
+        accessMenuRef.current &&
+        !accessMenuRef.current.contains(e.target as Node)
+      ) {
+        setAccessMenuOpen(false);
+      }
+    }
+    function onEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setAccessMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, [accessMenuOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -151,6 +176,52 @@ export function PublicHeader() {
             <div className="ml-1 flex items-center gap-1.5">
               <LanguageSwitcher />
               <ThemeToggle compact />
+              <div ref={accessMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccessMenuOpen((v) => !v)}
+                  aria-expanded={accessMenuOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 py-2 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-[#E3F1FB] hover:text-[#0F3D5E] dark:bg-[#132A40] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
+                >
+                  <User className="h-4 w-4 text-brand-action" />
+                  <span>{isEn ? "Sign in" : "Ingresar"}</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-75" />
+                </button>
+                {accessMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-border-subtle bg-white p-1.5 shadow-lg dark:bg-[#132A40]"
+                  >
+                    <Link
+                      role="menuitem"
+                      href="/mi-reserva"
+                      onClick={() => setAccessMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
+                    >
+                      <span className="block font-semibold">
+                        {isEn ? "My booking" : "Mi reserva"}
+                      </span>
+                      <span className="block text-xs text-text-secondary">
+                        {isEn ? "Guests" : "Huéspedes"}
+                      </span>
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      href="/login"
+                      onClick={() => setAccessMenuOpen(false)}
+                      className="mt-0.5 block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
+                    >
+                      <span className="block font-semibold">
+                        {isEn ? "Hostel staff" : "Personal del hostal"}
+                      </span>
+                      <span className="block text-xs text-text-secondary">
+                        {isEn ? "Reception & admin" : "Recepción y administración"}
+                      </span>
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
               <Link
                 href="/reservar"
                 className="inline-flex min-h-[42px] items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-action-hover motion-reduce:transition-none"
@@ -231,20 +302,29 @@ export function PublicHeader() {
                 );
               })}
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-4">
-                <div className="flex items-center gap-2">
+              <div className="mt-4 space-y-3 border-t border-border-subtle pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <LanguageSwitcher />
                   <ThemeToggle compact />
                 </div>
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  aria-label="Acceso personal"
-                  title="Acceso personal"
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle text-text-secondary hover:bg-surface hover:text-brand-deep"
-                >
-                  <Lock className="h-4 w-4" />
-                </Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/mi-reserva"
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-semibold text-brand-deep hover:border-brand-action"
+                  >
+                    <User className="h-3.5 w-3.5 text-brand-action" />
+                    {isEn ? "My booking" : "Mi reserva"}
+                  </Link>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-semibold text-brand-deep hover:border-brand-action"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-brand-action" />
+                    {isEn ? "Staff" : "Personal del hostal"}
+                  </Link>
+                </div>
               </div>
             </nav>
 

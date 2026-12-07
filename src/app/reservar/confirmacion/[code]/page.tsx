@@ -101,6 +101,14 @@ async function ConfirmationContent({
           </div>
         </div>
 
+        <div className="mt-4 rounded-xl border border-brand-action/30 bg-surface px-4 py-3 text-xs text-text-primary">
+          Guarda tu código <strong className="font-mono text-brand-deep">{row.code}</strong>.{" "}
+          <Link href="/mi-reserva" className="font-semibold text-brand-action underline">
+            Consulta tu reserva en Mi reserva
+          </Link>{" "}
+          en cualquier momento sin crear cuenta.
+        </div>
+
         <p className="mt-4 text-sm text-text-primary">
           ¡Gracias,{" "}
           <strong>
