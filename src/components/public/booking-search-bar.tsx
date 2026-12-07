@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { trackGaEvent } from "@/lib/analytics";
 import { CalendarDays, Search, Users } from "lucide-react";
 
 function getLocalDates(): { checkIn: string; checkOut: string } {
@@ -42,6 +43,10 @@ export function BookingSearchBar() {
     const checkIn = checkInRef.current?.value ?? "";
     const checkOut = checkOutRef.current?.value ?? "";
     const guests = guestsRef.current?.value ?? "2";
+    trackGaEvent("search", {
+      search_term: `${checkIn}_${checkOut}`,
+      guests: Number(guests) || 1,
+    });
     const qs = new URLSearchParams({ checkIn, checkOut, guests });
     router.push(`/reservar?${qs.toString()}`);
   }

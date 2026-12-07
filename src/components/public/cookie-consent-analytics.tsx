@@ -11,7 +11,10 @@ const STORAGE_KEY = "bombonera_cookie_consent";
 const CONSENT_EVENT = "bombonera-cookie-consent";
 type ConsentValue = "accepted" | "rejected" | "unset" | "loading";
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() ?? "";
+const GA_ID =
+  process.env.NEXT_PUBLIC_GA4_ID?.trim() ||
+  process.env.NEXT_PUBLIC_GA_ID?.trim() ||
+  "";
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ?? "";
 
 function subscribe(callback: () => void) {
@@ -111,7 +114,7 @@ fbq('track', 'PageView');`}
       {consent === "unset" && !isBookingPage ? (
         <aside
           aria-label={t("ariaLabel")}
-          className="fixed bottom-16 left-0 right-0 z-40 border-t border-border-subtle bg-white/95 px-3 py-2 shadow-md backdrop-blur-xs dark:bg-[#0B1B2B]/95 lg:bottom-0"
+          className="fixed bottom-[62px] left-0 right-0 z-40 border-t border-border-subtle bg-white/95 px-3 py-2 shadow-md backdrop-blur-xs dark:bg-[#0B1B2B]/95 lg:bottom-0"
         >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-xs">
             <div className="flex min-w-0 items-center gap-1.5">

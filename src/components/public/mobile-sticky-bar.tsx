@@ -32,7 +32,7 @@ export function MobileStickyBar() {
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackGaEvent("generate_lead", { source: "mobile_bar" })}
+        onClick={() => trackGaEvent("click_whatsapp", { source: "mobile_bar" })}
         className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1A7F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14653b]"
       >
         <MessageCircle className="h-4 w-4" />

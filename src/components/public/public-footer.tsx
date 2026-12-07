@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BookText, MapPin, Phone } from "lucide-react";
+import { BookText, MapPin } from "lucide-react";
 import { getPublicHostelData } from "@/lib/public-data";
 import { getCurrentLocale } from "@/lib/i18n-helpers";
+import { CallTrackLink } from "./analytics-events";
 import { LanguageSwitcher } from "./language-switcher";
 
 export async function PublicFooter() {
@@ -26,10 +27,11 @@ export async function PublicFooter() {
             <span>{info.address}</span>
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-xs text-[#E6EDF3]">
-            <Phone className="h-4 w-4 shrink-0 text-[#7CC0EE]" />
-            <span>
-              {info.phoneDisplay} · {isEn ? "24h Reception" : "Recepción 24 h"}
-            </span>
+            <CallTrackLink
+              href={`tel:${info.phoneDisplay.replace(/\D/g, "")}`}
+              label={`${info.phoneDisplay} · ${isEn ? "24h Reception" : "Recepción 24 h"}`}
+              className="inline-flex items-center gap-2 text-[#7CC0EE] hover:text-[#A6D6F5] hover:underline"
+            />
           </p>
         </div>
 
@@ -154,11 +156,19 @@ export async function PublicFooter() {
 
       <div className="border-t border-[#24405C] px-4 py-4 text-center text-xs text-[#A9B8C6]">
         <p className="font-semibold text-[#F0F4F8]">
-          {isEn ? "Seller:" : "Quién vende:"} {info.name} (Razón social de ejemplo)
+          {isEn ? "Seller:" : "Quién vende:"}{" "}
+          {info.legalName || info.name}
         </p>
         <p className="mt-0.5 text-[#A9B8C6]">
-          RUC {info.ruc} (de ejemplo) · {info.address} · Tel. {info.phoneDisplay}{" "}
-          · {info.email} (de ejemplo) · Chepén, La Libertad, Perú.
+          {[
+            info.ruc ? `RUC ${info.ruc}` : null,
+            info.fiscalAddress || info.address || null,
+            info.phoneDisplay ? `Tel. ${info.phoneDisplay}` : null,
+            info.email || null,
+            "Chepén, La Libertad, Perú.",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
     </footer>

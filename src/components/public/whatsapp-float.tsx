@@ -21,7 +21,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t("ariaLabel")}
-      onClick={() => trackGaEvent("generate_lead", { source: "whatsapp_float" })}
+      onClick={() => trackGaEvent("click_whatsapp", { source: "whatsapp_float" })}
       className={`fixed bottom-5 right-5 z-50 min-h-[44px] items-center gap-2 rounded-full bg-[#1A7F4B] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#14653b] focus:outline-none focus:ring-2 focus:ring-brand-light ${
         isBookingPage ? "inline-flex" : "hidden lg:inline-flex"
       }`}
