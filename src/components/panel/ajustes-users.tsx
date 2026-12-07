@@ -227,6 +227,7 @@ export function UsersManagementPanel({
             className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           >
             <option value="recepcion">Recepción</option>
+            <option value="marketing">Marketing</option>
             <option value="propietario">Propietario</option>
           </select>
         </div>

@@ -155,7 +155,7 @@ export function ReviewsModerator({
                   </p>
                 ) : null}
 
-                {role === "propietario" ? (
+                {role === "propietario" || role === "recepcion" ? (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <input
                       type="text"
@@ -205,7 +205,7 @@ export function ReviewsModerator({
                   </button>
                 )}
 
-                {role === "propietario" ? (
+                {role === "propietario" || role === "recepcion" ? (
                   <button
                     type="button"
                     disabled={isPending}

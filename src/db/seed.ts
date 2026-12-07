@@ -227,29 +227,43 @@ export async function runSeed(externalDb?: ReturnType<typeof drizzle<typeof sche
     ]);
 
     // 2. Usuarios de ejemplo (SPEC §4)
-    const [ownerHash, receptionHash] = await Promise.all([
+    const [ownerHash, receptionHash, marketingHash] = await Promise.all([
       bcrypt.hash("Propietario123!", 10),
       bcrypt.hash("Recepcion123!", 10),
+      bcrypt.hash("Marketing123!", 10),
     ]);
+
+    const seedUsers = [
+      {
+        name: "Carlos Mendoza (Propietario)",
+        email: "propietario@bombonera.test",
+        passwordHash: ownerHash,
+        role: "propietario" as const,
+        active: true,
+      },
+      {
+        name: "Lucía Paredes (Recepción)",
+        email: "recepcion@bombonera.test",
+        passwordHash: receptionHash,
+        role: "recepcion" as const,
+        active: true,
+      },
+      ...(process.env.NODE_ENV !== "production"
+        ? [
+            {
+              name: "Sofía Vargas (Marketing)",
+              email: "marketing@bombonera.test",
+              passwordHash: marketingHash,
+              role: "marketing" as const,
+              active: true,
+            },
+          ]
+        : []),
+    ];
 
     const insertedUsers = await db
       .insert(schema.users)
-      .values([
-        {
-          name: "Carlos Mendoza (Propietario)",
-          email: "propietario@bombonera.test",
-          passwordHash: ownerHash,
-          role: "propietario",
-          active: true,
-        },
-        {
-          name: "Lucía Paredes (Recepción)",
-          email: "recepcion@bombonera.test",
-          passwordHash: receptionHash,
-          role: "recepcion",
-          active: true,
-        },
-      ])
+      .values(seedUsers)
       .returning();
 
     const ownerUser = insertedUsers[0];

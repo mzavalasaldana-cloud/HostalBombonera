@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { auditLog, roomTypes, settings, users } from "@/db/schema";
+import { auditLog, roomTypes, settings, userRoleEnum, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { assertAuthorizedSession, PermissionError } from "@/lib/permissions";
 import { DEFAULT_HOSTEL_INFO } from "@/lib/public-constants";
@@ -270,7 +270,7 @@ const createUserSchema = z.object({
     .trim()
     .email("Ingresa un correo electrónico válido.")
     .transform((v) => v.toLowerCase()),
-  role: z.enum(["propietario", "recepcion"]),
+  role: z.enum(userRoleEnum.enumValues),
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres.")

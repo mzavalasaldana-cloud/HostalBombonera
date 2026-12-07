@@ -4,7 +4,7 @@ import { getAllReviewsForPanel } from "@/lib/reviews";
 import { ReviewsModerator } from "@/components/panel/reviews-moderator";
 
 async function ReviewsPanelContent() {
-  const session = await requireRole(["propietario", "recepcion"]);
+  const session = await requireRole(["propietario", "recepcion", "marketing"]);
   const allReviews = await getAllReviewsForPanel();
 
   return (

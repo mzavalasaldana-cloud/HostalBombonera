@@ -11,7 +11,7 @@ async function PromosPanelContent() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-brand-deep">
-          Promociones Programadas (Solo propietario)
+          Promociones Programadas
         </h1>
         <p className="text-sm text-text-secondary">
           Configura banners temporales que aparecen y desaparecen

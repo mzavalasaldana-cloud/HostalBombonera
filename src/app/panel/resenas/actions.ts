@@ -27,6 +27,7 @@ export async function replyToReviewAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "recepcion",
     ]);
 
     const trimmed = replyText.trim();
@@ -81,6 +82,7 @@ export async function setReviewApprovalAction(
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
       "recepcion",
+      "marketing",
     ]);
 
     const [existing] = await db
@@ -127,6 +129,7 @@ export async function deleteReviewAction(
   try {
     const session = assertAuthorizedSession(await getSession(), [
       "propietario",
+      "recepcion",
     ]);
 
     const [existing] = await db

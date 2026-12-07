@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import type { UserRole } from "@/db/schema";
+import { userRoleEnum, type UserRole } from "@/db/schema";
 
 export const SESSION_COOKIE_NAME = "bombonera_session";
 export const SESSION_MAX_AGE_SECONDS = 12 * 60 * 60; // 12 horas (SPEC §2)
@@ -58,12 +58,13 @@ export async function verifySessionToken(
       typeof userId !== "string" ||
       typeof email !== "string" ||
       typeof name !== "string" ||
-      (role !== "propietario" && role !== "recepcion")
+      typeof role !== "string" ||
+      !(userRoleEnum.enumValues as readonly string[]).includes(role)
     ) {
       return null;
     }
 
-    return { userId, email, name, role };
+    return { userId, email, name, role: role as UserRole };
   } catch {
     return null;
   }

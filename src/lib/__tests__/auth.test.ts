@@ -27,6 +27,19 @@ describe("auth JWT y límite de intentos (SPEC §2 y §11)", () => {
       name: "Carlos Mendoza",
       role: "propietario",
     });
+
+    const mktToken = await signSessionToken({
+      userId: "00000000-0000-4000-8000-000000000003",
+      email: "marketing@bombonera.test",
+      name: "Sofía Vargas",
+      role: "marketing",
+    });
+    expect(await verifySessionToken(mktToken)).toEqual({
+      userId: "00000000-0000-4000-8000-000000000003",
+      email: "marketing@bombonera.test",
+      name: "Sofía Vargas",
+      role: "marketing",
+    });
   });
 
   it("rechaza tokens alterados o vacíos", async () => {
