@@ -112,7 +112,7 @@ async function ReservarContent({
       availableCount: item.availableCount,
       photo:
         item.code === "DOB"
-          ? "/fotos/doble-1.jpg"
+          ? "/fotos/doble-3.jpg"
           : "/fotos/matrimonial-1.jpg",
     }));
 

@@ -175,10 +175,11 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
               tv: spec?.tv?.trim() || undefined,
               amenities: row.amenities,
               photos: Array.from(
-                new Set([
-                  ...row.photos,
-                  ...def.photos,
-                ])
+                new Set(
+                  row.code === "DOB"
+                    ? [...def.photos, ...row.photos]
+                    : [...row.photos, ...def.photos]
+                )
               ).slice(0, 10),
             };
           })

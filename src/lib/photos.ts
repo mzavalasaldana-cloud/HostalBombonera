@@ -81,19 +81,7 @@ export const PHOTO_MANIFEST: readonly PhotoManifestEntry[] = [
     author: "Gabriel Alenius",
   },
 
-  // Doble (primero propias, luego Unsplash)
-  {
-    file: "doble-1.jpg",
-    group: "doble",
-    alt: "Habitación doble con dos camas de dos plazas y mesa de noche",
-    origin: "propia",
-  },
-  {
-    file: "doble-2.jpg",
-    group: "doble",
-    alt: "Habitación doble familiar con amplio espacio de circulación",
-    origin: "propia",
-  },
+  // Doble (primero vistas de dos camas, al final propias)
   {
     file: "doble-3.jpg",
     group: "doble",
@@ -133,6 +121,18 @@ export const PHOTO_MANIFEST: readonly PhotoManifestEntry[] = [
     origin: "unsplash",
     unsplashId: "iMbXscxYIFE",
     author: "Masaaki Komori",
+  },
+  {
+    file: "doble-1.jpg",
+    group: "doble",
+    alt: "Habitación doble con dos camas de dos plazas y mesa de noche",
+    origin: "propia",
+  },
+  {
+    file: "doble-2.jpg",
+    group: "doble",
+    alt: "Habitación doble familiar con amplio espacio de circulación",
+    origin: "propia",
   },
 
   // Servicios (primero propias, luego Unsplash)
@@ -192,6 +192,9 @@ export const PHOTO_MANIFEST: readonly PhotoManifestEntry[] = [
 
 export function getPhotosByGroup(group: PhotoGroup): PhotoManifestEntry[] {
   const items = PHOTO_MANIFEST.filter((p) => p.group === group);
+  if (group === "doble") {
+    return items;
+  }
   return [
     ...items.filter((p) => p.origin === "propia"),
     ...items.filter((p) => p.origin === "unsplash"),

@@ -637,7 +637,7 @@ export async function getHoldSummaryByCode(
     roomTypeName: row.roomTypeName,
     roomTypePhoto:
       row.roomTypeCode === "DOB"
-        ? "/fotos/doble-1.jpg"
+        ? "/fotos/doble-3.jpg"
         : "/fotos/matrimonial-1.jpg",
     arrivalTime: row.arrivalTime,
     holdExpiresAtIso: row.holdExpiresAt
