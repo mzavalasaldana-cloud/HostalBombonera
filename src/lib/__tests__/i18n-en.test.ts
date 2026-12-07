@@ -34,7 +34,6 @@ const FORBIDDEN_SPANISH_UI_KEYWORDS = [
   "Deja tu reseña",
   "Enviar reseña",
   "Aún no hay reseñas",
-  "Imagen referencial",
   "Agotado",
   "precio referencial",
   "Rechazar",

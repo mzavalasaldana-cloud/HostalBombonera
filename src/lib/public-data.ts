@@ -184,10 +184,12 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
                   : def.tv,
               amenities:
                 row.amenities.length > 0 ? row.amenities : [...def.amenities],
-              photos:
-                row.photos.length > 0
-                  ? row.photos.slice(0, 10)
-                  : [...def.photos],
+              photos: Array.from(
+                new Set([
+                  ...row.photos,
+                  ...def.photos,
+                ])
+              ).slice(0, 10),
             };
           })
         : [...DEFAULT_ROOM_TYPES];

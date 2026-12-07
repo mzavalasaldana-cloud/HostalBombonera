@@ -117,28 +117,60 @@ async function ServiciosContent() {
           : "Todo lo necesario para descansar o trabajar en Chepén sin cargos adicionales."}
       </p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ReferentialPhoto
           src="/fotos/cochera.jpg"
           alt={
             isEn
-              ? "Free garage at Hostal La Bombonera"
-              : "Cochera gratuita referencial del Hostal La Bombonera"
+              ? "Free indoor garage for guests at Hostal La Bombonera"
+              : "Cochera interna gratuita para huéspedes dentro del hostal"
           }
+          caption={isEn ? "Free garage" : "Cochera gratis"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="h-52 w-full rounded-2xl border border-border-subtle"
         />
         <ReferentialPhoto
           src="/fotos/recepcion.jpg"
           alt={
             isEn
-              ? "Facade of Hostal La Bombonera"
-              : "Fachada del Hostal La Bombonera"
+              ? "24-hour reception at Hostal La Bombonera"
+              : "Recepción del Hostal La Bombonera con atención las 24 horas"
           }
-          caption={
+          caption={isEn ? "24h Reception" : "Recepción 24 h"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="h-52 w-full rounded-2xl border border-border-subtle"
+        />
+        <ReferentialPhoto
+          src="/fotos/bano-1.jpg"
+          alt={
             isEn
-              ? "Hostal La Bombonera Facade"
-              : "Fachada del Hostal La Bombonera"
+              ? "Private bathroom with hot water shower"
+              : "Baño privado con ducha y agua caliente"
           }
+          caption={isEn ? "Hot water" : "Agua caliente"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="h-52 w-full rounded-2xl border border-border-subtle"
+        />
+        <ReferentialPhoto
+          src="/fotos/tv-streaming.jpg"
+          alt={
+            isEn
+              ? "TV with streaming platforms in every room"
+              : "Televisor con acceso a plataformas de streaming en habitación"
+          }
+          caption={isEn ? "Streaming TV" : "TV con streaming"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="h-52 w-full rounded-2xl border border-border-subtle"
+        />
+        <ReferentialPhoto
+          src="/fotos/pasillo.jpg"
+          alt={
+            isEn
+              ? "Lit interior hallway with security cameras"
+              : "Pasillo interior iluminado con cámaras de seguridad"
+          }
+          caption={isEn ? "Security / cameras" : "Seguridad / cámaras"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="h-52 w-full rounded-2xl border border-border-subtle"
         />
       </div>

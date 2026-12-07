@@ -122,7 +122,9 @@ async function DynamicHero({
       <div className="order-3 overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl md:order-2">
         <ReferentialPhoto
           src={heroImage}
-          alt="Fachada y recepción del Hostal La Bombonera en Chepén"
+          alt="Fachada e interior del Hostal La Bombonera en el centro de Chepén"
+          priority
+          sizes="(max-width: 768px) 100vw, 50vw"
           className="h-56 w-full sm:h-72"
         />
       </div>
@@ -177,7 +179,9 @@ export default async function HomePage({
               <div className="order-3 overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl md:order-2">
                 <ReferentialPhoto
                   src="/fotos/hero-hostal.jpg"
-                  alt="Fachada y recepción del Hostal La Bombonera en Chepén"
+                  alt="Fachada e interior del Hostal La Bombonera en el centro de Chepén"
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="h-56 w-full sm:h-72"
                 />
               </div>

@@ -1,4 +1,5 @@
 import type { RoomTypeCode } from "@/db/schema";
+import { getPhotoUrlsByGroup } from "@/lib/photos";
 
 export const DEFAULT_HOSTEL_INFO = {
   name: "Hostal La Bombonera",
@@ -66,7 +67,7 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
       "Cochera gratis",
       "Recepción 24 h",
     ],
-    photos: ["/fotos/matrimonial-1.jpg", "/fotos/matrimonial-2.jpg"],
+    photos: getPhotoUrlsByGroup("matrimonial"),
   },
   {
     slug: "doble",
@@ -86,7 +87,7 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
       "Cochera gratis",
       "Recepción 24 h",
     ],
-    photos: ["/fotos/doble-1.jpg", "/fotos/doble-2.jpg"],
+    photos: getPhotoUrlsByGroup("doble"),
   },
 ];
 

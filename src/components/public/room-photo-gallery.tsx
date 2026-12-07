@@ -1,8 +1,9 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { getPhotoAlt } from "@/lib/photos";
 
 export function RoomPhotoGallery({
   photos,
@@ -63,9 +64,12 @@ export function RoomPhotoGallery({
   if (count === 0) return null;
 
   const currentSrc = safePhotos[currentIdx];
-  const currentAlt = isEn
-    ? `${roomName} — photo ${currentIdx + 1} of ${count} — Hostal La Bombonera`
-    : `${roomName} — foto ${currentIdx + 1} de ${count} — Hostal La Bombonera`;
+  const manifestAlt = getPhotoAlt(currentSrc, "");
+  const currentAlt = manifestAlt
+    ? manifestAlt
+    : isEn
+      ? `${roomName} — photo ${currentIdx + 1} of ${count} — Hostal La Bombonera`
+      : `${roomName} — foto ${currentIdx + 1} de ${count} — Hostal La Bombonera`;
 
   return (
     <div className="space-y-3">
@@ -82,12 +86,15 @@ export function RoomPhotoGallery({
               ? `Open enlarged view of ${roomName}`
               : `Abrir vista ampliada de ${roomName}`
           }
-          className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          className="relative block h-64 w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-action sm:h-96"
         >
-          <img
+          <Image
             src={currentSrc}
             alt={currentAlt}
-            className="h-64 w-full object-cover sm:h-96"
+            fill
+            sizes="(max-width: 768px) 100vw, 1024px"
+            loading="lazy"
+            className="object-cover"
           />
         </button>
 
@@ -132,6 +139,11 @@ export function RoomPhotoGallery({
         >
           {safePhotos.map((src, idx) => {
             const active = idx === currentIdx;
+            const thumbAlt =
+              getPhotoAlt(src, "") ||
+              (isEn
+                ? `${roomName} thumbnail ${idx + 1}`
+                : `${roomName} miniatura ${idx + 1}`);
             return (
               <button
                 key={`${src}-${idx}`}
@@ -149,14 +161,13 @@ export function RoomPhotoGallery({
                     : "border-border-subtle opacity-80 hover:opacity-100"
                 }`}
               >
-                <img
+                <Image
                   src={src}
-                  alt={
-                    isEn
-                      ? `${roomName} thumbnail ${idx + 1}`
-                      : `${roomName} miniatura ${idx + 1}`
-                  }
-                  className="h-full w-full object-cover"
+                  alt={thumbAlt}
+                  fill
+                  sizes="96px"
+                  loading="lazy"
+                  className="object-cover"
                 />
               </button>
             );
@@ -189,30 +200,35 @@ export function RoomPhotoGallery({
             </button>
           </div>
 
-          <div className="relative flex w-full max-w-4xl items-center justify-center">
+          <div className="relative flex h-[70vh] w-full max-w-4xl items-center justify-center">
             {count > 1 ? (
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label={isEn ? "Previous photo" : "Foto anterior"}
-                className="mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="z-10 mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
             ) : null}
 
-            <img
-              src={currentSrc}
-              alt={currentAlt}
-              className="max-h-[75vh] w-auto rounded-xl object-contain"
-            />
+            <div className="relative h-full flex-1">
+              <Image
+                src={currentSrc}
+                alt={currentAlt}
+                fill
+                sizes="(max-width: 768px) 100vw, 896px"
+                loading="lazy"
+                className="rounded-xl object-contain"
+              />
+            </div>
 
             {count > 1 ? (
               <button
                 type="button"
                 onClick={goNext}
                 aria-label={isEn ? "Next photo" : "Siguiente foto"}
-                className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="z-10 ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>
