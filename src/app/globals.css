@@ -19,16 +19,17 @@
 }
 
 .dark {
-  --background: #0b1b2b;
-  --foreground: #e6f1fa;
-  --surface: #102a43;
-  --brand-light: #5ab0e6;
-  --brand-action: #3b8fd0;
-  --brand-action-hover: #5ab0e6;
+  --background: #0d1b2a;
+  --foreground: #e6edf3;
+  --surface: #132a40;
+  --brand-light: #1b3b5c;
+  --brand-action: #2674b3;
+  --brand-action-hover: #1e6fa8;
   --brand-deep: #0f3d5e;
-  --text-primary: #e6f1fa;
-  --text-secondary: #a9bccd;
-  --border-subtle: #1e3a55;
+  --text-primary: #e6edf3;
+  --text-secondary: #a9b8c6;
+  --text-tertiary: #8fa3b6;
+  --border-subtle: #24405c;
   --brand-whatsapp: #25a065;
 }
 
@@ -57,37 +58,45 @@ body {
 
 /* Adaptación de tarjetas, botones y textos al modo oscuro sin invertir fotos ni QR */
 html.dark .bg-white:not(.qr-always-white) {
-  background-color: #102a43;
-  color: #e6f1fa;
+  background-color: #132a40;
+  color: #e6edf3;
 }
 
 html.dark .bg-white\/95 {
-  background-color: rgba(11, 27, 43, 0.95);
+  background-color: rgba(13, 27, 42, 0.96);
 }
 
 html.dark .text-brand-deep {
-  color: #e6f1fa;
+  color: #f0f4f8;
 }
 
 html.dark .bg-brand-deep {
-  background-color: #0b1b2b;
+  background-color: #0d1b2a;
+}
+
+html.dark .text-brand-action {
+  color: #7cc0ee;
+}
+
+html.dark .text-brand-action:hover {
+  color: #a6d6f5;
 }
 
 html.dark .bg-brand-action {
-  background-color: #3b8fd0;
-  color: #0b1b2b;
+  background-color: #2674b3;
+  color: #ffffff;
 }
 
 html.dark .bg-brand-action:hover {
-  background-color: #5ab0e6;
+  background-color: #1e6fa8;
 }
 
 html.dark input,
 html.dark select,
 html.dark textarea {
-  background-color: #0b1b2b;
-  color: #e6f1fa;
-  border-color: #1e3a55;
+  background-color: #0d1b2a;
+  color: #e6edf3;
+  border-color: #24405c;
 }
 
 @keyframes fadeSlideUp {
