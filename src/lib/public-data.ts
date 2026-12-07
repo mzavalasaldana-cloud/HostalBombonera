@@ -170,20 +170,10 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
               capacity: row.capacity,
               basePrice: Number(row.basePrice),
               description: row.description,
-              bed:
-                spec && "bed" in spec
-                  ? spec.bed?.trim() || undefined
-                  : def.bed,
-              bathroom:
-                spec && "bathroom" in spec
-                  ? spec.bathroom?.trim() || undefined
-                  : def.bathroom,
-              tv:
-                spec && "tv" in spec
-                  ? spec.tv?.trim() || undefined
-                  : def.tv,
-              amenities:
-                row.amenities.length > 0 ? row.amenities : [...def.amenities],
+              bed: spec?.bed?.trim() || undefined,
+              bathroom: spec?.bathroom?.trim() || undefined,
+              tv: spec?.tv?.trim() || undefined,
+              amenities: row.amenities,
               photos: Array.from(
                 new Set([
                   ...row.photos,

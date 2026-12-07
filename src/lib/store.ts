@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { cacheLife, cacheTag } from "next/cache";
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
 import { db, type Database } from "@/lib/db";
 import {
   guests,
@@ -252,8 +252,47 @@ export async function getPublicStoreData(): Promise<{
 }
 
 export async function getReservationExtras(): Promise<PublicProductItem[]> {
-  const { products: all } = await getPublicStoreData();
-  return all.filter((p) => p.isReservationExtra && p.stock > 0 && p.active);
+  if (!process.env.DATABASE_URL) {
+    return [];
+  }
+  const rows = await db
+    .select({
+      id: products.id,
+      categoryId: products.categoryId,
+      categorySlug: productCategories.slug,
+      categoryName: productCategories.name,
+      categorySortOrder: productCategories.sortOrder,
+      name: products.name,
+      nameEn: products.nameEn,
+      slug: products.slug,
+      description: products.description,
+      descriptionEn: products.descriptionEn,
+      priceCents: products.priceCents,
+      stock: products.stock,
+      minStock: products.minStock,
+      photo: products.photo,
+      photoMimeType: products.photoMimeType,
+      isAlcohol: products.isAlcohol,
+      isReservationExtra: products.isReservationExtra,
+      isReferentialPrice: products.isReferentialPrice,
+      active: products.active,
+    })
+    .from(products)
+    .innerJoin(productCategories, eq(products.categoryId, productCategories.id))
+    .where(
+      and(
+        eq(products.isReservationExtra, true),
+        eq(products.active, true),
+        gt(products.stock, 0)
+      )
+    )
+    .orderBy(asc(productCategories.sortOrder), asc(products.name));
+
+  return rows.map((r) => ({
+    ...r,
+    hasUploadedPhoto: Boolean(r.photoMimeType),
+    photoMimeType: undefined,
+  })) as PublicProductItem[];
 }
 
 /**

@@ -6,7 +6,11 @@ import { ArrowLeft, BedDouble, Check, Clock, ShieldCheck, Tv, Users } from "luci
 import { PublicShell } from "@/components/public/public-shell";
 import { RoomPhotoGallery } from "@/components/public/room-photo-gallery";
 import { TrackRoomView, WhatsAppTrackButton } from "@/components/public/analytics-events";
-import { type DepositRule, type PublicRoomTypeItem } from "@/lib/public-constants";
+import {
+  getSiteUrl,
+  type DepositRule,
+  type PublicRoomTypeItem,
+} from "@/lib/public-constants";
 import { getPublicHostelData } from "@/lib/public-data";
 import { getCurrentLocale } from "@/lib/i18n-helpers";
 import { formatMoney } from "@/lib/money";
@@ -91,29 +95,10 @@ function RoomDetailBody({
       : "Spacious room with two beds, private bathroom, hot water, Wi-Fi, and streaming TV."
     : rt.description;
 
-  const bedValue = isEn
-    ? rt.code === "MAT"
-      ? "1 double bed"
-      : "2 double beds"
-    : rt.bed;
-  const bathValue = isEn
-    ? rt.bathroom
-      ? "Private bathroom with hot water"
-      : undefined
-    : rt.bathroom;
-  const tvValue = isEn
-    ? rt.tv
-      ? "TV with Netflix, Disney+ & YouTube"
-      : undefined
-    : rt.tv;
-
-  const amenities = isEn
-    ? [
-        "Wi-Fi on all 3 floors",
-        "Free indoor garage (subject to availability)",
-        "24-hour reception",
-      ]
-    : rt.amenities;
+  const bedValue = rt.bed?.trim() || undefined;
+  const bathValue = rt.bathroom?.trim() || undefined;
+  const tvValue = rt.tv?.trim() || undefined;
+  const amenities = rt.amenities;
 
   const specs = [
     bedValue
@@ -152,35 +137,8 @@ function RoomDetailBody({
     : `Hola, quiero información sobre la ${rt.name}.`;
   const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
 
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
-    /\/+$/,
-    ""
-  );
-  const hotelRoomJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "HotelRoom",
-    name: rt.name,
-    description: rt.description,
-    occupancy: {
-      "@type": "QuantitativeValue",
-      maxValue: rt.capacity,
-    },
-    image: rt.photos.map((p) => `${siteUrl}${p}`),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "PEN",
-      price: rt.basePrice.toFixed(2),
-      availability: "https://schema.org/InStock",
-      url: `${siteUrl}/habitaciones/${rt.slug}`,
-    },
-  };
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelRoomJsonLd) }}
-      />
       <TrackRoomView
         itemId={rt.code}
         itemName={rt.name}
@@ -337,8 +295,32 @@ export default async function HabitacionTipoPage({
         : null;
   if (!rt) notFound();
 
+  const siteUrl = getSiteUrl();
+  const hotelRoomJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "HotelRoom",
+    name: rt.name,
+    description: rt.description,
+    occupancy: {
+      "@type": "QuantitativeValue",
+      maxValue: rt.capacity,
+    },
+    image: rt.photos.map((p) => `${siteUrl}${p}`),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "PEN",
+      price: rt.basePrice.toFixed(2),
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/habitaciones/${rt.slug}`,
+    },
+  };
+
   return (
     <PublicShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelRoomJsonLd) }}
+      />
       <Suspense
         fallback={
           <RoomDetailBody rt={rt} info={hostelData.info} isEn={false} />

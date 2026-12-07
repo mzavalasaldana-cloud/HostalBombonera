@@ -57,16 +57,7 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
     basePrice: 50,
     description:
       "Habitación cómoda con cama de dos plazas, ideal para parejas o viajeros por trabajo en el centro de Chepén.",
-    bed: "Cama de 2 plazas",
-    bathroom: "Baño privado con agua caliente",
-    tv: "TV con Netflix, Disney+ y YouTube",
-    amenities: [
-      "Wi-Fi en todos los pisos",
-      "TV con Netflix, Disney Plus y YouTube",
-      "Agua caliente",
-      "Cochera gratis",
-      "Recepción 24 h",
-    ],
+    amenities: [],
     photos: getPhotoUrlsByGroup("matrimonial"),
   },
   {
@@ -77,16 +68,7 @@ export const DEFAULT_ROOM_TYPES: readonly PublicRoomTypeItem[] = [
     basePrice: 70,
     description:
       "Habitación amplia con dos camas, perfecta para familias, grupos o estadías de trabajo compartidas.",
-    bed: "2 camas de 2 plazas",
-    bathroom: "Baño privado con agua caliente",
-    tv: "TV con Netflix, Disney+ y YouTube",
-    amenities: [
-      "Wi-Fi en todos los pisos",
-      "TV con Netflix, Disney Plus y YouTube",
-      "Agua caliente",
-      "Cochera gratis",
-      "Recepción 24 h",
-    ],
+    amenities: [],
     photos: getPhotoUrlsByGroup("doble"),
   },
 ];
@@ -139,13 +121,32 @@ export function buildPublicWhatsAppUrl(
   return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 }
 
-export function getPublicSiteUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.APP_URL ||
-    "http://localhost:3000"
-  ).replace(/\/+$/, "");
+export function getSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+
+  const prodDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (prodDomain) {
+    return (
+      prodDomain.startsWith("http") ? prodDomain : `https://${prodDomain}`
+    ).replace(/\/+$/, "");
+  }
+
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return (
+      vercelUrl.startsWith("http") ? vercelUrl : `https://${vercelUrl}`
+    ).replace(/\/+$/, "");
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return "https://hostal-la-bombonera.vercel.app";
+  }
+
+  return "http://localhost:3000";
 }
+
+export const getPublicSiteUrl = getSiteUrl;
 
 export function isIndexingAllowed(): boolean {
   const enabled =
@@ -153,7 +154,7 @@ export function isIndexingAllowed(): boolean {
     process.env.ALLOW_INDEXING === "true";
   if (!enabled) return false;
   try {
-    const hostname = new URL(getPublicSiteUrl()).hostname.toLowerCase();
+    const hostname = new URL(getSiteUrl()).hostname.toLowerCase();
     if (hostname.endsWith(".vercel.app") || hostname === "vercel.app") {
       return false;
     }
