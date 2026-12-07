@@ -161,6 +161,8 @@ export async function createWebHoldAction(
     const abVariant =
       normalizeAbVariant(cookieStore.get(AB_VARIANT_COOKIE_NAME)?.value) ?? "A";
 
+    const hostelData = await getPublicHostelData();
+
     const result = await createWebReservationHold({
       roomTypeId: parsed.data.roomTypeId,
       checkIn: checkInIso,
@@ -185,6 +187,7 @@ export async function createWebHoldAction(
       promoCode: parsed.data.promoCode || null,
       packageId: parsed.data.packageId || null,
       giftVoucherCode: parsed.data.giftVoucherCode || null,
+      depositRule: hostelData.info.depositRule,
     });
 
     createdCode = result.reservation.code;

@@ -85,14 +85,23 @@ export async function updateKpiGoalsAction(
 
 const hostelConfigSchema = z.object({
   name: z.string().trim().min(3),
+  legalName: z.string().trim().max(160).optional().default(""),
   slogan: z.string().trim().min(3),
   address: z.string().trim().min(5),
+  fiscalAddress: z.string().trim().max(200).optional().default(""),
   phone: z.string().trim().min(6),
-  checkInTime: z.string().trim().min(4),
-  checkOutTime: z.string().trim().min(4),
+  email: z.string().trim().max(120).optional().default(""),
+  ruc: z.string().trim().max(20).optional().default(""),
+  checkInTime: z.string().trim().max(20).optional().default(""),
+  checkOutTime: z.string().trim().max(20).optional().default(""),
   freeCancellationHours: z.coerce.number().int().min(0).max(168),
   matPrice: z.coerce.number().positive(),
   dobPrice: z.coerce.number().positive(),
+  depositRuleType: z
+    .enum(["first_night", "fixed", "percent"])
+    .optional()
+    .default("first_night"),
+  depositRuleValue: z.coerce.number().min(0).max(10000).optional().default(0),
 });
 
 export async function updateHostelConfigAction(
@@ -106,14 +115,20 @@ export async function updateHostelConfigAction(
 
     const parsed = hostelConfigSchema.safeParse({
       name: formData.get("name"),
+      legalName: formData.get("legalName") ?? "",
       slogan: formData.get("slogan"),
       address: formData.get("address"),
+      fiscalAddress: formData.get("fiscalAddress") ?? "",
       phone: formData.get("phone"),
-      checkInTime: formData.get("checkInTime"),
-      checkOutTime: formData.get("checkOutTime"),
+      email: formData.get("email") ?? "",
+      ruc: formData.get("ruc") ?? "",
+      checkInTime: formData.get("checkInTime") ?? "",
+      checkOutTime: formData.get("checkOutTime") ?? "",
       freeCancellationHours: formData.get("freeCancellationHours"),
       matPrice: formData.get("matPrice"),
       dobPrice: formData.get("dobPrice"),
+      depositRuleType: formData.get("depositRuleType") ?? "first_night",
+      depositRuleValue: formData.get("depositRuleValue") ?? 0,
     });
 
     if (!parsed.success) {
@@ -140,22 +155,18 @@ export async function updateHostelConfigAction(
       const nextHostelInfo = {
         ...prevInfo,
         name: parsed.data.name,
+        legalName: parsed.data.legalName,
         slogan: parsed.data.slogan,
         address: parsed.data.address,
+        fiscalAddress: parsed.data.fiscalAddress,
         phone: parsed.data.phone,
         whatsappNumber:
           process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ??
           (typeof prevInfo.whatsappNumber === "string"
             ? prevInfo.whatsappNumber
             : DEFAULT_HOSTEL_INFO.whatsappNumber),
-        email:
-          typeof prevInfo.email === "string"
-            ? prevInfo.email
-            : DEFAULT_HOSTEL_INFO.email,
-        ruc:
-          typeof prevInfo.ruc === "string"
-            ? prevInfo.ruc
-            : DEFAULT_HOSTEL_INFO.ruc,
+        email: parsed.data.email,
+        ruc: parsed.data.ruc,
         referenceLandmark:
           typeof prevInfo.referenceLandmark === "string"
             ? prevInfo.referenceLandmark
@@ -184,6 +195,10 @@ export async function updateHostelConfigAction(
             depositNights: 1,
             holdMinutes: 15,
             receptionPayHoldHours: 2,
+            depositRule: {
+              type: parsed.data.depositRuleType,
+              value: parsed.data.depositRuleValue,
+            },
           },
         })
         .onConflictDoUpdate({
@@ -196,6 +211,10 @@ export async function updateHostelConfigAction(
               depositNights: 1,
               holdMinutes: 15,
               receptionPayHoldHours: 2,
+              depositRule: {
+                type: parsed.data.depositRuleType,
+                value: parsed.data.depositRuleValue,
+              },
             },
           },
         });

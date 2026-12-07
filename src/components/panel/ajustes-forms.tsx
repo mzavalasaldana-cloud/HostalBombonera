@@ -197,11 +197,22 @@ export function HostelConfigForm({
   matPrice,
   dobPrice,
 }: {
-  info: { name: string; slogan: string; address: string; phone: string };
+  info: {
+    name: string;
+    legalName: string;
+    slogan: string;
+    address: string;
+    fiscalAddress: string;
+    phone: string;
+    email: string;
+    ruc: string;
+  };
   policies: {
     checkInTime: string;
     checkOutTime: string;
     freeCancellationHours: number;
+    depositRuleType: "first_night" | "fixed" | "percent";
+    depositRuleValue: number;
   };
   matPrice: number;
   dobPrice: number;
@@ -287,17 +298,85 @@ export function HostelConfigForm({
 
         <div>
           <label
+            htmlFor="legalName"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Razón social (opcional)
+          </label>
+          <input
+            id="legalName"
+            name="legalName"
+            type="text"
+            defaultValue={info.legalName}
+            placeholder="Dejar vacío para ocultar"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="ruc"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            RUC (opcional)
+          </label>
+          <input
+            id="ruc"
+            name="ruc"
+            type="text"
+            defaultValue={info.ruc}
+            placeholder="Dejar vacío para ocultar"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="fiscalAddress"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Dirección fiscal (opcional)
+          </label>
+          <input
+            id="fiscalAddress"
+            name="fiscalAddress"
+            type="text"
+            defaultValue={info.fiscalAddress}
+            placeholder="Dejar vacío para usar dirección principal"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Correo electrónico (opcional)
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            defaultValue={info.email}
+            placeholder="Dejar vacío para ocultar"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
             htmlFor="checkInTime"
             className="mb-1 block text-xs font-medium text-text-secondary"
           >
-            Hora Check-in
+            Hora Check-in (opcional)
           </label>
           <input
             id="checkInTime"
             name="checkInTime"
             type="text"
             defaultValue={policies.checkInTime}
-            required
+            placeholder="Ej. 13:00 (vacío para ocultar)"
             className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
@@ -307,14 +386,14 @@ export function HostelConfigForm({
             htmlFor="checkOutTime"
             className="mb-1 block text-xs font-medium text-text-secondary"
           >
-            Hora Check-out
+            Hora Check-out (opcional)
           </label>
           <input
             id="checkOutTime"
             name="checkOutTime"
             type="text"
             defaultValue={policies.checkOutTime}
-            required
+            placeholder="Ej. 12:00 (vacío para ocultar)"
             className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
@@ -368,6 +447,43 @@ export function HostelConfigForm({
             step="0.01"
             defaultValue={dobPrice}
             required
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="depositRuleType"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Regla de adelanto
+          </label>
+          <select
+            id="depositRuleType"
+            name="depositRuleType"
+            defaultValue={policies.depositRuleType}
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
+          >
+            <option value="first_night">Primera noche (por defecto)</option>
+            <option value="fixed">Monto fijo (S/)</option>
+            <option value="percent">Porcentaje del total (%)</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="depositRuleValue"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Valor adelanto (S/ o %)
+          </label>
+          <input
+            id="depositRuleValue"
+            name="depositRuleValue"
+            type="number"
+            step="0.01"
+            min="0"
+            defaultValue={policies.depositRuleValue}
             className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>

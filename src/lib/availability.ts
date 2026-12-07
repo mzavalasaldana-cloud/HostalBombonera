@@ -336,6 +336,8 @@ export interface DailyCalendarSlot {
   date: string;
   availableCount: number;
   minNightlyRate: number;
+  matAvailable: number;
+  dobAvailable: number;
 }
 
 /**
@@ -355,15 +357,7 @@ export async function getDailyAvailabilityCalendar(
   const endDate = addDaysISO(startDate, days);
 
   if (!process.env.DATABASE_URL) {
-    const out: DailyCalendarSlot[] = [];
-    for (let i = 0; i < days; i++) {
-      out.push({
-        date: addDaysISO(startDate, i),
-        availableCount: 5,
-        minNightlyRate: guestsCount > 2 ? 70 : 50,
-      });
-    }
-    return out;
+    return [];
   }
 
   const [typeRows, roomRows, reservationRows] = await Promise.all([
@@ -413,10 +407,18 @@ export async function getDailyAvailabilityCalendar(
       );
       minRate = Math.min(...prices);
     }
+    const matAvailable = avail.filter(
+      (r) => eligibleTypeMap.get(r.roomTypeId)?.code === "MAT"
+    ).length;
+    const dobAvailable = avail.filter(
+      (r) => eligibleTypeMap.get(r.roomTypeId)?.code === "DOB"
+    ).length;
     slots.push({
       date: day,
       availableCount: avail.length,
       minNightlyRate: minRate,
+      matAvailable,
+      dobAvailable,
     });
   }
   return slots;

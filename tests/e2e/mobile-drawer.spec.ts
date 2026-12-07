@@ -31,4 +31,25 @@ test.describe("Mobile 390px header & drawer sin desborde", () => {
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
   });
+
+  for (const width of [375, 768, 1024, 1280]) {
+    test(`sin desborde horizontal en /es a ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/es");
+      await page.waitForLoadState("networkidle");
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+      const menuBtn = page.getByRole("button", { name: "Abrir menú" });
+      if (width < 1280) {
+        await expect(menuBtn).toBeVisible();
+      } else {
+        await expect(menuBtn).toBeHidden();
+      }
+    });
+  }
 });

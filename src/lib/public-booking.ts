@@ -97,6 +97,7 @@ export interface CreateWebHoldInput {
   promoCode?: string | null;
   packageId?: string | null;
   giftVoucherCode?: string | null;
+  depositRule?: { type?: string; value?: number };
 }
 
 /**
@@ -301,10 +302,12 @@ export async function createWebReservationHold(
         .where(eq(giftVouchers.id, voucher.id));
     }
 
-    const updatedDeposit =
-      finalTotal < toNumber(createdResult.reservation.deposit)
-        ? finalTotal
-        : toNumber(createdResult.reservation.deposit);
+    const computedDeposit = computeDepositAmount({
+      rule: input.depositRule,
+      nightlyRate: toNumber(createdResult.reservation.deposit),
+      totalAmount: finalTotal,
+    });
+    const updatedDeposit = Math.min(finalTotal, computedDeposit);
 
     const [updatedReservation] = await tx
       .update(reservations)
@@ -642,4 +645,24 @@ export async function getHoldSummaryByCode(
       : null,
     initialSecondsLeft,
   };
+}
+
+export function computeDepositAmount(params: {
+  rule?: { type?: string; value?: number };
+  nightlyRate: number;
+  totalAmount: number;
+}): number {
+  const total = Math.max(0, Number(params.totalAmount.toFixed(2)));
+  const nightly = Math.max(0, Number(params.nightlyRate.toFixed(2)));
+  const type = params.rule?.type ?? "first_night";
+  const val = Number(params.rule?.value ?? 0);
+
+  if (type === "fixed" && Number.isFinite(val) && val > 0) {
+    return Math.min(total, Number(val.toFixed(2)));
+  }
+  if (type === "percent" && Number.isFinite(val) && val > 0) {
+    const pct = Math.min(100, val);
+    return Math.min(total, Number(((total * pct) / 100).toFixed(2)));
+  }
+  return Math.min(total, nightly);
 }

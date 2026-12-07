@@ -32,6 +32,7 @@ import { prepareProofFileForUpload } from "@/lib/client-image-resize";
 import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DateSuggestion } from "@/lib/public-booking";
+import type { DepositRule } from "@/lib/public-constants";
 import type { RoomTypeCode } from "@/db/schema";
 import type { PublicProductItem } from "@/lib/store";
 
@@ -234,12 +235,14 @@ export function BookingWizard({
   suggestions,
   holdSummary,
   phoneDisplay = "WhatsApp",
+  whatsappNumber = "",
   calendarSlots = [],
   extras = [],
-  checkInTime = "13:00",
-  checkOutTime = "12:00",
+  checkInTime = "",
+  checkOutTime = "",
   cancellationPolicy = "Política de cancelación por confirmar con el propietario",
   unpaidCutoffTime = "18:00",
+  depositRule = { type: "first_night", value: 0 },
 }: {
   initialStep: 1 | 2 | 3 | 4;
   checkIn: string;
@@ -250,12 +253,14 @@ export function BookingWizard({
   suggestions: DateSuggestion[];
   holdSummary: HoldSummary | null;
   phoneDisplay?: string;
+  whatsappNumber?: string;
   calendarSlots?: DailyCalendarSlot[];
   extras?: PublicProductItem[];
   checkInTime?: string;
   checkOutTime?: string;
   cancellationPolicy?: string;
   unpaidCutoffTime?: string;
+  depositRule?: DepositRule;
 }) {
   const router = useRouter();
   const tBooking = useTranslations("booking");
@@ -358,6 +363,12 @@ export function BookingWizard({
         currency: "PEN",
         value: selectedRoomType.total + extrasTotalSoles,
       });
+    } else if (step === 4 && holdSummary) {
+      trackGaEvent("purchase", {
+        transaction_id: holdSummary.code,
+        value: holdSummary.total,
+        currency: "PEN",
+      });
     }
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -399,6 +410,16 @@ export function BookingWizard({
       holdSummary.holdExpiresAtIso !== null &&
       holdSummary.initialSecondsLeft > 0;
 
+    const depositExplain =
+      depositRule.type === "fixed" && depositRule.value > 0
+        ? `Regla de adelanto: monto fijo de ${formatMoney(depositRule.value)}`
+        : depositRule.type === "percent" && depositRule.value > 0
+          ? `Regla de adelanto: ${depositRule.value}% del total`
+          : "Regla de adelanto: equivalente a la primera noche";
+
+    const waDigits = whatsappNumber.replace(/\D/g, "") || phoneDisplay.replace(/\D/g, "") || "15550000000";
+    const waFinishMsg = `Hola, deseo terminar el pago de mi reserva ${holdSummary.code} (${holdSummary.roomTypeName}, del ${formatDateLima(holdSummary.checkIn)} al ${formatDateLima(holdSummary.checkOut)}).`;
+    const waFinishUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waFinishMsg)}`;
     const payNowAmount =
       paymentMode === "recepcion"
         ? 0
@@ -473,13 +494,17 @@ export function BookingWizard({
 
         <div className="space-y-2 border-t border-border-subtle pt-3 text-xs">
           <div className="flex justify-between">
-            <span className="text-text-secondary">Check-in ({checkInTime})</span>
+            <span className="text-text-secondary">
+              {checkInTime ? `Check-in (${checkInTime})` : "Check-in"}
+            </span>
             <strong className="text-text-primary">
               {formatDateLima(holdSummary.checkIn)}
             </strong>
           </div>
           <div className="flex justify-between">
-            <span className="text-text-secondary">Check-out ({checkOutTime})</span>
+            <span className="text-text-secondary">
+              {checkOutTime ? `Check-out (${checkOutTime})` : "Check-out"}
+            </span>
             <strong className="text-text-primary">
               {formatDateLima(holdSummary.checkOut)}
             </strong>
@@ -510,6 +535,7 @@ export function BookingWizard({
               {formatMoney(holdSummary.total)}
             </span>
           </div>
+          <p className="text-[11px] text-text-secondary">{depositExplain}</p>
           <div className="flex justify-between rounded-lg bg-surface px-3 py-1.5 text-xs font-bold text-brand-action">
             <span>Pagas ahora:</span>
             <span>{formatMoney(payNowAmount)}</span>
@@ -621,7 +647,18 @@ export function BookingWizard({
                 </div>
               ) : null}
 
-              <form action={payAction} className="mt-5 space-y-5">
+              <form
+                action={payAction}
+                onSubmit={() => {
+                  trackGaEvent("add_payment_info", {
+                    currency: "PEN",
+                    value: payNowAmount,
+                    payment_type:
+                      paymentMode === "recepcion" ? "recepcion" : payMethod,
+                  });
+                }}
+                className="mt-5 space-y-5"
+              >
                 <input type="hidden" name="code" value={holdSummary.code} />
                 <input type="hidden" name="mode" value={paymentMode} />
                 <input type="hidden" name="payMethod" value={payMethod} />
@@ -703,17 +740,15 @@ export function BookingWizard({
                         {payMethod === "transferencia" ? (
                           <div className="mt-2 space-y-2 text-xs text-text-primary">
                             <p>
-                              <strong>Banco de ejemplo</strong> · Cta.{" "}
-                              <code>000-0000000-0-00</code> · CCI{" "}
-                              <code>000-000-000000000000-00</code> · Titular:{" "}
-                              <strong>Hostal La Bombonera</strong> (datos de
-                              ejemplo — pago simulado)
+                              Transferencia bancaria directa a nombre de{" "}
+                              <strong>Hostal La Bombonera</strong>. Solicita los
+                              datos de cuenta por WhatsApp o en recepción.
                             </p>
                             <div className="flex flex-wrap gap-2">
                               <button
                                 type="button"
                                 onClick={() =>
-                                  copyText("000-0000000-0-00", "cuenta")
+                                  copyText(holdSummary.code, "código")
                                 }
                                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
                               >
@@ -788,7 +823,7 @@ export function BookingWizard({
                             <div className="qr-always-white hidden h-28 w-28 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-brand-action bg-white p-2 text-center lg:flex">
                               <QrCode className="h-16 w-16 text-[#1E6FA8]" />
                               <span className="text-[9px] font-bold text-[#1E6FA8]">
-                                QR DE EJEMPLO
+                                QR YAPE / PLIN
                               </span>
                             </div>
                           </div>
@@ -968,6 +1003,26 @@ export function BookingWizard({
                 )}
               </form>
 
+              <div className="mt-4 flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-text-secondary">
+                  ¿Prefieres coordinar o completar tu pago más tarde?
+                </p>
+                <a
+                  href={waFinishUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackGaEvent("click_whatsapp", {
+                      reservation_code: holdSummary.code,
+                      item_name: holdSummary.roomTypeName,
+                    })
+                  }
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-whatsapp px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+                >
+                  Terminar por WhatsApp
+                </a>
+              </div>
+
               <div className="mt-5 space-y-3 border-t border-border-subtle pt-4 text-xs text-text-secondary">
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
@@ -981,9 +1036,14 @@ export function BookingWizard({
                 </div>
                 <div className="rounded-xl bg-surface p-3 text-[11px] leading-relaxed">
                   <strong className="text-brand-deep">Quién vende:</strong>{" "}
-                  Hostal La Bombonera (Razón social de ejemplo) · RUC
-                  20123456789 (de ejemplo) · Calle Arequipa 712, Chepén · Tel.{" "}
-                  {phoneDisplay} ·{" "}
+                  {[
+                    "Hostal La Bombonera",
+                    "Calle Arequipa 712, Chepén",
+                    phoneDisplay ? `Tel. ${phoneDisplay}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}{" "}
+                  ·{" "}
                   <Link
                     href="/legal/cancelacion-y-reembolsos"
                     target="_blank"
@@ -1063,6 +1123,11 @@ export function BookingWizard({
                         : "Sin cupo"
                       : formatMoney(slot.minNightlyRate).replace(",00", "")}
                   </span>
+                  {!disabled ? (
+                    <span className="mt-0.5 text-[10px] opacity-90">
+                      Mat. {slot.matAvailable} · Doble {slot.dobAvailable}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -1228,6 +1293,17 @@ export function BookingWizard({
                     <button
                       type="button"
                       onClick={() => {
+                        trackGaEvent("select_item", {
+                          currency: "PEN",
+                          value: rt.total,
+                          items: [
+                            {
+                              item_id: rt.code,
+                              item_name: rt.name,
+                              price: rt.basePrice,
+                            },
+                          ],
+                        });
                         setSelectedRoomTypeId(rt.roomTypeId);
                         setStep(3);
                       }}
@@ -1506,7 +1582,7 @@ export function BookingWizard({
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="correo@ejemplo.com"
+                  placeholder="nombre@correo.com"
                   className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>

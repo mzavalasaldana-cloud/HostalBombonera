@@ -41,9 +41,13 @@ async function AjustesContent() {
   const map = new Map(settingRows.map((s) => [s.key, s.value]));
   const rawInfo = (map.get("hostel_info") ?? {}) as Partial<{
     name: string;
+    legalName: string;
     slogan: string;
     address: string;
+    fiscalAddress: string;
     phone: string;
+    email: string;
+    ruc: string;
   }>;
   const rawPolicies = (map.get("policies") ?? {}) as Partial<{
     checkInTime: string;
@@ -84,18 +88,37 @@ async function AjustesContent() {
       <HostelConfigForm
         info={{
           name: rawInfo.name ?? DEFAULT_HOSTEL_INFO.name,
+          legalName: rawInfo.legalName ?? "",
           slogan: rawInfo.slogan ?? DEFAULT_HOSTEL_INFO.slogan,
           address: rawInfo.address ?? DEFAULT_HOSTEL_INFO.address,
+          fiscalAddress: rawInfo.fiscalAddress ?? "",
           phone: rawInfo.phone ?? DEFAULT_HOSTEL_INFO.phoneDisplay,
+          email: rawInfo.email ?? "",
+          ruc: rawInfo.ruc ?? "",
         }}
         policies={{
-          checkInTime: rawPolicies.checkInTime ?? DEFAULT_HOSTEL_INFO.checkInTime,
-          checkOutTime: rawPolicies.checkOutTime ?? DEFAULT_HOSTEL_INFO.checkOutTime,
+          checkInTime: rawPolicies.checkInTime ?? "",
+          checkOutTime: rawPolicies.checkOutTime ?? "",
           freeCancellationHours:
             Number(
               rawPolicies.freeCancellationHours ??
                 DEFAULT_HOSTEL_INFO.cancellationHours
             ),
+          depositRuleType:
+            (rawPolicies as { depositRule?: { type?: string } }).depositRule
+              ?.type === "fixed" ||
+            (rawPolicies as { depositRule?: { type?: string } }).depositRule
+              ?.type === "percent"
+              ? ((
+                  rawPolicies as {
+                    depositRule: { type: "fixed" | "percent" };
+                  }
+                ).depositRule.type)
+              : "first_night",
+          depositRuleValue: Number(
+            (rawPolicies as { depositRule?: { value?: number } }).depositRule
+              ?.value ?? 0
+          ),
         }}
         matPrice={Number(mat?.basePrice ?? 50)}
         dobPrice={Number(dob?.basePrice ?? 70)}

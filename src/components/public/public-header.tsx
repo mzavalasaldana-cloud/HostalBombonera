@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { CalendarCheck, Hotel, Lock, Menu, MessageCircle, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
+import { trackGaEvent } from "@/lib/analytics";
 import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
 
 const LINKS = [
@@ -101,7 +102,7 @@ export function PublicHeader() {
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
               aria-label="Abrir menú"
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-border-subtle text-brand-deep transition-colors duration-150 hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/20 lg:hidden motion-reduce:transition-none"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-border-subtle text-brand-deep transition-colors duration-150 hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/20 xl:hidden motion-reduce:transition-none"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -127,7 +128,7 @@ export function PublicHeader() {
           {/* Navegación escritorio (>=1024px) con recuadros visibles y activo marcado */}
           <nav
             aria-label="Navegación principal"
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-1 xl:flex"
           >
             {LINKS.map((item) => {
               const active = isLinkActive(pathname, item.href);
@@ -160,7 +161,7 @@ export function PublicHeader() {
           </nav>
 
           {/* Derecha móvil (<1024px): botón Reservar compacto */}
-          <div className="flex shrink-0 items-center lg:hidden">
+          <div className="flex shrink-0 items-center xl:hidden">
             <Link
               href="/reservar"
               className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-action px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-brand-action-hover sm:px-3.5 sm:text-sm motion-reduce:transition-none"
@@ -178,7 +179,7 @@ export function PublicHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú móvil"
-          className="fixed inset-0 z-50 flex lg:hidden"
+          className="fixed inset-0 z-50 flex xl:hidden"
         >
           {/* Fondo oscurecido clicable para cerrar */}
           <div
@@ -260,7 +261,10 @@ export function PublicHeader() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  trackGaEvent("click_whatsapp", { source: "mobile_drawer" });
+                  setOpen(false);
+                }}
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#1A7F4B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14653b]"
               >
                 <MessageCircle className="h-4 w-4" />

@@ -55,8 +55,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function DynamicHero({
   searchParams,
+  searchBarSlot,
 }: {
   searchParams: Promise<{ utm_campaign?: string }>;
+  searchBarSlot?: React.ReactNode;
 }) {
   const [params, { info, minPrice }, live, variants, locale, cookieStore, homeLanding] =
     await Promise.all([
@@ -90,8 +92,8 @@ async function DynamicHero({
   const heroImage = variant?.image || "/fotos/hero-hostal.jpg";
 
   return (
-    <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:py-14">
-      <div className="space-y-4">
+    <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-8 md:py-14">
+      <div className="order-1 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-deep">
             {info.address} · {isEn ? "Downtown Chepén" : "Centro de Chepén"}
@@ -110,15 +112,17 @@ async function DynamicHero({
         <p className="text-lg text-[#E6EDF3]">{heroSubtitle}</p>
         <p className="text-sm leading-relaxed text-[#A9B8C6]">
           {isEn
-            ? `Double and twin rooms from ${formatMoney(minPrice)} per night, with free private garage, 24h reception, Wi-Fi, and streaming TV. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`
-            : `Habitaciones matrimoniales desde ${formatMoney(minPrice)} la noche y habitaciones dobles familiares, con cochera gratis, recepción 24 h, Wi-Fi y streaming en tu habitación. Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.`}
+            ? `Double and twin rooms from ${formatMoney(minPrice)} per night, with free private garage, 24h reception, Wi-Fi, and streaming TV.${info.checkInTime && info.checkOutTime ? ` Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.` : ""}`
+            : `Habitaciones matrimoniales desde ${formatMoney(minPrice)} la noche y habitaciones dobles familiares, con cochera gratis, recepción 24 h, Wi-Fi y streaming en tu habitación.${info.checkInTime && info.checkOutTime ? ` Check-in ${info.checkInTime} · Check-out ${info.checkOutTime}.` : ""}`}
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl">
+      <div className="order-2 md:order-3 md:col-span-2">{searchBarSlot}</div>
+
+      <div className="order-3 overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl md:order-2">
         <ReferentialPhoto
           src={heroImage}
-          alt="Fachada y recepción referencial del Hostal La Bombonera en Chepén"
+          alt="Fachada y recepción del Hostal La Bombonera en Chepén"
           className="h-56 w-full sm:h-72"
         />
       </div>
@@ -153,8 +157,8 @@ export default async function HomePage({
       <section className="relative border-b border-border-subtle bg-brand-deep text-[#E6EDF3]">
         <Suspense
           fallback={
-            <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:py-14">
-              <div className="space-y-4">
+            <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-8 md:py-14">
+              <div className="order-1 space-y-4">
                 <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-deep">
                   {info.address} · Centro de Chepén
                 </span>
@@ -167,22 +171,24 @@ export default async function HomePage({
                   noche y habitaciones dobles familiares.
                 </p>
               </div>
-              <div className="overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl">
+              <div className="order-2 md:order-3 md:col-span-2">
+                <BookingSearchBar />
+              </div>
+              <div className="order-3 overflow-hidden rounded-2xl border-2 border-brand-light/70 shadow-xl md:order-2">
                 <ReferentialPhoto
                   src="/fotos/hero-hostal.jpg"
-                  alt="Fachada y recepción referencial del Hostal La Bombonera en Chepén"
+                  alt="Fachada y recepción del Hostal La Bombonera en Chepén"
                   className="h-56 w-full sm:h-72"
                 />
               </div>
             </div>
           }
         >
-          <DynamicHero searchParams={searchParams} />
+          <DynamicHero
+            searchParams={searchParams}
+            searchBarSlot={<BookingSearchBar />}
+          />
         </Suspense>
-
-        <div className="mx-auto max-w-6xl px-4 pb-8">
-          <BookingSearchBar />
-        </div>
       </section>
 
       {/* 3 beneficios principales (SPEC §7) */}

@@ -143,12 +143,14 @@ async function ReservarContent({
       suggestions={suggestions}
       holdSummary={holdSummary}
       phoneDisplay={hostelData.info.phoneDisplay}
+      whatsappNumber={hostelData.info.whatsappNumber}
       calendarSlots={calendarSlots}
       extras={extras}
       checkInTime={hostelData.info.checkInTime}
       checkOutTime={hostelData.info.checkOutTime}
       cancellationPolicy={paymentSettings.cancellationPolicy}
       unpaidCutoffTime={paymentSettings.unpaidCutoffTime}
+      depositRule={hostelData.info.depositRule}
     />
   );
 }
