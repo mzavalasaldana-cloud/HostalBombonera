@@ -2,12 +2,8 @@
 
 import { Cookie, Sparkles, Wine } from "lucide-react";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { isPlaceholderProductPhoto } from "@/lib/product-photos";
 
-function isRoomOrHostelPlaceholder(photo: string): boolean {
-  const trimmed = photo.trim();
-  if (!trimmed) return true;
-  return trimmed.startsWith("/fotos/");
-}
 
 export function ProductVisual({
   photo,
@@ -20,7 +16,7 @@ export function ProductVisual({
   categorySlug: string;
   className?: string;
 }) {
-  if (!isRoomOrHostelPlaceholder(photo)) {
+  if (!isPlaceholderProductPhoto(photo)) {
     return <ReferentialPhoto src={photo} alt={alt} className={className} />;
   }
 

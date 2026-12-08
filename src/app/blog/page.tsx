@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Calendar } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { ReferentialPhoto } from "@/components/public/referential-photo";
+import { GuidePlaceCards } from "@/components/public/guide-place-cards";
 import { getPublishedPosts } from "@/lib/blog";
 import { getCurrentLocale, pickLocalizedField } from "@/lib/i18n-helpers";
 
 export const metadata: Metadata = {
   title: "Guía de Chepén | Hostal La Bombonera",
   description:
-    "Guía de Chepén: qué hacer, fiestas locales, cómo llegar a San José de Moro y consejos para tu estadía en el Hostal La Bombonera.",
+    "Guía de Chepén: qué visitar (cerro Chepén, San José de Moro, Guadalupe, Pacatnamú, Pacasmayo), fiestas locales y consejos para tu estadía en el Hostal La Bombonera.",
 };
 
 function formatPostDate(iso: string | null, locale: "es" | "en"): string {
@@ -46,8 +47,14 @@ async function BlogListContent() {
         </p>
       </div>
 
+      <GuidePlaceCards isEn={isEn} />
+
+      <h2 className="mt-12 text-2xl font-bold text-brand-deep">
+        {isEn ? "Articles & tips" : "Artículos y consejos"}
+      </h2>
+
       {publishedPosts.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-border-subtle bg-surface p-8 text-center">
+        <div className="mt-6 rounded-2xl border border-border-subtle bg-surface p-8 text-center">
           <p className="text-base font-semibold text-brand-deep">
             {isEn ? "No articles published yet." : "Aún no hay artículos publicados."}
           </p>
@@ -58,7 +65,7 @@ async function BlogListContent() {
           </p>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {publishedPosts.map((post) => {
             const titlePick = pickLocalizedField(post.title, post.titleEn, locale);
             const summaryPick = pickLocalizedField(post.summary, post.summaryEn, locale);

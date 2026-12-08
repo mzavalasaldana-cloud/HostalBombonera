@@ -7,6 +7,7 @@ import { StoreCatalog } from "@/components/public/store-catalog";
 import { getPublicSiteUrl } from "@/lib/public-constants";
 import { getPublicHostelData } from "@/lib/public-data";
 import { getPublicStoreData } from "@/lib/store";
+import { isPlaceholderProductPhoto } from "@/lib/product-photos";
 
 export const metadata: Metadata = {
   title: "Bar y tienda | Hostal La Bombonera",
@@ -45,8 +46,8 @@ async function BarYTiendaContent({
         "@type": "Product",
         name: p.name,
         description: p.description,
-        ...(p.photo && !p.photo.startsWith("/fotos/")
-          ? { image: `${siteUrl}${p.photo}` }
+        ...(!isPlaceholderProductPhoto(p.photo)
+          ? { image: `${siteUrl}${p.photo.split("?")[0]}` }
           : {}),
         offers: {
           "@type": "Offer",

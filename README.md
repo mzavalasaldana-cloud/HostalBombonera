@@ -265,4 +265,15 @@ Las capturas de la interfaz se almacenan en `docs/capturas/` (puedes regenerar t
 
 ### Nota sobre el cálculo de rutas (OSRM)
 
-El mapa interactivo de `/ubicacion` (cuando se configuran coordenadas en Ajustes) consulta el servidor público de demostración de OSRM (`router.project-osrm.org`). Dicho servidor es solo para uso académico/demostración no comercial; para uso comercial en producción se debe reemplazar por una instancia propia o un servicio de rutas con clave propia.
+El mapa interactivo de `/ubicacion` (usa las coordenadas de Ajustes o, si están vacías, las de Arequipa 712 en `DEFAULT_HOSTEL_INFO`) consulta el servidor público de demostración de OSRM (`router.project-osrm.org`). Dicho servidor es solo para uso académico/demostración no comercial; para uso comercial en producción se debe reemplazar por una instancia propia o un servicio de rutas con clave propia.
+
+### Fotos libres de la web pública
+
+Las fotos de los productos del Bar y tienda (Unsplash) y de la Guía de Chepén (Wikimedia Commons) se descargan con:
+
+```bash
+npm run fotos:descargar          # solo las que faltan
+npm run fotos:descargar -- --force
+```
+
+Autores, licencias y enlaces en `public/fotos/CREDITOS.md`. Las fotos de la Guía muestran su crédito en cada tarjeta (requisito de las licencias CC BY / CC BY-SA).

@@ -12,8 +12,10 @@ export const DEFAULT_HOSTEL_INFO = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "15550000000",
   email: "",
   ruc: "",
-  lat: null as number | null,
-  lng: null as number | null,
+  // Punto de "Arequipa 712, Chepén 13871" en Google Maps (verificado el 07/12/2026).
+  // Ajustes → Ubicación puede reemplazarlo.
+  lat: -7.2303713 as number | null,
+  lng: -79.4286732 as number | null,
   checkInTime: "",
   checkOutTime: "",
   cancellationHours: 24,

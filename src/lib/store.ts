@@ -20,6 +20,7 @@ import {
   SAMPLE_PRODUCT_CATEGORIES,
   SAMPLE_PRODUCTS,
 } from "@/lib/store-data";
+import { resolveProductPhoto } from "@/lib/product-photos";
 
 export const PUBLIC_STORE_CACHE_TAG = "public-store";
 
@@ -155,7 +156,7 @@ function buildFallbackStore(): {
       priceCents: p.priceCents,
       stock: p.stock,
       minStock: p.minStock,
-      photo: p.photo,
+      photo: resolveProductPhoto(p.photo, p.slug),
       isAlcohol: p.isAlcohol,
       isReservationExtra: p.isReservationExtra,
       isReferentialPrice: p.isReferentialPrice,
@@ -242,7 +243,10 @@ export async function getPublicStoreData(): Promise<{
 
     return {
       categories: catRows,
-      products: prodRows,
+      products: prodRows.map((p) => ({
+        ...p,
+        photo: resolveProductPhoto(p.photo, p.slug),
+      })),
       schedule,
       scheduleConfigured,
     };
@@ -290,6 +294,7 @@ export async function getReservationExtras(): Promise<PublicProductItem[]> {
 
   return rows.map((r) => ({
     ...r,
+    photo: resolveProductPhoto(r.photo, r.slug),
     hasUploadedPhoto: Boolean(r.photoMimeType),
     photoMimeType: undefined,
   })) as PublicProductItem[];

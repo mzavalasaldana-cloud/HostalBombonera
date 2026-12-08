@@ -136,11 +136,11 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
       lat:
         typeof rawInfo.lat === "number" && Number.isFinite(rawInfo.lat)
           ? rawInfo.lat
-          : null,
+          : DEFAULT_HOSTEL_INFO.lat,
       lng:
         typeof rawInfo.lng === "number" && Number.isFinite(rawInfo.lng)
           ? rawInfo.lng
-          : null,
+          : DEFAULT_HOSTEL_INFO.lng,
       checkInTime: rawPolicies.checkInTime?.trim() || "",
       checkOutTime: rawPolicies.checkOutTime?.trim() || "",
       cancellationHours: Number.isFinite(
