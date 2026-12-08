@@ -39,32 +39,82 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
     ).toBeVisible();
   });
 
-  test("flujo e2e de roles (propietario, recepcion, marketing) si hay BD", async ({
-    page,
+  test("flujo e2e con los 3 roles (marketing, recepcion, propietario)", async ({
+    browser,
   }) => {
     test.skip(
       !process.env.DATABASE_URL,
-      "Requiere DATABASE_URL y seed local para probar login con PostgreSQL"
+      "Requiere DATABASE_URL para probar login con PostgreSQL"
     );
 
-    // Marketing login
-    await page.goto("/login");
-    await page.getByRole("button", { name: /Administración|Marketing/i }).click();
-    await page.getByLabel(/Correo/i).fill("marketing@bombonera.test");
-    await page.getByLabel(/Contraseña/i).fill("Marketing123!");
-    await page.getByRole("button", { name: /Ingresar/i }).click();
-    await page.waitForURL(/\/panel/);
+    // 1. MARKETING
+    const mktCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const mktPage = await mktCtx.newPage();
+    await mktPage.goto("/login");
+    await mktPage.getByRole("button", { name: "Marketing Blog, landings," }).click();
+    await mktPage.getByLabel(/Correo/i).fill("marketing@bombonera.test");
+    await mktPage.getByLabel(/Contraseña/i).fill("Marketing123!");
+    await mktPage.getByRole("button", { name: /Ingresar/i }).click();
+    await mktPage.waitForURL(/\/panel/);
 
-    await expect(page.getByRole("heading", { name: /Resumen de Marketing/i })).toBeVisible();
+    await expect(
+      mktPage.getByRole("heading", { name: /Resumen de Marketing/i })
+    ).toBeVisible();
 
-    // Ruta bloqueada para marketing
-    await page.goto("/panel/kpi");
-    await expect(page).toHaveURL(/\/panel\?error=sin_permiso/);
+    // Rutas bloqueadas para marketing
+    for (const blocked of ["/panel/kpi", "/panel/ajustes", "/panel/caja"]) {
+      await mktPage.goto(blocked);
+      await expect(mktPage).toHaveURL(/\/panel\?error=sin_permiso/);
+    }
 
-    // Ruta permitida: crear código promo y enlace UTM
-    await page.goto("/panel/codigos");
-    await expect(page.locator("h1")).toBeVisible();
-    await page.goto("/panel/utm");
-    await expect(page.locator("h1")).toBeVisible();
+    // Rutas permitidas + crear código promo y enlace UTM
+    await mktPage.goto("/panel/resenas");
+    await expect(mktPage.locator("h1")).toBeVisible();
+
+    await mktPage.goto("/panel/codigos");
+    const uniqueCode = `E2E${Date.now().toString().slice(-5)}`;
+    await mktPage.getByLabel(/^Código/i).fill(uniqueCode);
+    await mktPage.getByLabel(/Valor/i).fill("10");
+    await mktPage.getByRole("button", { name: /Crear código|Guardar/i }).first().click();
+    await expect(mktPage.getByText(uniqueCode)).toBeVisible();
+
+    await mktPage.goto("/panel/utm");
+    await mktPage.getByLabel(/Nombre/i).fill(`Campana ${uniqueCode}`);
+    await mktPage.getByLabel(/Campaña/i).fill(`camp_${uniqueCode.toLowerCase()}`);
+    await mktPage.getByRole("button", { name: /Generar|Crear/i }).first().click();
+    await expect(mktPage.getByText(`Campana ${uniqueCode}`)).toBeVisible();
+    await mktCtx.close();
+
+    // 2. RECEPCIÓN
+    const recCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const recPage = await recCtx.newPage();
+    await recPage.goto("/login");
+    await recPage.getByRole("button", { name: "Recepción Reservas, pagos," }).click();
+    await recPage.getByLabel(/Correo/i).fill("recepcion@bombonera.test");
+    await recPage.getByLabel(/Contraseña/i).fill("Recepcion123!");
+    await recPage.getByRole("button", { name: /Ingresar/i }).click();
+    await recPage.waitForURL(/\/panel/);
+
+    await recPage.goto("/panel/reservas");
+    await expect(recPage.locator("h1")).toBeVisible();
+    await recPage.goto("/panel/kpi");
+    await expect(recPage).toHaveURL(/\/panel\?error=sin_permiso/);
+    await recCtx.close();
+
+    // 3. PROPIETARIO
+    const ownCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const ownPage = await ownCtx.newPage();
+    await ownPage.goto("/login");
+    await ownPage.getByRole("button", { name: "Administración KPI," }).click();
+    await ownPage.getByLabel(/Correo/i).fill("propietario@bombonera.test");
+    await ownPage.getByLabel(/Contraseña/i).fill("Propietario123!");
+    await ownPage.getByRole("button", { name: /Ingresar/i }).click();
+    await ownPage.waitForURL(/\/panel/);
+
+    await ownPage.goto("/panel/kpi");
+    await expect(ownPage.locator("h1")).toBeVisible();
+    await ownPage.goto("/panel/ajustes");
+    await expect(ownPage.locator("h1")).toBeVisible();
+    await ownCtx.close();
   });
 });

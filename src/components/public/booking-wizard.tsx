@@ -1124,7 +1124,11 @@ export function BookingWizard({
                       : formatMoney(slot.minNightlyRate).replace(",00", "")}
                   </span>
                   {!disabled ? (
-                    <span className="mt-0.5 text-[10px] opacity-90">
+                    <span
+                      className={`mt-0.5 text-[10px] ${
+                        selected ? "font-semibold text-white" : ""
+                      }`}
+                    >
                       Mat. {slot.matAvailable} · Doble {slot.dobAvailable}
                     </span>
                   ) : null}

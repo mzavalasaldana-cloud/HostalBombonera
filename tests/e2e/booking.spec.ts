@@ -10,14 +10,17 @@ test.describe("Flujo completo de reserva web (375px mobile)", () => {
       "/?utm_source=facebook&utm_medium=social&utm_campaign=chepen_2026"
     );
     await expect(
-      page.getByRole("heading", { level: 1, name: /Hostal La Bombonera/i })
+      page.getByRole("heading", {
+        level: 1,
+        name: /Tu descanso seguro|Reserva directo en Chepén/i,
+      })
     ).toBeVisible();
 
-    // Verificar botón flotante de WhatsApp
+    // Verificar botón de WhatsApp en barra móvil
     await expect(
       page.getByRole("link", {
-        name: /Escribir por WhatsApp al Hostal La Bombonera/i,
-      })
+        name: /WhatsApp/i,
+      }).first()
     ).toBeVisible();
 
     // 2. Ir a /reservar con fechas futuras (evitando colisiones)
