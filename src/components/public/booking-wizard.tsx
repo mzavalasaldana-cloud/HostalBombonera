@@ -1586,41 +1586,35 @@ export function BookingWizard({
       {/* Paso 2: Tus datos */}
       {step === 2 && selectedRoomType ? (
         <section className="space-y-5 rounded-2xl border border-border-subtle bg-white p-5 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-brand-deep">
-                Completa tus datos
-              </h2>
-              <p className="text-xs text-text-secondary">
-                {selectedRoomType.name} · {formatDateLima(checkIn)} al{" "}
-                {formatDateLima(checkOut)} ({selectedRoomType.nights} noche
-                {selectedRoomType.nights === 1 ? "" : "s"}) · Total{" "}
-                <strong>
-                  {formatMoney(
-                    Math.max(
-                      0,
-                      selectedRoomType.total -
-                        (appliedCode?.discount ?? 0) +
-                        extrasTotalSoles
-                    )
-                  )}
-                </strong>
-                {appliedCode
-                  ? ` (incluye desc. ${appliedCode.code}: -${formatMoney(appliedCode.discount)})`
-                  : ""}
-                {extrasTotalSoles > 0
-                  ? ` (incluye ${formatMoney(extrasTotalSoles)} en extras)`
-                  : ""}
-              </p>
-            </div>
+          {/* Barra-resumen compacta */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-xs">
+            <p className="font-medium text-brand-deep">
+              <strong>{selectedRoomType.name}</strong> ·{" "}
+              {formatDateLima(checkIn).slice(0, 5)} →{" "}
+              {formatDateLima(checkOut).slice(0, 5)} ({selectedRoomType.nights}{" "}
+              noche{selectedRoomType.nights === 1 ? "" : "s"}) · {guestsCount}{" "}
+              persona{guestsCount === 1 ? "" : "s"} ·{" "}
+              <strong className="text-brand-action">
+                {formatMoney(
+                  Math.max(
+                    0,
+                    selectedRoomType.total -
+                      (appliedCode?.discount ?? 0) +
+                      extrasTotalSoles
+                  )
+                )}
+              </strong>
+            </p>
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="min-h-[38px] rounded-lg border border-border-subtle px-3 text-xs font-semibold text-brand-action hover:bg-surface"
+              className="min-h-[34px] shrink-0 rounded-lg border border-border-subtle bg-white px-3 text-xs font-semibold text-brand-action hover:bg-brand-action hover:text-white"
             >
-              Cambiar habitación
+              Cambiar
             </button>
           </div>
+
+          <h2 className="text-xl font-bold text-brand-deep">Tus datos</h2>
 
           {holdState.error ? (
             <div
@@ -1796,7 +1790,11 @@ export function BookingWizard({
                       name="ruc"
                       type="text"
                       required
+                      inputMode="numeric"
+                      minLength={11}
                       maxLength={11}
+                      pattern="\d{11}"
+                      title="Ingresa 11 dígitos numéricos"
                       placeholder="20601234567"
                       className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                     />
@@ -1835,6 +1833,11 @@ export function BookingWizard({
                   </div>
                 </>
               )}
+
+              <p className="text-xs text-text-secondary sm:col-span-2">
+                Tu comprobante (simulado) se podrá descargar en{" "}
+                <strong>Mi reserva</strong> cuando se registre el pago.
+              </p>
             </div>
 
             {/* Consentimientos obligatorios separados sin premarcar (Ley N.° 29733) */}
