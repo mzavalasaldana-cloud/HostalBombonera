@@ -119,6 +119,9 @@ async function AjustesContent() {
             (rawPolicies as { depositRule?: { value?: number } }).depositRule
               ?.value ?? 0
           ),
+          loyaltyEnabled: Boolean(
+            (rawPolicies as { loyaltyEnabled?: boolean }).loyaltyEnabled
+          ),
         }}
         matPrice={Number(mat?.basePrice ?? 50)}
         dobPrice={Number(dob?.basePrice ?? 70)}

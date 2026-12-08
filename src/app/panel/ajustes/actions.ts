@@ -102,6 +102,7 @@ const hostelConfigSchema = z.object({
     .optional()
     .default("first_night"),
   depositRuleValue: z.coerce.number().min(0).max(10000).optional().default(0),
+  loyaltyEnabled: z.boolean().optional().default(false),
 });
 
 export async function updateHostelConfigAction(
@@ -129,6 +130,7 @@ export async function updateHostelConfigAction(
       dobPrice: formData.get("dobPrice"),
       depositRuleType: formData.get("depositRuleType") ?? "first_night",
       depositRuleValue: formData.get("depositRuleValue") ?? 0,
+      loyaltyEnabled: formData.get("loyaltyEnabled") === "on",
     });
 
     if (!parsed.success) {
@@ -199,6 +201,7 @@ export async function updateHostelConfigAction(
               type: parsed.data.depositRuleType,
               value: parsed.data.depositRuleValue,
             },
+            loyaltyEnabled: parsed.data.loyaltyEnabled,
           },
         })
         .onConflictDoUpdate({
@@ -215,6 +218,7 @@ export async function updateHostelConfigAction(
                 type: parsed.data.depositRuleType,
                 value: parsed.data.depositRuleValue,
               },
+              loyaltyEnabled: parsed.data.loyaltyEnabled,
             },
           },
         });

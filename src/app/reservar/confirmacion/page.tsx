@@ -290,13 +290,15 @@ async function ConfirmationQueryContent({
           </div>
         </dl>
 
-        {/* Programa de cliente frecuente (C.8) */}
-        <div className="mt-4 rounded-xl border border-brand-light/60 bg-surface px-4 py-3 text-xs text-brand-deep">
-          <strong>Programa de cliente frecuente:</strong>{" "}
-          {row.isFrequent || remainingStaysForBenefit === 0
-            ? "¡Ya eres cliente frecuente del Hostal La Bombonera!"
-            : `Te faltan ${remainingStaysForBenefit} estancia(s) para tu beneficio de noche de descuento (llevas ${row.staysCount}/5).`}
-        </div>
+        {/* Programa de cliente frecuente (solo si está activado en Ajustes) */}
+        {hostelData.info.loyaltyEnabled ? (
+          <div className="mt-4 rounded-xl border border-brand-light/60 bg-surface px-4 py-3 text-xs text-brand-deep">
+            <strong>Programa de cliente frecuente:</strong>{" "}
+            {row.isFrequent || remainingStaysForBenefit === 0
+              ? "¡Ya eres cliente frecuente del Hostal La Bombonera!"
+              : `Te faltan ${remainingStaysForBenefit} estancia(s) para tu beneficio de noche de descuento (llevas ${row.staysCount}/5).`}
+          </div>
+        ) : null}
 
         {row.status === "pendiente_pago" || row.status === "pago_observado" ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs text-text-primary">

@@ -213,6 +213,7 @@ export function HostelConfigForm({
     freeCancellationHours: number;
     depositRuleType: "first_night" | "fixed" | "percent";
     depositRuleValue: number;
+    loyaltyEnabled: boolean;
   };
   matPrice: number;
   dobPrice: number;
@@ -487,6 +488,16 @@ export function HostelConfigForm({
             className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>
+
+        <label className="flex min-h-[42px] items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs font-medium text-text-primary sm:col-span-2 lg:col-span-3">
+          <input
+            type="checkbox"
+            name="loyaltyEnabled"
+            defaultChecked={policies.loyaltyEnabled}
+            className="h-4 w-4 accent-brand-action"
+          />
+          Programa de cliente frecuente (mostrar beneficio de noche de descuento en confirmación)
+        </label>
 
         <div className="sm:col-span-2 lg:col-span-3">
           <button

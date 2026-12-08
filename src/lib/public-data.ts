@@ -31,6 +31,7 @@ export interface PublicHostelInfo {
   holdMinutes: number;
   receptionPayHoldHours: number;
   depositRule: DepositRule;
+  loyaltyEnabled: boolean;
 }
 
 export interface PublicFaqItem {
@@ -99,6 +100,7 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
       holdMinutes: number;
       receptionPayHoldHours: number;
       depositRule: { type?: string; value?: number };
+      loyaltyEnabled: boolean;
     }>;
 
     const rawRoomSpecs = (settingsMap.get("room_type_specs") ?? {}) as Partial<
@@ -153,6 +155,7 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
           ? Math.max(0, Number(rawPolicies.depositRule?.value))
           : 0,
       },
+      loyaltyEnabled: Boolean(rawPolicies.loyaltyEnabled),
     };
 
     const mappedTypes: PublicRoomTypeItem[] =

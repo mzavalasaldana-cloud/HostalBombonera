@@ -18,6 +18,7 @@ export const DEFAULT_HOSTEL_INFO = {
   holdMinutes: 15,
   receptionPayHoldHours: 2,
   depositRule: { type: "first_night" as const, value: 0 },
+  loyaltyEnabled: false,
 } as const;
 
 export type DepositRuleType = "first_night" | "fixed" | "percent";
