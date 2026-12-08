@@ -181,7 +181,7 @@ export default function ReservarPage({
 }) {
   return (
     <PublicShell>
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+      <div className="mx-auto max-w-4xl px-4 pt-8 pb-20 sm:pt-10">
         <Suspense
           fallback={
             <div className="mb-6">

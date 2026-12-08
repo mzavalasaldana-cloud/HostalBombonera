@@ -39,7 +39,7 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
     ).toBeVisible();
   });
 
-  for (const width of [375, 768, 1100, 1280]) {
+  for (const width of [360, 375, 768, 905, 1100, 1280]) {
     test(`botón Ingresar visible junto a Reservar sin desborde a ${width} px`, async ({
       page,
     }) => {
@@ -64,12 +64,56 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
       expect(bookBox).not.toBeNull();
       expect(loginBox!.x + loginBox!.width).toBeLessThanOrEqual(bookBox!.x + 4);
 
-      if (width === 375) {
+      if (width < 640) {
         expect(loginBox!.width).toBeGreaterThanOrEqual(44);
         expect(loginBox!.height).toBeGreaterThanOrEqual(44);
-        await loginBtn.click();
-        await expect(page.getByRole("menu")).toBeVisible();
       }
+
+      await loginBtn.click();
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: /Mi reserva/i })).toBeVisible();
+      await expect(
+        menu.getByRole("menuitem", { name: /Personal del hostal/i })
+      ).toBeVisible();
+      const menuBox = await menu.boundingBox();
+      expect(menuBox).not.toBeNull();
+      expect(menuBox!.x).toBeGreaterThanOrEqual(0);
+      expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(width);
+    });
+  }
+
+  for (const width of [390, 905]) {
+    test(`/reservar botón Ver disponibilidad no está tapado por WhatsApp a ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/es/reservar");
+      await page.waitForLoadState("networkidle");
+
+      const submitBtn = page.getByRole("button", { name: /Ver disponibilidad/i });
+      if ((await submitBtn.count()) === 0) {
+        test.skip(true, "Requiere DATABASE_URL para renderizar paso 1 de /reservar");
+        return;
+      }
+
+      await submitBtn.scrollIntoViewIfNeeded();
+      const box = await submitBtn.boundingBox();
+      expect(box).not.toBeNull();
+
+      const isTopTarget = await page.evaluate(
+        ({ x, y }) => {
+          const el = document.elementFromPoint(x, y);
+          return Boolean(
+            el &&
+              (el.tagName === "BUTTON"
+                ? el.textContent?.includes("Ver disponibilidad")
+                : el.closest("button")?.textContent?.includes("Ver disponibilidad"))
+          );
+        },
+        { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
+      );
+      expect(isTopTarget).toBe(true);
     });
   }
 

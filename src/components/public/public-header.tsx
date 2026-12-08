@@ -143,7 +143,7 @@ export function PublicHeader() {
                 <span className="block truncate text-sm font-bold leading-tight sm:text-base">
                   Hostal La Bombonera
                 </span>
-                <span className="block truncate text-[11px] font-medium text-text-secondary">
+                <span className="hidden truncate text-[11px] font-medium text-text-secondary min-[400px]:block">
                   Chepén · Centro
                 </span>
               </div>
@@ -188,9 +188,9 @@ export function PublicHeader() {
                 aria-expanded={accessMenuOpen}
                 aria-haspopup="menu"
                 aria-label={isEn ? "Sign in" : "Ingresar"}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-white px-2 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-[#E3F1FB] hover:text-[#0F3D5E] dark:bg-[#132A40] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25 sm:px-3 sm:py-2"
+                className="inline-flex h-[44px] w-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-subtle text-sm font-medium text-brand-deep transition-colors duration-150 hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/20 sm:h-auto sm:w-auto sm:min-h-[42px] sm:bg-white sm:px-3 sm:py-2 sm:text-text-primary sm:dark:bg-[#132A40] sm:dark:hover:bg-[#1E6FA8]/25 motion-reduce:transition-none"
               >
-                <User className="h-4 w-4 text-brand-action" />
+                <User className="h-5 w-5 text-brand-action sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">
                   {isEn ? "Sign in" : "Ingresar"}
                 </span>
@@ -199,7 +199,7 @@ export function PublicHeader() {
               {accessMenuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-border-subtle bg-white p-1.5 shadow-lg dark:bg-[#132A40]"
+                  className="absolute right-0 top-full z-50 mt-1.5 w-56 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border-subtle bg-white p-1.5 shadow-lg dark:bg-[#132A40]"
                 >
                   <Link
                     role="menuitem"
