@@ -246,7 +246,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               ? "Ingresando..."
               : selectedAccess
                 ? "Ingresar al panel"
-                : "Elige Recepción o Administración"}
+                : "Elige tu área de acceso"}
           </button>
         </>
       )}

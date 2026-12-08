@@ -76,13 +76,13 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
     await mktPage.getByLabel(/^Código/i).fill(uniqueCode);
     await mktPage.getByLabel(/Valor/i).fill("10");
     await mktPage.getByRole("button", { name: /Crear código|Guardar/i }).first().click();
-    await expect(mktPage.getByText(uniqueCode)).toBeVisible();
+    await expect(mktPage.getByText(uniqueCode).first()).toBeVisible();
 
     await mktPage.goto("/panel/utm");
     await mktPage.getByLabel(/Nombre/i).fill(`Campana ${uniqueCode}`);
     await mktPage.getByLabel(/Campaña/i).fill(`camp_${uniqueCode.toLowerCase()}`);
-    await mktPage.getByRole("button", { name: /Generar|Crear/i }).first().click();
-    await expect(mktPage.getByText(`Campana ${uniqueCode}`)).toBeVisible();
+    await mktPage.getByRole("button", { name: /Guardar enlace/i }).first().click();
+    await expect(mktPage.getByText(`Campana ${uniqueCode}`).first()).toBeVisible();
     await mktCtx.close();
 
     // 2. RECEPCIÓN
@@ -105,7 +105,7 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
     const ownCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const ownPage = await ownCtx.newPage();
     await ownPage.goto("/login");
-    await ownPage.getByRole("button", { name: "Administración KPI," }).click();
+    await ownPage.getByRole("button", { name: /^Administración/ }).click();
     await ownPage.getByLabel(/Correo/i).fill("propietario@bombonera.test");
     await ownPage.getByLabel(/Contraseña/i).fill("Propietario123!");
     await ownPage.getByRole("button", { name: /Ingresar/i }).click();
