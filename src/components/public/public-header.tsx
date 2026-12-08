@@ -173,69 +173,67 @@ export function PublicHeader() {
               );
             })}
 
-            <div className="ml-1 flex items-center gap-1.5">
+            <div className="ml-1 hidden items-center gap-1.5 xl:flex">
               <LanguageSwitcher />
               <ThemeToggle compact />
-              <div ref={accessMenuRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setAccessMenuOpen((v) => !v)}
-                  aria-expanded={accessMenuOpen}
-                  aria-haspopup="menu"
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 py-2 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-[#E3F1FB] hover:text-[#0F3D5E] dark:bg-[#132A40] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
-                >
-                  <User className="h-4 w-4 text-brand-action" />
-                  <span>{isEn ? "Sign in" : "Ingresar"}</span>
-                  <ChevronDown className="h-3.5 w-3.5 opacity-75" />
-                </button>
-                {accessMenuOpen ? (
-                  <div
-                    role="menu"
-                    className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-border-subtle bg-white p-1.5 shadow-lg dark:bg-[#132A40]"
-                  >
-                    <Link
-                      role="menuitem"
-                      href="/mi-reserva"
-                      onClick={() => setAccessMenuOpen(false)}
-                      className="block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
-                    >
-                      <span className="block font-semibold">
-                        {isEn ? "My booking" : "Mi reserva"}
-                      </span>
-                      <span className="block text-xs text-text-secondary">
-                        {isEn ? "Guests" : "Huéspedes"}
-                      </span>
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/login"
-                      onClick={() => setAccessMenuOpen(false)}
-                      className="mt-0.5 block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
-                    >
-                      <span className="block font-semibold">
-                        {isEn ? "Hostel staff" : "Personal del hostal"}
-                      </span>
-                      <span className="block text-xs text-text-secondary">
-                        {isEn ? "Reception & admin" : "Recepción y administración"}
-                      </span>
-                    </Link>
-                  </div>
-                ) : null}
-              </div>
-              <Link
-                href="/reservar"
-                className="inline-flex min-h-[42px] items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-action-hover motion-reduce:transition-none"
-              >
-                {t("book")}
-              </Link>
             </div>
           </nav>
 
-          {/* Derecha móvil (<1024px): botón Reservar compacto */}
-          <div className="flex shrink-0 items-center xl:hidden">
+          {/* Acciones a la derecha (todas las resoluciones): Ingresar + Reservar */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div ref={accessMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAccessMenuOpen((v) => !v)}
+                aria-expanded={accessMenuOpen}
+                aria-haspopup="menu"
+                aria-label={isEn ? "Sign in" : "Ingresar"}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-white px-2 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-[#E3F1FB] hover:text-[#0F3D5E] dark:bg-[#132A40] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25 sm:px-3 sm:py-2"
+              >
+                <User className="h-4 w-4 text-brand-action" />
+                <span className="hidden sm:inline">
+                  {isEn ? "Sign in" : "Ingresar"}
+                </span>
+                <ChevronDown className="hidden h-3.5 w-3.5 opacity-75 sm:inline" />
+              </button>
+              {accessMenuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-border-subtle bg-white p-1.5 shadow-lg dark:bg-[#132A40]"
+                >
+                  <Link
+                    role="menuitem"
+                    href="/mi-reserva"
+                    onClick={() => setAccessMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
+                  >
+                    <span className="block font-semibold">
+                      {isEn ? "My booking" : "Mi reserva"}
+                    </span>
+                    <span className="block text-xs text-text-secondary">
+                      {isEn ? "Guests" : "Huéspedes"}
+                    </span>
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/login"
+                    onClick={() => setAccessMenuOpen(false)}
+                    className="mt-0.5 block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep hover:bg-[#E3F1FB] dark:text-[#F0F4F8] dark:hover:bg-[#1E6FA8]/25"
+                  >
+                    <span className="block font-semibold">
+                      {isEn ? "Hostel staff" : "Personal del hostal"}
+                    </span>
+                    <span className="block text-xs text-text-secondary">
+                      {isEn ? "Reception & admin" : "Recepción y administración"}
+                    </span>
+                  </Link>
+                </div>
+              ) : null}
+            </div>
+
             <Link
               href="/reservar"
-              className="inline-flex min-h-[40px] items-center rounded-lg bg-brand-action px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-brand-action-hover sm:px-3.5 sm:text-sm motion-reduce:transition-none"
+              className="inline-flex min-h-[42px] items-center rounded-lg bg-brand-action px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-brand-action-hover sm:px-4 sm:text-sm motion-reduce:transition-none"
             >
               {t("book")}
             </Link>

@@ -39,6 +39,40 @@ test.describe("Acceso desde el encabezado (Ingresar) y rutas por rol", () => {
     ).toBeVisible();
   });
 
+  for (const width of [375, 768, 1100, 1280]) {
+    test(`botón Ingresar visible junto a Reservar sin desborde a ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/es");
+      await page.waitForLoadState("networkidle");
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+
+      const loginBtn = page.getByRole("button", { name: /^Ingresar$/i });
+      const bookLink = page.locator('header a[href="/reservar"]');
+      await expect(loginBtn).toBeVisible();
+      await expect(bookLink).toBeVisible();
+
+      const loginBox = await loginBtn.boundingBox();
+      const bookBox = await bookLink.boundingBox();
+      expect(loginBox).not.toBeNull();
+      expect(bookBox).not.toBeNull();
+      expect(loginBox!.x + loginBox!.width).toBeLessThanOrEqual(bookBox!.x + 4);
+
+      if (width === 375) {
+        expect(loginBox!.width).toBeGreaterThanOrEqual(44);
+        expect(loginBox!.height).toBeGreaterThanOrEqual(44);
+        await loginBtn.click();
+        await expect(page.getByRole("menu")).toBeVisible();
+      }
+    });
+  }
+
   test("flujo e2e con los 3 roles (marketing, recepcion, propietario)", async ({
     browser,
   }) => {
