@@ -15,37 +15,9 @@ async function LoginCard({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
-  const showDemoAccounts =
-    process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true";
-
   return (
     <>
       <LoginForm nextPath={params.next} />
-      {showDemoAccounts ? (
-        <div className="mt-6 rounded-lg border border-border-subtle bg-surface p-3.5 text-xs text-text-primary">
-          <p className="font-semibold text-brand-action">
-            Cuentas de demostración
-          </p>
-          <p className="mt-1">
-            Propietario:{" "}
-            <code className="rounded bg-white px-1 py-0.5">
-              propietario@bombonera.test
-            </code>{" "}
-            /{" "}
-            <code className="rounded bg-white px-1 py-0.5">
-              Propietario123!
-            </code>
-          </p>
-          <p className="mt-1">
-            Recepción:{" "}
-            <code className="rounded bg-white px-1 py-0.5">
-              recepcion@bombonera.test
-            </code>{" "}
-            /{" "}
-            <code className="rounded bg-white px-1 py-0.5">Recepcion123!</code>
-          </p>
-        </div>
-      ) : null}
     </>
   );
 }

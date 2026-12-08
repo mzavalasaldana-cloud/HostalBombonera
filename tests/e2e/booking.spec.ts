@@ -130,7 +130,7 @@ test.describe("Flujo completo de reserva web de 3 pasos (390px mobile)", () => {
     ).toBeVisible();
   });
 
-  test("Yape con captura, pendiente -> confirmado por recepción -> descarga boleta PDF en Mi reserva (390px)", async ({
+  test("Yape con captura, pendiente -> confirmado por recepción -> descarga constancia de pago PDF en Mi reserva (390px)", async ({
     page,
     browser,
   }) => {
@@ -165,7 +165,7 @@ test.describe("Flujo completo de reserva web de 3 pasos (390px mobile)", () => {
     // 3. Confirmación pendiente con "Tus comprobantes"
     await expect(page).toHaveURL(/\/reservar\/confirmacion\?codigo=LB-/);
     await expect(
-      page.getByText(/Tu comprobante aparecerá aquí cuando recepción confirme tu pago/i)
+      page.getByText(/Tu constancia de pago aparecerá aquí cuando recepción confirme tu pago/i)
     ).toBeVisible();
 
     // 4. Recepción confirma el pago en el panel
@@ -183,9 +183,9 @@ test.describe("Flujo completo de reserva web de 3 pasos (390px mobile)", () => {
     await rowCard.getByRole("button", { name: /Confirmar pago/i }).click();
     await staffCtx.close();
 
-    // 5. En /mi-reserva confirmada a 390px: botón "Descargar boleta" visible, clicable (elementFromPoint) y PDF 200
+    // 5. En /mi-reserva confirmada a 390px: botón "Descargar constancia de pago" visible, clicable (elementFromPoint) y PDF 200
     await page.goto(`/mi-reserva?codigo=${encodeURIComponent(bookingCode)}`);
-    const downloadLink = page.getByRole("link", { name: /Descargar boleta/i }).first();
+    const downloadLink = page.getByRole("link", { name: /Descargar constancia de pago/i }).first();
     await expect(downloadLink).toBeVisible();
     await downloadLink.scrollIntoViewIfNeeded();
 

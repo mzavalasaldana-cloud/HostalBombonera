@@ -131,21 +131,21 @@ INSERT INTO "products" ("category_id", "name", "slug", "description", "price_cen
 SELECT c.id, v.name, v.slug, v.description, v.price_cents, v.stock, v.min_stock, v.photo, v.is_alcohol, v.is_reservation_extra, true, true
 FROM (
   VALUES
-    ('bar', 'Cerveza Pilsen Callao 355 ml', 'cerveza-pilsen-355', 'Lata fría de cerveza clásica peruana (precio referencial).', 800, 24, 6, '/fotos/hero-hostal.jpg', true, false),
-    ('bar', 'Cerveza Cusqueña Dorada 310 ml', 'cerveza-cusquena-310', 'Botella helada de cerveza premium (precio referencial).', 1000, 18, 6, '/fotos/hero-hostal.jpg', true, false),
-    ('bar', 'Vino tinto semiseco 750 ml', 'vino-tinto-750', 'Botella ideal para compartir en habitación matrimonial (precio referencial).', 3500, 6, 2, '/fotos/matrimonial-1.jpg', true, true),
-    ('bar', 'Agua mineral sin gas 625 ml', 'agua-mineral-625', 'Botella de agua purificada bien fría (precio referencial).', 300, 36, 10, '/fotos/hero-hostal.jpg', false, false),
-    ('bar', 'Gaseosa Inca Kola 500 ml', 'gaseosa-inca-kola-500', 'Bebida gaseosa personal helada (precio referencial).', 450, 24, 8, '/fotos/hero-hostal.jpg', false, false),
-    ('snacks-y-comida', 'Pack de bienvenida (2 aguas + 2 snacks)', 'pack-bienvenida', 'Listo en tu habitación al momento del check-in (precio referencial).', 1200, 15, 3, '/fotos/matrimonial-2.jpg', false, true),
-    ('snacks-y-comida', 'Desayuno norteño ligero', 'desayuno-norteno-ligero', 'Café pasado, jugo del día y sándwich caliente (precio referencial).', 1500, 12, 3, '/fotos/recepcion.jpg', false, true),
-    ('snacks-y-comida', 'Papas fritas Lays clásicas 42 g', 'papas-lays-42g', 'Snack salado crocante en bolsa individual (precio referencial).', 350, 20, 5, '/fotos/doble-1.jpg', false, false),
-    ('snacks-y-comida', 'Galletas Oreo paquete', 'galletas-oreo', 'Paquete personal de galletas rellenas (precio referencial).', 300, 20, 5, '/fotos/doble-1.jpg', false, false),
-    ('snacks-y-comida', 'Maní salado 50 g', 'mani-salado-50g', 'Snack de maní tostado con sal (precio referencial).', 300, 18, 5, '/fotos/doble-2.jpg', false, false),
-    ('snacks-y-comida', 'Sándwich mixto caliente', 'sandwich-mixto', 'Pan de molde con jamón y queso a la plancha (precio referencial).', 900, 10, 2, '/fotos/recepcion.jpg', false, false),
-    ('aseo-y-limpieza', 'Kit dental (cepillo + pasta)', 'kit-dental', 'Cepillo de dientes individual con pasta dental (precio referencial).', 500, 25, 6, '/fotos/matrimonial-1.jpg', false, true),
-    ('aseo-y-limpieza', 'Rasuradora desechable doble hoja', 'rasuradora-doble-hoja', 'Máquina de afeitar personal sellada (precio referencial).', 400, 20, 5, '/fotos/matrimonial-2.jpg', false, false),
-    ('aseo-y-limpieza', 'Shampoo sachet 2 en 1', 'shampoo-sachet', 'Sachet individual de shampoo y acondicionador (precio referencial).', 250, 30, 8, '/fotos/doble-2.jpg', false, false),
-    ('aseo-y-limpieza', 'Desodorante en sobre', 'desodorante-sobre', 'Presentación individual práctica para viaje (precio referencial).', 350, 16, 4, '/fotos/doble-2.jpg', false, false)
+    ('bar', 'Cerveza Pilsen Callao 355 ml', 'cerveza-pilsen-355', 'Lata fría de cerveza clásica peruana.', 800, 24, 6, '/fotos/hero-hostal.jpg', true, false),
+    ('bar', 'Cerveza Cusqueña Dorada 310 ml', 'cerveza-cusquena-310', 'Botella helada de cerveza premium.', 1000, 18, 6, '/fotos/hero-hostal.jpg', true, false),
+    ('bar', 'Vino tinto semiseco 750 ml', 'vino-tinto-750', 'Botella ideal para compartir en habitación matrimonial.', 3500, 6, 2, '/fotos/matrimonial-1.jpg', true, true),
+    ('bar', 'Agua mineral sin gas 625 ml', 'agua-mineral-625', 'Botella de agua purificada bien fría.', 300, 36, 10, '/fotos/hero-hostal.jpg', false, false),
+    ('bar', 'Gaseosa Inca Kola 500 ml', 'gaseosa-inca-kola-500', 'Bebida gaseosa personal helada.', 450, 24, 8, '/fotos/hero-hostal.jpg', false, false),
+    ('snacks-y-comida', 'Pack de bienvenida (2 aguas + 2 snacks)', 'pack-bienvenida', 'Listo en tu habitación al momento del check-in.', 1200, 15, 3, '/fotos/matrimonial-2.jpg', false, true),
+    ('snacks-y-comida', 'Desayuno norteño ligero', 'desayuno-norteno-ligero', 'Café pasado, jugo del día y sándwich caliente.', 1500, 12, 3, '/fotos/recepcion.jpg', false, true),
+    ('snacks-y-comida', 'Papas fritas Lays clásicas 42 g', 'papas-lays-42g', 'Snack salado crocante en bolsa individual.', 350, 20, 5, '/fotos/doble-1.jpg', false, false),
+    ('snacks-y-comida', 'Galletas Oreo paquete', 'galletas-oreo', 'Paquete personal de galletas rellenas.', 300, 20, 5, '/fotos/doble-1.jpg', false, false),
+    ('snacks-y-comida', 'Maní salado 50 g', 'mani-salado-50g', 'Snack de maní tostado con sal.', 300, 18, 5, '/fotos/doble-2.jpg', false, false),
+    ('snacks-y-comida', 'Sándwich mixto caliente', 'sandwich-mixto', 'Pan de molde con jamón y queso a la plancha.', 900, 10, 2, '/fotos/recepcion.jpg', false, false),
+    ('aseo-y-limpieza', 'Kit dental (cepillo + pasta)', 'kit-dental', 'Cepillo de dientes individual con pasta dental.', 500, 25, 6, '/fotos/matrimonial-1.jpg', false, true),
+    ('aseo-y-limpieza', 'Rasuradora desechable doble hoja', 'rasuradora-doble-hoja', 'Máquina de afeitar personal sellada.', 400, 20, 5, '/fotos/matrimonial-2.jpg', false, false),
+    ('aseo-y-limpieza', 'Shampoo sachet 2 en 1', 'shampoo-sachet', 'Sachet individual de shampoo y acondicionador.', 250, 30, 8, '/fotos/doble-2.jpg', false, false),
+    ('aseo-y-limpieza', 'Desodorante en sobre', 'desodorante-sobre', 'Presentación individual práctica para viaje.', 350, 16, 4, '/fotos/doble-2.jpg', false, false)
 ) AS v(cat_slug, name, slug, description, price_cents, stock, min_stock, photo, is_alcohol, is_reservation_extra)
 JOIN "product_categories" c ON c.slug = v.cat_slug
 ON CONFLICT ("slug") DO NOTHING;

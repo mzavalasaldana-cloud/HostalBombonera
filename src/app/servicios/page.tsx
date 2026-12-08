@@ -121,8 +121,8 @@ const SERVICES_EN = [
   },
   {
     icon: FileText,
-    title: "Receipts & invoices (simulated)",
-    desc: "We issue simulated academic receipts and invoices with SUNAT RUC validation.",
+    title: "Electronic receipts & invoices",
+    desc: "We issue SUNAT electronic receipts and invoices for personal or corporate travelers.",
     photo: "/fotos/boleta-pos.jpg",
     alt: "POS terminal and electronic receipt issuance",
   },

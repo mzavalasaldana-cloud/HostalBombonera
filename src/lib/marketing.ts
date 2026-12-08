@@ -112,7 +112,7 @@ export const DEFAULT_SEO_LANDINGS: readonly Omit<
     introEn:
       "Reliable Wi-Fi on all 3 floors, 24h reception, work desk in room, free garage, and electronic receipts.",
     content:
-      "Si visitas Chepén por motivos laborales, supervisión de obra o gestiones comerciales, nuestro hostal ofrece descanso silencioso, agua caliente 24 h y conectividad en todos los pisos.\n\nPuedes solicitar boleta o factura electrónica (simulada en el entorno académico) desde el paso de reserva. Conoce las tarifas de [habitaciones](/habitaciones), lee la [Guía de Chepén](/blog) y confirma tu estadía en [Reservar](/reservar).",
+      "Si visitas Chepén por motivos laborales, supervisión de obra o gestiones comerciales, nuestro hostal ofrece descanso silencioso, agua caliente 24 h y conectividad en todos los pisos.\n\nPuedes solicitar boleta o factura electrónica al reservar; se entrega en recepción. Conoce las tarifas de [habitaciones](/habitaciones), lee la [Guía de Chepén](/blog) y confirma tu estadía en [Reservar](/reservar).",
     contentEn:
       "Whether you visit Chepén for work or business errands, our hostal offers quiet rest, 24h hot water, and reliable Wi-Fi across all floors.\n\nRequest receipts or invoices right during checkout. View [room rates](/habitaciones), explore our [Chepén Guide](/blog), and [book your stay](/reservar).",
     image: "/fotos/matrimonial-1.jpg",

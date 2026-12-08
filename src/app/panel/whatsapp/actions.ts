@@ -206,7 +206,7 @@ export async function simulateIncomingAction(input: {
     console.error("Error en simulador WhatsApp:", err);
     return {
       ok: false,
-      error: "Ocurrió un error al procesar el mensaje en el simulador.",
+      error: "Ocurrió un error al procesar el mensaje en la prueba del bot.",
       replies: [],
       state: "MENU",
       handoff: false,

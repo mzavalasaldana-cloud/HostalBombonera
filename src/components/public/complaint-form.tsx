@@ -208,7 +208,7 @@ export function ComplaintForm() {
             name="serviceDetail"
             type="text"
             required
-            placeholder="Ej. Alojamiento Habitación Matrimonial - Reserva LB-..."
+            placeholder="Servicio o producto contratado"
             className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
           />
         </div>

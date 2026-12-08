@@ -1,6 +1,10 @@
 import type { RoomTypeCode } from "@/db/schema";
 import { getPhotoUrlsByGroup } from "@/lib/photos";
 
+/** Número que recibe Yape y Plin (confirmado por el hostal el 07/12/2026). */
+export const YAPE_PLIN_NUMBER_DISPLAY = "906 849 277";
+export const YAPE_PLIN_NUMBER_RAW = "906849277";
+
 export const DEFAULT_HOSTEL_INFO = {
   name: "Hostal La Bombonera",
   legalName: "",
@@ -10,7 +14,7 @@ export const DEFAULT_HOSTEL_INFO = {
   reference: "A unas cuadras de la Plaza de Armas de Chepén",
   phoneDisplay: "906 849 277",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "15550000000",
-  email: "",
+  email: "msaldana.skf@hotmail.com",
   ruc: "",
   // Punto de "Arequipa 712, Chepén 13871" en Google Maps (verificado el 07/12/2026).
   // Ajustes → Ubicación puede reemplazarlo.

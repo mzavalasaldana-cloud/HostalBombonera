@@ -105,13 +105,9 @@ export function BookingReceiptsCard({
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
           <span>
-            {receipts[0]?.type === "factura"
-              ? isEn
-                ? "Payment confirmed! You can now download your invoice."
-                : "¡Pago confirmado! Ya puedes descargar tu factura."
-              : isEn
-                ? "Payment confirmed! You can now download your receipt."
-                : "¡Pago confirmado! Ya puedes descargar tu boleta."}
+            {isEn
+              ? "Payment confirmed! You can now download your proof of payment."
+              : "¡Pago confirmado! Ya puedes descargar tu constancia de pago."}
           </span>
         </div>
       ) : null}
@@ -119,14 +115,9 @@ export function BookingReceiptsCard({
       {receipts.length > 0 ? (
         <div className="mt-3 space-y-2.5">
           {receipts.map((inv) => {
-            const label =
-              inv.type === "factura"
-                ? isEn
-                  ? `Download invoice ${inv.fullNumber} (PDF)`
-                  : `Descargar factura ${inv.fullNumber} (PDF)`
-                : isEn
-                  ? `Download receipt ${inv.fullNumber} (PDF)`
-                  : `Descargar boleta ${inv.fullNumber} (PDF)`;
+            const label = isEn
+              ? `Download proof of payment ${inv.fullNumber} (PDF)`
+              : `Descargar constancia de pago ${inv.fullNumber} (PDF)`;
             return (
               <div
                 key={inv.id}
@@ -156,8 +147,8 @@ export function BookingReceiptsCard({
           <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <p>
             {isEn
-              ? `Your receipt will appear here once reception confirms your payment of ${formatMoney(verifyingAmount)}. This page updates automatically.`
-              : `Tu comprobante aparecerá aquí cuando recepción confirme tu pago de ${formatMoney(verifyingAmount)}. Esta página se actualiza sola.`}
+              ? `Your proof of payment will appear here once reception confirms your payment of ${formatMoney(verifyingAmount)}. This page updates automatically.`
+              : `Tu constancia de pago aparecerá aquí cuando recepción confirme tu pago de ${formatMoney(verifyingAmount)}. Esta página se actualiza sola.`}
           </p>
         </div>
       ) : null}
@@ -165,15 +156,15 @@ export function BookingReceiptsCard({
       {remainingBalance > 0 ? (
         <p className="mt-3 text-xs text-text-primary">
           {isEn
-            ? `The receipt for the remaining balance (${formatMoney(remainingBalance)}) is issued upon payment at reception and will also appear here.`
-            : `El comprobante del saldo (${formatMoney(remainingBalance)}) se emite al pagar en recepción y también aparecerá aquí.`}
+            ? `The proof of payment for the remaining balance (${formatMoney(remainingBalance)}) is issued when you pay at reception and will also appear here.`
+            : `La constancia del saldo (${formatMoney(remainingBalance)}) se emite al pagar en recepción y también aparecerá aquí.`}
         </p>
       ) : null}
 
       <p className="mt-3 text-[11px] text-text-secondary">
         {isEn
-          ? "SIMULATED receipt – no tax value (academic project)."
-          : "Comprobante SIMULADO – sin valor tributario (proyecto académico)."}
+          ? "Your electronic receipt or invoice (boleta/factura) is handed over at reception."
+          : "La boleta o factura electrónica se entrega en recepción."}
       </p>
     </section>
   );

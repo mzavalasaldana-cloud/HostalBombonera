@@ -88,7 +88,7 @@ export function VerifyBookingPhoneCard({
               name="code"
               type="text"
               required
-              placeholder={isEn ? "e.g. LB-7K3Q9M2P" : "Ej. LB-7K3Q9M2P"}
+              placeholder="LB-XXXXXXXX"
               className="min-h-[46px] w-full rounded-lg border border-border-subtle px-3 font-mono text-sm uppercase outline-none focus:border-brand-action"
             />
           </div>
@@ -111,7 +111,7 @@ export function VerifyBookingPhoneCard({
             pattern="\d{4}"
             maxLength={4}
             required
-            placeholder="Ej. 9277"
+            placeholder="4 dígitos"
             className="min-h-[46px] w-full rounded-lg border border-border-subtle px-3 text-center font-mono text-lg tracking-widest outline-none focus:border-brand-action"
           />
         </div>

@@ -45,7 +45,7 @@
   "store": {
     "badge": "Front desk & room service",
     "title": "Bar & Store",
-    "subtitle": "Drinks, snacks, and personal care items. Order directly to your room (checked-in guests) or via WhatsApp. Listed prices are referential until confirmed at reception.",
+    "subtitle": "Drinks, snacks, and personal care items. Order directly to your room (checked-in guests) or via WhatsApp.",
     "scheduleOpen": "Opening hours: {open} to {close}",
     "scheduleFallback": "Front desk service subject to availability",
     "allCategories": "All",
@@ -82,7 +82,7 @@
     "formTitle": "Leave a review",
     "formHint": "Your review will be published after verification by reception.",
     "nameLabel": "Your name *",
-    "namePlaceholder": "e.g. Carlos Mendoza",
+    "namePlaceholder": "Your name",
     "ratingLabel": "Rating *",
     "commentLabel": "Comment *",
     "commentPlaceholder": "Tell us about your stay...",

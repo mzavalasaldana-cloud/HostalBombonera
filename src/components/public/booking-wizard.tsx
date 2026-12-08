@@ -13,7 +13,6 @@ import {
   FileText,
   Lock,
   MessageCircle,
-  QrCode,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -35,6 +34,10 @@ import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DateSuggestion } from "@/lib/public-booking";
 import type { DepositRule } from "@/lib/public-constants";
+import {
+  YAPE_PLIN_NUMBER_DISPLAY,
+  YAPE_PLIN_NUMBER_RAW,
+} from "@/lib/public-constants";
 import type { RoomTypeCode } from "@/db/schema";
 import type { PublicProductItem } from "@/lib/store";
 
@@ -861,30 +864,6 @@ export function BookingWizard({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  copyText(holdSummary.code, "código")
-                                }
-                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
-                              >
-                                <Copy className="h-3.5 w-3.5" />
-                                {copiedLabel === "cuenta"
-                                  ? "¡Copiado!"
-                                  : "Copiar cuenta"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  copyText("000-000-000000000000-00", "cci")
-                                }
-                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
-                              >
-                                <Copy className="h-3.5 w-3.5" />
-                                {copiedLabel === "cci"
-                                  ? "¡Copiado!"
-                                  : "Copiar CCI"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
                                   copyText(payNowAmount.toFixed(2), "monto")
                                 }
                                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
@@ -901,16 +880,16 @@ export function BookingWizard({
                             <div className="flex-1 space-y-2 text-xs text-text-primary">
                               <p>
                                 Yapea o plinea{" "}
-                                <strong>{formatMoney(payNowAmount)}</strong> a:{" "}
-                                <strong>999 999 999</strong> — Titular:{" "}
-                                <strong>Hostal La Bombonera</strong> (número de
-                                ejemplo — pago simulado)
+                                <strong>{formatMoney(payNowAmount)}</strong> al
+                                número{" "}
+                                <strong>{YAPE_PLIN_NUMBER_DISPLAY}</strong> del
+                                Hostal La Bombonera.
                               </p>
                               <div className="flex flex-wrap gap-2">
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    copyText("999999999", "numero")
+                                    copyText(YAPE_PLIN_NUMBER_RAW, "numero")
                                   }
                                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-brand-action bg-white px-3 text-xs font-semibold text-brand-action"
                                 >
@@ -932,12 +911,6 @@ export function BookingWizard({
                                     : "Copiar monto"}
                                 </button>
                               </div>
-                            </div>
-                            <div className="qr-always-white hidden h-28 w-28 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-brand-action bg-white p-2 text-center lg:flex">
-                              <QrCode className="h-16 w-16 text-[#1E6FA8]" />
-                              <span className="text-[9px] font-bold text-[#1E6FA8]">
-                                QR YAPE / PLIN
-                              </span>
                             </div>
                           </div>
                         )}
@@ -1032,7 +1005,7 @@ export function BookingWizard({
                               name="payerName"
                               type="text"
                               required
-                              placeholder="Ej. Valeria Mendoza"
+                              placeholder="Nombre y apellido"
                               className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                             />
                           </div>
@@ -1066,7 +1039,7 @@ export function BookingWizard({
                             id="operationRef"
                             name="operationRef"
                             type="text"
-                            placeholder="Ej. 849201"
+                            placeholder="Número de operación"
                             className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                           />
                         </div>
@@ -1110,7 +1083,7 @@ export function BookingWizard({
                           type="text"
                           required
                           defaultValue={holdSummary.arrivalTime ?? "14:00"}
-                          placeholder="Ej. 15:30"
+                          placeholder="hh:mm"
                           className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
                         />
                       </div>
@@ -1503,7 +1476,7 @@ export function BookingWizard({
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                  placeholder={isEn ? "e.g. CHEPEN10 or VALE-..." : "Ej. CHEPEN10 o VALE-..."}
+                  placeholder={isEn ? "Promo code or gift voucher" : "Código promocional o vale"}
                   className="min-h-[42px] flex-1 rounded-lg border border-border-subtle bg-white px-3 font-mono text-sm uppercase outline-none focus:border-brand-action"
                 />
                 <button
@@ -1735,7 +1708,7 @@ export function BookingWizard({
                   name="arrivalTime"
                   type="text"
                   defaultValue="14:00"
-                  placeholder="Ej. 14:00"
+                  placeholder="hh:mm"
                   className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                 />
               </div>
@@ -1791,7 +1764,7 @@ export function BookingWizard({
                     type="text"
                     maxLength={8}
                     pattern="\d{8}"
-                    placeholder="Ej. 71234567"
+                    placeholder="8 dígitos"
                     className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                   />
                 </div>
@@ -1814,7 +1787,7 @@ export function BookingWizard({
                       maxLength={11}
                       pattern="\d{11}"
                       title="Ingresa 11 dígitos numéricos"
-                      placeholder="20601234567"
+                      placeholder="11 dígitos"
                       className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
                     />
                   </div>
@@ -1854,8 +1827,9 @@ export function BookingWizard({
               )}
 
               <p className="text-xs text-text-secondary sm:col-span-2">
-                Tu comprobante (simulado) se podrá descargar en{" "}
-                <strong>Mi reserva</strong> cuando se registre el pago.
+                Tu constancia de pago se podrá descargar en{" "}
+                <strong>Mi reserva</strong> cuando se registre el pago. La
+                boleta o factura electrónica se entrega en recepción.
               </p>
             </div>
 

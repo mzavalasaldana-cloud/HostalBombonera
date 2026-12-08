@@ -78,7 +78,7 @@ export function WhatsAppSimulator({
       });
 
       if (!res.ok) {
-        setError(res.error ?? "Error en simulador.");
+        setError(res.error ?? "Error en la prueba del bot.");
         return;
       }
 
@@ -118,7 +118,7 @@ export function WhatsAppSimulator({
             <Bot className="h-5 w-5" />
             <div>
               <h2 className="text-sm font-bold">
-                Simulador Hostal La Bombonera
+                Bot Hostal La Bombonera
               </h2>
               <p className="text-[11px] text-white/85">
                 Mismo motor determinista y base de datos real
@@ -262,7 +262,7 @@ export function WhatsAppSimulator({
             value={messageText}
             onChange={(e) => setMessageText(e.target.value)}
             placeholder="Escribe un mensaje como cliente..."
-            aria-label="Mensaje para el simulador"
+            aria-label="Mensaje para el bot"
             className="min-h-[44px] flex-1 rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-[#1A7F4B]"
           />
           <button

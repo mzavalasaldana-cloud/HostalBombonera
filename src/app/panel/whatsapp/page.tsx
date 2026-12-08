@@ -55,7 +55,7 @@ async function WhatsAppInboxContent({
           <p className="text-sm text-text-secondary">
             {waCfg.isSendingEnabled
               ? "WhatsApp Cloud API conectada (envío en vivo activo)."
-              : "Modo simulador activo (sin credenciales Meta; las conversaciones y reservas funcionan en la BD real)."}
+              : "Modo de prueba del bot: sin conexión a WhatsApp Business; las conversaciones y reservas se guardan en el sistema."}
           </p>
         </div>
 
@@ -64,7 +64,7 @@ async function WhatsAppInboxContent({
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1A7F4B] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#14653b]"
         >
           <PlayCircle className="h-4 w-4" />
-          Abrir Simulador del bot
+          Probar el bot
         </Link>
       </div>
 
@@ -77,12 +77,12 @@ async function WhatsAppInboxContent({
 
           {conversations.length === 0 ? (
             <p className="text-sm text-text-secondary">
-              Aún no hay conversaciones registradas. Prueba el{" "}
+              Aún no hay conversaciones registradas. Abre la{" "}
               <Link
                 href="/panel/whatsapp/simulador"
                 className="font-semibold text-[#1A7F4B] underline"
               >
-                Simulador del bot
+                prueba del bot
               </Link>
               .
             </p>

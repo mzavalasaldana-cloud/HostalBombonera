@@ -131,7 +131,7 @@ export async function PublicFooter() {
           </h3>
           <p className="mt-3 text-xs text-[#E6EDF3]">
             {isEn
-              ? "Academic project (UNT). Simulated receipts only."
+              ? "We issue electronic receipts and invoices. Academic project (UNT)."
               : "Emitimos boleta y factura electrónica. Proyecto académico (UNT)."}
           </p>
           <div className="mt-3">

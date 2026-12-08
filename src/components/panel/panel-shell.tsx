@@ -398,13 +398,13 @@ export function PanelShell({
 
       {/* Columna principal */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Franja obligatoria de demostración (SPEC §10) */}
+        {/* Franja superior del panel */}
         <div className="flex items-center justify-between gap-2 border-b border-brand-light/50 bg-white px-4 py-2 text-xs font-medium text-brand-deep print:hidden">
           <div className="flex items-center gap-2">
             <Info className="h-4 w-4 shrink-0 text-brand-action" />
             <span>
-              <strong>Datos de demostración</strong> — Proyecto académico
-              Hostal La Bombonera (Chepén).
+              <strong>Panel de gestión</strong> — Hostal La Bombonera
+              (Chepén).
             </span>
           </div>
           <div className="flex items-center gap-2">

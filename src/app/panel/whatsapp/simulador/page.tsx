@@ -95,7 +95,7 @@ async function SimuladorContent({
           <ArrowLeft className="h-3.5 w-3.5" /> Volver a bandeja WhatsApp
         </Link>
         <h1 className="text-2xl font-bold text-brand-deep">
-          Simulador del bot de WhatsApp
+          Probar el bot de WhatsApp
         </h1>
         <p className="text-sm text-text-secondary">
           Prueba reservas completas, derivación automática por 2 errores y
@@ -125,7 +125,7 @@ export default function SimuladorPage({
     <Suspense
       fallback={
         <div className="rounded-xl border border-border-subtle bg-white p-8 text-sm text-text-secondary">
-          Cargando simulador...
+          Cargando prueba del bot...
         </div>
       }
     >

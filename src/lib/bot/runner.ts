@@ -304,7 +304,7 @@ export async function processIncomingWhatsAppMessage(
               notes:
                 p.paymentMode === "recepcion"
                   ? `[WhatsApp: pagará en recepción — llegada ${p.arrivalTime}]`
-                  : "[WhatsApp: Yape/Plin simulado — pendiente de verificar]",
+                  : "[WhatsApp: Yape/Plin pendiente de verificar]",
             },
             txDb
           );

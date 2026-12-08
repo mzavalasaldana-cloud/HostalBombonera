@@ -317,7 +317,7 @@ async function ReservaDetailContent({
       {/* Comprobantes PDF simulados (Complemento B.4 y B.5) */}
       <section className="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
         <h2 className="text-base font-semibold text-brand-deep">
-          Comprobantes emitidos (Boleta / Factura PDF simulada)
+          Constancias de pago emitidas (PDF)
         </h2>
         {invoiceRows.length === 0 ? (
           <p className="mt-2 text-sm text-text-secondary">
@@ -349,8 +349,8 @@ async function ReservaDetailContent({
                         }
                       >
                         {inv.status === "anulado"
-                          ? `Anulado (simulado): ${inv.voidReason ?? ""}`
-                          : "Emitido (simulado)"}
+                          ? `Anulada: ${inv.voidReason ?? ""}`
+                          : "Emitida"}
                       </strong>
                     </p>
                   </div>

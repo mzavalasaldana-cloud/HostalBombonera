@@ -119,7 +119,7 @@ export async function runSeed(externalDb?: ReturnType<typeof drizzle<typeof sche
           address: "Calle Arequipa 712, Chepén",
           phone: "906 849 277",
           whatsappNumber: "51906849277",
-          email: "",
+          email: "msaldana.skf@hotmail.com",
           ruc: "",
           referenceLandmark: "A unas cuadras de la Plaza de Armas de Chepén",
         },

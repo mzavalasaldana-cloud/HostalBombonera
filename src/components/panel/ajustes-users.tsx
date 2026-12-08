@@ -208,7 +208,7 @@ export function UsersManagementPanel({
             name="email"
             type="email"
             required
-            placeholder="usuario@bombonera.test"
+            placeholder="correo del usuario"
             className="min-h-[40px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
           />
         </div>

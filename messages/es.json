@@ -45,7 +45,7 @@
   "store": {
     "badge": "Mostrador y servicio a la habitación",
     "title": "Bar y tienda",
-    "subtitle": "Bebidas, snacks y artículos de aseo personal. Pide directamente a tu habitación (reservas En casa) o por WhatsApp. Los montos indicados son referenciales hasta su confirmación en recepción.",
+    "subtitle": "Bebidas, snacks y artículos de aseo personal. Pide directamente a tu habitación (reservas En casa) o por WhatsApp.",
     "scheduleOpen": "Horario de atención: {open} a {close}",
     "scheduleFallback": "Atención en recepción según disponibilidad",
     "allCategories": "Todos",
@@ -82,7 +82,7 @@
     "formTitle": "Deja tu reseña",
     "formHint": "Tu opinión se publicará luego de ser verificada por recepción.",
     "nameLabel": "Tu nombre *",
-    "namePlaceholder": "Ej. Carlos Mendoza",
+    "namePlaceholder": "Tu nombre",
     "ratingLabel": "Calificación *",
     "commentLabel": "Comentario *",
     "commentPlaceholder": "Cuéntanos cómo fue tu estadía...",

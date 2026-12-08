@@ -185,19 +185,18 @@ export async function renderInvoicePdfBuffer(
     margin: 1,
   });
 
-  const docTitle =
-    data.type === "factura"
-      ? "FACTURA ELECTRÓNICA (SIMULADA)"
-      : "BOLETA DE VENTA (SIMULADA)";
+  const docTitle = "CONSTANCIA DE PAGO";
+  const requestedReceipt =
+    data.type === "factura" ? "Factura electrónica" : "Boleta electrónica";
 
   const doc = (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.watermark} fixed>
-          {data.status === "anulado"
-            ? "ANULADO — SIMULADO – SIN VALOR TRIBUTARIO"
-            : "SIMULADO – SIN VALOR TRIBUTARIO"}
-        </Text>
+        {data.status === "anulado" ? (
+          <Text style={styles.watermark} fixed>
+            ANULADA
+          </Text>
+        ) : null}
 
         <View style={styles.headerRow}>
           <View>
@@ -215,7 +214,7 @@ export async function renderInvoicePdfBuffer(
             <Text style={styles.boxNumber}>{data.fullNumber}</Text>
             {data.status === "anulado" ? (
               <Text style={{ fontSize: 8, color: "#DC2626", marginTop: 3 }}>
-                ANULADO: {data.voidReason ?? "Sin motivo"}
+                ANULADA: {data.voidReason ?? "Sin motivo"}
               </Text>
             ) : null}
           </View>
@@ -243,6 +242,10 @@ export async function renderInvoicePdfBuffer(
                 timeZone: "America/Lima",
               })}
             </Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Comprobante solicitado:</Text>
+            <Text style={styles.val}>{requestedReceipt}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>Reserva / Método:</Text>
@@ -277,16 +280,8 @@ export async function renderInvoicePdfBuffer(
         </View>
 
         <View style={styles.totalsBox}>
-          <View style={styles.totalLine}>
-            <Text style={styles.label}>Op. Gravada (Valor de venta):</Text>
-            <Text style={styles.val}>{formatMoney(data.subtotal)}</Text>
-          </View>
-          <View style={styles.totalLine}>
-            <Text style={styles.label}>IGV (18 %):</Text>
-            <Text style={styles.val}>{formatMoney(data.igv)}</Text>
-          </View>
           <View style={styles.grandTotal}>
-            <Text>TOTAL:</Text>
+            <Text>MONTO PAGADO:</Text>
             <Text>{formatMoney(data.total)}</Text>
           </View>
         </View>
@@ -296,8 +291,9 @@ export async function renderInvoicePdfBuffer(
         <View style={styles.footer}>
           <View>
             <Text style={styles.note}>
-              Proyecto académico — no es un comprobante electrónico emitido ante
-              SUNAT.
+              Constancia de pago emitida por {data.hostelName}. La boleta o
+              factura electrónica ({requestedReceipt.toLowerCase()}) se entrega
+              en recepción.
             </Text>
             <Text style={styles.note}>
               Código de reserva: {data.reservationCode} · Consulta tu reserva en

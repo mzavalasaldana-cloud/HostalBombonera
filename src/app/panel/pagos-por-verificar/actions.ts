@@ -114,7 +114,7 @@ export async function voidSimulatedInvoiceAction(
 
     await db.insert(auditLog).values({
       userId: session.userId,
-      action: "anular_comprobante_simulado",
+      action: "anular_constancia",
       entity: "invoices",
       entityId: invoiceId,
       detail: { fullNumber: inv.fullNumber, reason: cleanReason },
@@ -123,7 +123,7 @@ export async function voidSimulatedInvoiceAction(
     revalidatePath(`/panel/reservas/${inv.reservationId}`);
     return {
       ok: true,
-      message: `Comprobante ${inv.fullNumber} marcado como Anulado (simulado).`,
+      message: `Comprobante ${inv.fullNumber} marcada como Anulada.`,
     };
   } catch (err) {
     if (err instanceof PermissionError) {

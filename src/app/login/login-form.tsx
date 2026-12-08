@@ -207,7 +207,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="usuario@bombonera.test"
+                placeholder="tu correo"
                 className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white pl-10 pr-3 text-sm text-text-primary outline-none transition focus:border-brand-action focus:ring-2 focus:ring-brand-action/20"
               />
             </div>

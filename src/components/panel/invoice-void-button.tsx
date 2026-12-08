@@ -18,7 +18,7 @@ export function InvoiceVoidButton({ invoiceId }: { invoiceId: string }) {
         className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
       >
         <Ban className="h-3.5 w-3.5" />
-        Anular (simulado)
+        Anular
       </button>
     );
   }
