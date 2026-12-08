@@ -9,8 +9,11 @@ import {
   grantVerifiedBookingAccess,
   hasVerifiedBookingAccess,
 } from "@/lib/booking-access";
+import { paymentStepSchema } from "@/lib/booking-schemas";
 import {
+  computeDepositAmount,
   createWebReservationHold,
+  getHoldSummaryByCode,
   submitWebPaymentChoice,
   verifyWebBookingPhoneLast4,
 } from "@/lib/public-booking";
@@ -313,30 +316,6 @@ export async function verifyWebBookingPhoneAction(
   redirect(targetUrl);
 }
 
-const paymentStepSchema = z.object({
-  code: z.string().trim().min(3, "Código de reserva inválido."),
-  mode: z.enum(["yape_plin", "recepcion"]),
-  payMethod: z.enum(["yape", "plin", "transferencia"]).default("yape"),
-  declaredAmount: z.coerce.number().positive().optional(),
-  payerName: z.string().trim().optional(),
-  paymentTime: z.string().trim().optional(),
-  phoneLast4: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v && v.length > 0 ? v : undefined)),
-  operationRef: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v && v.length > 0 ? v : null)),
-  arrivalTime: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v && v.length > 0 ? v : null)),
-});
-
 export async function confirmWebPaymentAction(
   _prev: PublicBookingFeedback,
   formData: FormData
@@ -399,9 +378,21 @@ export async function confirmWebPaymentAction(
         fileBuffer = Buffer.from(arr);
       }
 
+      let declaredAmount = parsed.data.declaredAmount;
+      if (!declaredAmount || declaredAmount <= 0) {
+        const summary = await getHoldSummaryByCode(parsed.data.code);
+        declaredAmount = summary
+          ? computeDepositAmount({
+              rule: hostelData.info.depositRule,
+              nightlyRate: summary.nightlyRate,
+              totalAmount: summary.total,
+            })
+          : 0;
+      }
+
       await submitPaymentProof({
         code: parsed.data.code,
-        declaredAmount: parsed.data.declaredAmount ?? 50,
+        declaredAmount,
         method: parsed.data.payMethod,
         payerName: parsed.data.payerName ?? "",
         operationNumber: parsed.data.operationRef,

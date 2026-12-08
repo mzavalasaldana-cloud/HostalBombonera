@@ -11,6 +11,7 @@ import {
   roomTypes,
 } from "@/db/schema";
 import type { Database } from "@/lib/db";
+import { paymentStepSchema } from "@/lib/booking-schemas";
 import {
   generateReservationCode,
   isBlockingReservation,
@@ -419,5 +420,32 @@ describe("web pública, UTM y motor de reservas (SPEC §6-7)", () => {
     );
     expect(updated.status).toBe("pendiente_pago");
     expect(updated.notes).toContain("Yape/Plin");
+  });
+
+  it("paymentStepSchema valida declaredAmount=0 en recepcion y exige >0 en yape_plin", () => {
+    const recZero = paymentStepSchema.safeParse({
+      code: "LB-1234",
+      mode: "recepcion",
+      declaredAmount: "0.00",
+      arrivalTime: "15:00",
+    });
+    expect(recZero.success).toBe(true);
+
+    const yapeZero = paymentStepSchema.safeParse({
+      code: "LB-1234",
+      mode: "yape_plin",
+      declaredAmount: "0",
+    });
+    expect(yapeZero.success).toBe(false);
+    if (!yapeZero.success) {
+      expect(yapeZero.error.issues[0]?.message).toContain("mayor a 0");
+    }
+
+    const yapeOk = paymentStepSchema.safeParse({
+      code: "LB-1234",
+      mode: "yape_plin",
+      declaredAmount: "50",
+    });
+    expect(yapeOk.success).toBe(true);
   });
 });
