@@ -7,24 +7,25 @@ import {
   MapPin,
   MessageCircle,
   Clock,
-  FileDown,
   AlertTriangle,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
 import { ConfirmationTracker } from "@/components/public/confirmation-tracker";
 import { CesWidget } from "@/components/public/ces-widget";
+import { BookingReceiptsCard } from "@/components/public/booking-receipts-card";
 import { db } from "@/lib/db";
 import {
   guests,
   invoices,
+  paymentProofs,
   reservations,
   rooms,
   roomTypes,
 } from "@/db/schema";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { formatDateLima } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, toNumber } from "@/lib/money";
 import {
   buildPublicWhatsAppUrl,
   GOOGLE_MAPS_DIRECT_URL,
@@ -108,7 +109,7 @@ async function ConfirmationQueryContent({
     );
   }
 
-  const [hostelData, issuedInvoices] = await Promise.all([
+  const [hostelData, issuedInvoices, pendingProofs] = await Promise.all([
     getPublicHostelData(),
     db
       .select({
@@ -116,6 +117,7 @@ async function ConfirmationQueryContent({
         type: invoices.type,
         fullNumber: invoices.fullNumber,
         total: invoices.total,
+        issuedAt: invoices.issuedAt,
       })
       .from(invoices)
       .where(
@@ -125,6 +127,17 @@ async function ConfirmationQueryContent({
         )
       )
       .orderBy(desc(invoices.issuedAt)),
+    db
+      .select({ declaredAmount: paymentProofs.declaredAmount })
+      .from(paymentProofs)
+      .where(
+        and(
+          eq(paymentProofs.reservationId, row.id),
+          eq(paymentProofs.status, "pendiente")
+        )
+      )
+      .orderBy(desc(paymentProofs.createdAt))
+      .limit(1),
   ]);
   const balance = computeReservationBalance(row.total, row.paid);
   const waUrl = buildPublicWhatsAppUrl(
@@ -138,6 +151,12 @@ async function ConfirmationQueryContent({
     row.status === "finalizada";
   const isObserved = row.status === "pago_observado";
   const isVerifying = row.status === "pendiente_pago" && row.paymentReported;
+  const verifyingAmount = isVerifying
+    ? toNumber(pendingProofs[0]?.declaredAmount ?? row.deposit)
+    : 0;
+  const remainingAfterVerify = isVerifying
+    ? Math.max(0, balance - verifyingAmount)
+    : balance;
 
   const remainingStaysForBenefit = Math.max(0, 5 - row.staysCount);
 
@@ -172,6 +191,21 @@ async function ConfirmationQueryContent({
           </Link>{" "}
           en cualquier momento sin crear cuenta.
         </div>
+
+        <BookingReceiptsCard
+          code={row.code}
+          initialStatus={row.status}
+          initialPaymentReported={row.paymentReported}
+          initialVerifyingAmount={verifyingAmount}
+          initialBalance={balance}
+          initialInvoices={issuedInvoices.map((inv) => ({
+            id: inv.id,
+            type: inv.type,
+            fullNumber: inv.fullNumber,
+            total: toNumber(inv.total),
+            issuedAtIso: inv.issuedAt.toISOString(),
+          }))}
+        />
 
         {/* Línea de tiempo de verificación */}
         <ol
@@ -272,14 +306,20 @@ async function ConfirmationQueryContent({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-text-secondary">Adelanto sugerido</dt>
-            <dd className="font-semibold text-text-primary">
-              {formatMoney(row.deposit)}
+            <dt className="text-xs text-text-secondary">
+              {isVerifying ? "En verificación" : "Adelanto sugerido"}
+            </dt>
+            <dd className="font-semibold text-amber-800">
+              {formatMoney(isVerifying ? verifyingAmount : row.deposit)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-text-secondary">Saldo por pagar</dt>
-            <dd className="font-bold text-brand-action">{formatMoney(balance)}</dd>
+            <dt className="text-xs text-text-secondary">
+              {isVerifying ? "Saldo" : "Saldo por pagar"}
+            </dt>
+            <dd className="font-bold text-brand-action">
+              {formatMoney(isVerifying ? remainingAfterVerify : balance)}
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-text-secondary">Check-in / Llegada</dt>
@@ -308,7 +348,7 @@ async function ConfirmationQueryContent({
                 : "¿Deseas cambiar tu medio de pago o subir tu comprobante?"}
             </span>
             <Link
-              href={`/reservar?step=4&code=${encodeURIComponent(row.code)}`}
+              href={`/reservar?step=3&code=${encodeURIComponent(row.code)}`}
               className="font-semibold text-brand-action underline"
             >
               {row.paymentReported && !isObserved
@@ -317,44 +357,6 @@ async function ConfirmationQueryContent({
             </Link>
           </div>
         ) : null}
-
-        {/* Descarga de boleta / factura PDF simulada (Complemento B.4) */}
-        <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs font-bold text-brand-deep">
-            Comprobante de pago (PDF simulado)
-          </p>
-          {issuedInvoices.length > 0 ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {issuedInvoices.map((inv) => (
-                <a
-                  key={inv.id}
-                  href={`/api/invoices/${inv.id}/pdf`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-xs font-semibold text-white hover:bg-brand-action-hover"
-                >
-                  <FileDown className="h-4 w-4" />
-                  Descargar {inv.type === "factura" ? "factura" : "boleta"} (PDF) ·{" "}
-                  {inv.fullNumber}
-                </a>
-              ))}
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled
-              className="mt-2 inline-flex min-h-[42px] cursor-not-allowed items-center gap-2 rounded-lg border border-border-subtle bg-white px-4 py-2 text-xs font-semibold text-text-secondary opacity-70"
-            >
-              <FileDown className="h-4 w-4" />
-              Disponible cuando recepción confirme tu pago
-            </button>
-          )}
-        </div>
-
-        <CesWidget
-          code={row.code}
-          alreadySubmitted={typeof row.cesScore === "number"}
-        />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a
@@ -391,6 +393,18 @@ async function ConfirmationQueryContent({
             Volver al inicio
           </Link>
         </div>
+
+        <details className="mt-6 rounded-xl border border-border-subtle bg-surface p-4">
+          <summary className="cursor-pointer text-xs font-bold text-brand-deep">
+            ¿Qué tan fácil fue reservar?
+          </summary>
+          <div className="mt-2">
+            <CesWidget
+              code={row.code}
+              alreadySubmitted={typeof row.cesScore === "number"}
+            />
+          </div>
+        </details>
       </div>
     </div>
   );

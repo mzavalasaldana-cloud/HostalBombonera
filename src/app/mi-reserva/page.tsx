@@ -7,17 +7,18 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  FileDown,
   MapPin,
   MessageCircle,
   Upload,
 } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
 import { VerifyBookingPhoneCard } from "@/components/public/verify-phone-card";
+import { BookingReceiptsCard } from "@/components/public/booking-receipts-card";
 import { db } from "@/lib/db";
 import {
   guests,
   invoices,
+  paymentProofs,
   payments,
   reservations,
   rooms,
@@ -73,6 +74,7 @@ async function MiReservaContent({
       checkOut: reservations.checkOut,
       nights: reservations.nights,
       total: reservations.total,
+      deposit: reservations.deposit,
       paid: reservations.paid,
       roomNumber: rooms.number,
       roomTypeName: roomTypes.name,
@@ -108,7 +110,7 @@ async function MiReservaContent({
     );
   }
 
-  const [paymentRows, invoiceRows, hostelData] = await Promise.all([
+  const [paymentRows, invoiceRows, pendingProofs, hostelData] = await Promise.all([
     db
       .select({
         id: payments.id,
@@ -125,6 +127,7 @@ async function MiReservaContent({
         fullNumber: invoices.fullNumber,
         type: invoices.type,
         total: invoices.total,
+        issuedAt: invoices.issuedAt,
       })
       .from(invoices)
       .where(
@@ -134,10 +137,25 @@ async function MiReservaContent({
         )
       )
       .orderBy(desc(invoices.issuedAt)),
+    db
+      .select({ declaredAmount: paymentProofs.declaredAmount })
+      .from(paymentProofs)
+      .where(
+        and(
+          eq(paymentProofs.reservationId, row.id),
+          eq(paymentProofs.status, "pendiente")
+        )
+      )
+      .orderBy(desc(paymentProofs.createdAt))
+      .limit(1),
     getPublicHostelData(),
   ]);
 
   const balance = computeReservationBalance(row.total, row.paid);
+  const isVerifying = row.status === "pendiente_pago" && row.paymentReported;
+  const verifyingAmount = isVerifying
+    ? toNumber(pendingProofs[0]?.declaredAmount ?? row.deposit)
+    : 0;
   const waUrl = buildPublicWhatsAppUrl(
     isEn
       ? `Hello, I am checking my booking ${row.code} (${row.guestFirst} ${row.guestLast}).`
@@ -183,6 +201,22 @@ async function MiReservaContent({
             {RESERVATION_STATUS_LABELS[row.status]}
           </span>
         </div>
+
+        <BookingReceiptsCard
+          code={row.code}
+          initialStatus={row.status}
+          initialPaymentReported={row.paymentReported}
+          initialVerifyingAmount={verifyingAmount}
+          initialBalance={balance}
+          isEn={isEn}
+          initialInvoices={invoiceRows.map((inv) => ({
+            id: inv.id,
+            type: inv.type,
+            fullNumber: inv.fullNumber,
+            total: toNumber(inv.total),
+            issuedAtIso: inv.issuedAt.toISOString(),
+          }))}
+        />
 
         {/* Línea de tiempo */}
         {row.status === "pago_observado" ? (
@@ -323,40 +357,11 @@ async function MiReservaContent({
           )}
         </div>
 
-        {/* Boletas / Facturas */}
-        <div className="mt-6">
-          <h2 className="text-sm font-bold text-brand-deep">
-            {isEn
-              ? "Receipts & Invoices (Simulated PDF)"
-              : "Boletas / Facturas (PDF simulado)"}
-          </h2>
-          {invoiceRows.length === 0 ? (
-            <p className="mt-1.5 text-xs text-text-secondary">
-              {isEn
-                ? "Available automatically once reception confirms a payment."
-                : "Se emitirán automáticamente cuando recepción confirme un pago."}
-            </p>
-          ) : (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {invoiceRows.map((inv) => (
-                <a
-                  key={inv.id}
-                  href={`/api/invoices/${inv.id}/pdf`}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-brand-action bg-white px-3.5 py-2 text-xs font-semibold text-brand-action hover:bg-surface"
-                >
-                  <FileDown className="h-4 w-4" />
-                  {inv.fullNumber} ({formatMoney(toNumber(inv.total))})
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Acciones */}
         <div className="mt-6 flex flex-wrap gap-3 border-t border-border-subtle pt-5">
           {canUploadMore ? (
             <Link
-              href={`/reservar?step=4&code=${encodeURIComponent(row.code)}`}
+              href={`/reservar?step=3&code=${encodeURIComponent(row.code)}`}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
             >
               <Upload className="h-4 w-4" />
