@@ -207,44 +207,67 @@ async function ConfirmationQueryContent({
           }))}
         />
 
-        {/* Línea de tiempo de verificación */}
-        <ol
-          aria-label="Estado de verificación"
-          className="mt-5 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4"
-        >
-          <li className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-900">
-            Reserva registrada ✓
-          </li>
-          <li
-            className={`rounded-lg border px-2.5 py-2 font-semibold ${
-              isVerifying || isConfirmed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-border-subtle bg-surface text-text-secondary"
-            }`}
+        {/* Línea de tiempo de verificación según forma de pago */}
+        {!row.paymentReported && !isObserved && toNumber(row.paid) === 0 ? (
+          <ol
+            aria-label="Estado de reserva"
+            className="mt-5 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-3"
           >
-            Comprobante enviado {isVerifying || isConfirmed ? "✓" : "·"}
-          </li>
-          <li
-            className={`rounded-lg border px-2.5 py-2 font-semibold ${
-              isConfirmed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : isVerifying
-                  ? "border-brand-light bg-surface text-brand-deep"
+            <li className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-900">
+              Reserva registrada ✓
+            </li>
+            <li
+              className={`rounded-lg border px-2.5 py-2 font-semibold ${
+                isConfirmed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-brand-light bg-surface text-brand-deep"
+              }`}
+            >
+              Recepción confirma {isConfirmed ? "✓" : "·"}
+            </li>
+            <li className="rounded-lg border border-border-subtle bg-surface px-2.5 py-2 font-semibold text-text-secondary">
+              Pagas al llegar
+            </li>
+          </ol>
+        ) : (
+          <ol
+            aria-label="Estado de verificación"
+            className="mt-5 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4"
+          >
+            <li className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-900">
+              Reserva registrada ✓
+            </li>
+            <li
+              className={`rounded-lg border px-2.5 py-2 font-semibold ${
+                isVerifying || isConfirmed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                   : "border-border-subtle bg-surface text-text-secondary"
-            }`}
-          >
-            Recepción verifica {isConfirmed ? "✓" : "·"}
-          </li>
-          <li
-            className={`rounded-lg border px-2.5 py-2 font-semibold ${
-              isConfirmed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-border-subtle bg-surface text-text-secondary"
-            }`}
-          >
-            Reserva confirmada {isConfirmed ? "✓" : "·"}
-          </li>
-        </ol>
+              }`}
+            >
+              Comprobante enviado {isVerifying || isConfirmed ? "✓" : "·"}
+            </li>
+            <li
+              className={`rounded-lg border px-2.5 py-2 font-semibold ${
+                isConfirmed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : isVerifying
+                    ? "border-brand-light bg-surface text-brand-deep"
+                    : "border-border-subtle bg-surface text-text-secondary"
+              }`}
+            >
+              Recepción verifica {isConfirmed ? "✓" : "·"}
+            </li>
+            <li
+              className={`rounded-lg border px-2.5 py-2 font-semibold ${
+                isConfirmed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-border-subtle bg-surface text-text-secondary"
+              }`}
+            >
+              Reserva confirmada {isConfirmed ? "✓" : "·"}
+            </li>
+          </ol>
+        )}
 
         {isVerifying ? (
           <div className="mt-4 rounded-xl border border-brand-light bg-surface px-4 py-3 text-xs font-medium text-brand-deep">
