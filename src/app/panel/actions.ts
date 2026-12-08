@@ -560,3 +560,34 @@ export async function updateRoomStatusAction(
   revalidatePanelPaths();
   redirect("/panel/habitaciones?ok=1");
 }
+
+export async function updateRoomStatusInlineAction(
+  roomId: string,
+  newStatus: "disponible" | "limpieza" | "mantenimiento"
+): Promise<ActionFeedback> {
+  try {
+    const session = assertAuthorizedSession(await getSession(), [
+      "propietario",
+      "recepcion",
+    ]);
+
+    const parsed = roomStatusSchema.safeParse({ roomId, newStatus });
+    if (!parsed.success) {
+      return {
+        ok: false,
+        message: parsed.error.issues[0]?.message ?? "Estado inválido.",
+      };
+    }
+
+    await updateRoomStatus({
+      roomId: parsed.data.roomId,
+      newStatus: parsed.data.newStatus,
+      userId: session.userId,
+    });
+
+    revalidatePanelPaths();
+    return { ok: true, message: "Estado de habitación actualizado." };
+  } catch (err) {
+    return { ok: false, message: mapActionError(err) };
+  }
+}

@@ -37,6 +37,8 @@ import {
 import { formatDateLima, formatDateTimeLima, todayLimaISO } from "@/lib/dates";
 import { getComplaintsForPanel } from "@/lib/complaints";
 import { getPendingPaymentProofs } from "@/lib/payment-proofs";
+import { getRoomBoardData } from "@/lib/room-board";
+import { RoomBoard } from "@/components/panel/room-board";
 import { formatMoney } from "@/lib/money";
 import { computeReservationBalance } from "@/lib/reservations";
 import {
@@ -343,6 +345,7 @@ async function HoyContent({
     handoffConvs,
     complaintRows,
     pendingProofs,
+    roomBoard,
   ] = await Promise.all([
     db
       .select({
@@ -462,6 +465,7 @@ async function HoyContent({
       .orderBy(desc(waConversations.lastMessageAt)),
     getComplaintsForPanel(),
     getPendingPaymentProofs(),
+    getRoomBoardData(),
   ]);
 
   const expiringComplaints = complaintRows.filter(
@@ -538,6 +542,14 @@ async function HoyContent({
             Nueva reserva
           </Link>
         </div>
+      </div>
+
+      {/* Bloque principal: Tablero de habitaciones */}
+      <div className="space-y-2">
+        <h2 className="text-lg font-bold text-brand-deep">
+          Tablero de habitaciones
+        </h2>
+        <RoomBoard initialItems={roomBoard.items} today={roomBoard.today} />
       </div>
 
       {/* Tarjetas resumen */}
