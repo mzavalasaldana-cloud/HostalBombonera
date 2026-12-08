@@ -92,11 +92,12 @@ test.describe("Flujo completo de reserva web de 3 pasos (390px mobile)", () => {
       .getByRole("button", { name: /Confirmar reserva sin pago ahora/i })
       .click();
 
-    // Confirmación final con tarjeta "Tus comprobantes"
+    // Confirmación final con barra de estado de Paga al llegar y tarjeta "Tus comprobantes"
     await expect(page).toHaveURL(/\/reservar\/confirmacion\?codigo=LB-/);
     await expect(
       page.getByRole("heading", { level: 1, name: /Código LB-/i })
     ).toBeVisible();
+    await expect(page.getByText(/Pagas al llegar/i).first()).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Tus comprobantes/i })
     ).toBeVisible();
@@ -172,8 +173,8 @@ test.describe("Flujo completo de reserva web de 3 pasos (390px mobile)", () => {
     const staffPage = await staffCtx.newPage();
     await staffPage.goto("/login");
     await staffPage.getByRole("button", { name: /^Recepción/i }).click();
-    await staffPage.getByLabel(/Usuario o correo/i).fill("recepcion@hostalbombonera.pe");
-    await staffPage.getByLabel(/Contraseña/i).fill("BomboneraRecep2026!");
+    await staffPage.fill("input[name=email]", "recepcion@bombonera.test");
+    await staffPage.fill("input[name=password]", "Recepcion123!");
     await staffPage.getByRole("button", { name: /Ingresar/i }).click();
     await staffPage.waitForURL(/\/panel/);
 

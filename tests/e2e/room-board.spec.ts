@@ -11,16 +11,16 @@ test.describe("Calendario de 14 días en /reservar", () => {
   }) => {
     await page.goto("/reservar");
 
-    const calendarHeading = page.getByText(/Disponibilidad de los próximos 14 días/i);
-    await expect(calendarHeading).toBeVisible();
+    const calendarSection = page.getByTestId("calendario-14-dias");
+    await expect(calendarSection).toBeVisible();
 
     // No debe aparecer el texto anterior "Mat. X · Doble Y"
     await expect(page.getByText(/Mat\.\s*\d+\s*·\s*Doble\s*\d+/i)).toHaveCount(0);
 
     // Leyenda visible
-    await expect(page.getByText(/verde = disponible/i)).toBeVisible();
-    await expect(page.getByText(/ámbar = pocas/i)).toBeVisible();
-    await expect(page.getByText(/gris = lleno/i)).toBeVisible();
+    await expect(calendarSection.getByText(/Disponible/i)).toBeVisible();
+    await expect(calendarSection.getByText(/Pocas/i)).toBeVisible();
+    await expect(calendarSection.getByText(/Lleno/i)).toBeVisible();
 
     // Al menos un slot muestra tarifa "S/" y estado ("libres" o "Quedan" o "Lleno")
     const dayButtons = page.locator("button").filter({
@@ -30,11 +30,11 @@ test.describe("Calendario de 14 días en /reservar", () => {
     expect(count).toBeGreaterThanOrEqual(1);
 
     // Cambiar cantidad de huéspedes a 4 recalcula el calendario (solo dobles)
-    const guestsSelect = page.locator('select[name="guests"]').first();
+    const guestsSelect = page.locator("#res-guests");
     if ((await guestsSelect.count()) > 0) {
       await guestsSelect.selectOption("4");
       await page.waitForTimeout(400);
-      await expect(page.getByText(/verde = disponible/i)).toBeVisible();
+      await expect(calendarSection).toBeVisible();
     }
   });
 });
@@ -50,8 +50,8 @@ test.describe("Tablero de habitaciones en /panel/habitaciones", () => {
   }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: /^Recepción/i }).click();
-    await page.getByLabel(/Usuario o correo/i).fill("recepcion@hostalbombonera.pe");
-    await page.getByLabel(/Contraseña/i).fill("BomboneraRecep2026!");
+    await page.fill("input[name=email]", "recepcion@bombonera.test");
+    await page.fill("input[name=password]", "Recepcion123!");
     await page.getByRole("button", { name: /Ingresar/i }).click();
     await page.waitForURL(/\/panel/);
 

@@ -1296,6 +1296,7 @@ export function BookingWizard({
           {/* Calendario de 14 días en UNA sola fila con desplazamiento horizontal */}
           {liveCalendarSlots.length > 0 ? (
             <section
+              data-testid="calendario-14-dias"
               aria-label={
                 isEn
                   ? "14-day availability calendar"
