@@ -97,10 +97,9 @@
   "booking": {
     "title": "Reserva en línea",
     "subtitle": "Disponibilidad real en el Hostal La Bombonera — Chepén.",
-    "step1": "1. Fechas y huéspedes",
-    "step2": "2. Habitación y resumen",
-    "step3": "3. Datos y consentimiento",
-    "step4": "4. Pago",
+    "step1": "Habitación",
+    "step2": "Tus datos",
+    "step3": "Pago",
     "checkIn": "Llegada",
     "checkOut": "Salida",
     "guests": "Huéspedes",

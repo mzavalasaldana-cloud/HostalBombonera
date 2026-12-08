@@ -97,10 +97,9 @@
   "booking": {
     "title": "Online Booking",
     "subtitle": "Real-time availability at Hostal La Bombonera — Chepén.",
-    "step1": "1. Dates & guests",
-    "step2": "2. Room & summary",
-    "step3": "3. Details & consent",
-    "step4": "4. Payment",
+    "step1": "Room",
+    "step2": "Your details",
+    "step3": "Payment",
     "checkIn": "Check-in",
     "checkOut": "Check-out",
     "guests": "Guests",

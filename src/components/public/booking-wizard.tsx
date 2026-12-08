@@ -71,33 +71,123 @@ export interface HoldSummary {
 
 const initialFeedback: PublicBookingFeedback = { ok: false, error: null };
 
-function StepIndicator({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
+function StepIndicator({
+  currentStep,
+  onGoStep,
+}: {
+  currentStep: 1 | 2 | 3 | 4;
+  onGoStep?: (step: 1 | 2 | 3) => void;
+}) {
   const t = useTranslations("booking");
+  const isEn = useLocale() === "en";
+  const activeStep: 1 | 2 | 3 =
+    currentStep <= 2 ? 1 : currentStep === 3 ? 2 : 3;
+
   const steps = [
-    { num: 1, label: t("step1") },
-    { num: 2, label: t("step2") },
-    { num: 3, label: t("step3") },
-    { num: 4, label: t("step4") },
-  ] as const;
+    { num: 1 as const, label: t("step1") },
+    { num: 2 as const, label: t("step2") },
+    { num: 3 as const, label: t("step3") },
+  ];
+  const currentLabel =
+    steps.find((s) => s.num === activeStep)?.label ?? t("step1");
+  const progressPct = activeStep === 1 ? "33.33%" : activeStep === 2 ? "66.66%" : "100%";
 
   return (
-    <nav aria-label="Progreso de reserva" className="mb-6">
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {steps.map((s) => {
-          const isDone = s.num < currentStep;
-          const isCurrent = s.num === currentStep;
+    <nav
+      aria-label={isEn ? "Booking progress" : "Progreso de reserva"}
+      className="mb-5"
+    >
+      {/* Celular: una sola línea + barra de progreso fina */}
+      <div className="sm:hidden">
+        <p className="mb-1.5 text-xs font-semibold text-brand-deep">
+          {isEn
+            ? `Step ${activeStep} of 3 · ${currentLabel}`
+            : `Paso ${activeStep} de 3 · ${currentLabel}`}
+        </p>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+          <div
+            className="h-full rounded-full bg-brand-action transition-all duration-300"
+            style={{ width: progressPct }}
+          />
+        </div>
+      </div>
+
+      {/* Escritorio / tablet: barra de progreso simple de 3 pasos */}
+      <ol className="hidden items-center sm:flex">
+        {steps.map((s, idx) => {
+          const isDone = s.num < activeStep;
+          const isCurrent = s.num === activeStep;
+
+          const circle = (
+            <span
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                isCurrent
+                  ? "bg-brand-action text-white"
+                  : isDone
+                    ? "bg-brand-deep text-white dark:bg-emerald-600"
+                    : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+              }`}
+            >
+              {isDone ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : s.num}
+            </span>
+          );
+
+          const labelEl = (
+            <span
+              className={`text-sm ${
+                isCurrent
+                  ? "font-bold text-brand-action"
+                  : isDone
+                    ? "font-semibold text-brand-deep underline-offset-4 group-hover:underline"
+                    : "font-medium text-text-secondary"
+              }`}
+            >
+              {s.label}
+            </span>
+          );
+
           return (
             <li
               key={s.num}
-              className={`flex items-center justify-center rounded-xl border px-2.5 py-2.5 text-center text-xs font-semibold leading-tight ${
-                isCurrent
-                  ? "border-brand-action bg-brand-action text-white"
-                  : isDone
-                    ? "border-brand-light bg-surface text-brand-deep"
-                    : "border-border-subtle bg-white text-text-secondary"
-              }`}
+              aria-current={isCurrent ? "step" : undefined}
+              className={`flex items-center ${idx < steps.length - 1 ? "flex-1" : ""}`}
             >
-              <span>{s.label}</span>
+              {isDone && onGoStep ? (
+                <button
+                  type="button"
+                  onClick={() => onGoStep(s.num)}
+                  title={isEn ? "Go back to this step" : "Volver a este paso"}
+                  className="group flex items-center gap-2 text-left focus:outline-none"
+                >
+                  {circle}
+                  {labelEl}
+                </button>
+              ) : isDone ? (
+                <Link
+                  href="/reservar"
+                  title={isEn ? "Go back to this step" : "Volver a este paso"}
+                  className="group flex items-center gap-2"
+                >
+                  {circle}
+                  {labelEl}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-2">
+                  {circle}
+                  {labelEl}
+                </div>
+              )}
+
+              {idx < steps.length - 1 ? (
+                <div
+                  aria-hidden="true"
+                  className={`mx-3 h-0.5 flex-1 rounded-full ${
+                    isDone
+                      ? "bg-brand-deep dark:bg-emerald-600"
+                      : "bg-slate-200 dark:bg-slate-700"
+                  }`}
+                />
+              ) : null}
             </li>
           );
         })}
@@ -1086,7 +1176,12 @@ export function BookingWizard({
 
   return (
     <div>
-      <StepIndicator currentStep={step} />
+        <StepIndicator
+          currentStep={step}
+          onGoStep={(target) => {
+            if (target === 1) setStep(1);
+          }}
+        />
 
       {/* Borrador guardado (C.10) */}
       {step === 1 && savedDraftUrl ? (
