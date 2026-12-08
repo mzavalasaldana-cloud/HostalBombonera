@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useTranslations } from "next-intl";
 import { Cookie } from "lucide-react";
+import { isBookingFlowPath } from "@/lib/public-constants";
 
 const STORAGE_KEY = "bombonera_cookie_consent";
 const CONSENT_EVENT = "bombonera-cookie-consent";
@@ -45,10 +46,8 @@ function getServerSnapshot(): ConsentValue {
 export function CookieConsentAnalytics() {
   const t = useTranslations("cookies");
   const pathname = usePathname();
-  const isBookingPage =
-    pathname === "/reservar" ||
-    pathname.startsWith("/es/reservar") ||
-    pathname.startsWith("/en/reservar");
+  const isBookingPage = isBookingFlowPath(pathname);
+  const bannerRef = useRef<HTMLElement | null>(null);
   const consent = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -61,8 +60,15 @@ export function CookieConsentAnalytics() {
       return;
     }
     const prev = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = "56px";
+    const applyPadding = () => {
+      const h = bannerRef.current?.getBoundingClientRect().height ?? 56;
+      const mobileBarOffset = window.innerWidth < 1024 ? 62 : 0;
+      document.body.style.paddingBottom = `${Math.ceil(h + mobileBarOffset)}px`;
+    };
+    applyPadding();
+    window.addEventListener("resize", applyPadding);
     return () => {
+      window.removeEventListener("resize", applyPadding);
       document.body.style.paddingBottom = prev;
     };
   }, [consent, isBookingPage]);
@@ -113,6 +119,7 @@ fbq('track', 'PageView');`}
 
       {consent === "unset" && !isBookingPage ? (
         <aside
+          ref={bannerRef}
           aria-label={t("ariaLabel")}
           className="fixed bottom-[62px] left-0 right-0 z-40 border-t border-border-subtle bg-white/95 px-3 py-2 shadow-md backdrop-blur-xs dark:bg-[#0B1B2B]/95 lg:bottom-0"
         >

@@ -168,3 +168,13 @@ export function isIndexingAllowed(): boolean {
     return false;
   }
 }
+
+export function isBookingFlowPath(pathname: string): boolean {
+  const stripped = pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
+  return (
+    stripped === "/reservar" ||
+    stripped.startsWith("/reservar/") ||
+    stripped === "/mi-reserva" ||
+    stripped.startsWith("/mi-reserva/")
+  );
+}

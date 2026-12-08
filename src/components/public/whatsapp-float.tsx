@@ -4,15 +4,15 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MessageCircle } from "lucide-react";
 import { trackGaEvent } from "@/lib/analytics";
-import { buildPublicWhatsAppUrl } from "@/lib/public-constants";
+import {
+  buildPublicWhatsAppUrl,
+  isBookingFlowPath,
+} from "@/lib/public-constants";
 
 export function WhatsAppFloat() {
   const t = useTranslations("whatsapp");
   const pathname = usePathname();
-  const isBookingPage =
-    pathname === "/reservar" ||
-    pathname.startsWith("/es/reservar") ||
-    pathname.startsWith("/en/reservar");
+  const isBookingPage = isBookingFlowPath(pathname);
   const href = buildPublicWhatsAppUrl();
 
   return (
