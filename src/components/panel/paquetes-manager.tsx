@@ -61,8 +61,8 @@ export function PaquetesManager({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Nombre *</label>
-              <input
+              <label htmlFor="pkg-field-1" className="mb-1 block text-xs font-semibold">Nombre *</label>
+              <input id="pkg-field-1"
                 name="name"
                 required
                 placeholder="Escapada Romántica 2 noches"
@@ -70,10 +70,10 @@ export function PaquetesManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="pkg-field-2" className="mb-1 block text-xs font-semibold">
                 Tipo de habitación *
               </label>
-              <select
+              <select id="pkg-field-2"
                 name="roomTypeId"
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
               >
@@ -85,8 +85,8 @@ export function PaquetesManager({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Noches *</label>
-              <input
+              <label htmlFor="pkg-field-3" className="mb-1 block text-xs font-semibold">Noches *</label>
+              <input id="pkg-field-3"
                 name="nights"
                 type="number"
                 min="1"
@@ -100,10 +100,10 @@ export function PaquetesManager({
 
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="pkg-field-4" className="mb-1 block text-xs font-semibold">
                 Precio paquete (S/) *
               </label>
-              <input
+              <input id="pkg-field-4"
                 name="packagePrice"
                 type="number"
                 step="0.5"
@@ -114,18 +114,18 @@ export function PaquetesManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="pkg-field-5" className="mb-1 block text-xs font-semibold">
                 Productos incluidos
               </label>
-              <input
+              <input id="pkg-field-5"
                 name="includedProductLabel"
                 placeholder="Ej. Vino tinto + snacks"
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Desde *</label>
-              <input
+              <label htmlFor="pkg-field-6" className="mb-1 block text-xs font-semibold">Desde *</label>
+              <input id="pkg-field-6"
                 name="startsAt"
                 type="date"
                 required
@@ -134,8 +134,8 @@ export function PaquetesManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Hasta *</label>
-              <input
+              <label htmlFor="pkg-field-7" className="mb-1 block text-xs font-semibold">Hasta *</label>
+              <input id="pkg-field-7"
                 name="endsAt"
                 type="date"
                 required
@@ -146,8 +146,8 @@ export function PaquetesManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Descripción</label>
-            <textarea
+            <label htmlFor="pkg-field-8" className="mb-1 block text-xs font-semibold">Descripción</label>
+            <textarea id="pkg-field-8"
               name="description"
               rows={2}
               placeholder="Incluye cochera gratis, check-out tardío o productos seleccionados..."

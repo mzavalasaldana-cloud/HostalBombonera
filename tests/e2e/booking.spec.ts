@@ -91,7 +91,9 @@ test.describe("Flujo completo de reserva web (375px mobile)", () => {
     // Verificar que /bar-y-tienda muestra advertencias Ley 28681
     await page.goto("/bar-y-tienda");
     await expect(
-      page.getByText(/PROHIBIDA LA VENTA DE BEBIDAS ALCOHÓLICAS A MENORES DE 18 AÑOS/i)
+      page
+        .getByText(/PROHIBIDA LA VENTA DE BEBIDAS ALCOHÓLICAS A MENORES DE 18 AÑOS/i)
+        .first()
     ).toBeVisible();
   });
 });

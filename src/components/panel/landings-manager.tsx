@@ -122,8 +122,8 @@ export function LandingsManager({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Slug URL *</label>
-              <input
+              <label htmlFor="landing-field-1" className="mb-1 block text-xs font-semibold">Slug URL *</label>
+              <input id="landing-field-1"
                 name="slug"
                 required
                 defaultValue={selected?.slug ?? ""}
@@ -132,8 +132,8 @@ export function LandingsManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Título *</label>
-              <input
+              <label htmlFor="landing-field-2" className="mb-1 block text-xs font-semibold">Título *</label>
+              <input id="landing-field-2"
                 name="title"
                 required
                 defaultValue={selected?.title ?? ""}
@@ -144,8 +144,8 @@ export function LandingsManager({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold">H1 (ES) *</label>
-              <input
+              <label htmlFor="landing-field-3" className="mb-1 block text-xs font-semibold">H1 (ES) *</label>
+              <input id="landing-field-3"
                 name="h1"
                 required
                 defaultValue={selected?.h1 ?? ""}
@@ -153,8 +153,8 @@ export function LandingsManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">H1 (EN, opcional)</label>
-              <input
+              <label htmlFor="landing-field-4" className="mb-1 block text-xs font-semibold">H1 (EN, opcional)</label>
+              <input id="landing-field-4"
                 name="h1En"
                 defaultValue={selected?.h1En ?? ""}
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
@@ -164,20 +164,20 @@ export function LandingsManager({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="landing-field-5" className="mb-1 block text-xs font-semibold">
                 Titular Variante A (A/B)
               </label>
-              <input
+              <input id="landing-field-5"
                 name="abHeadlineA"
                 defaultValue={selected?.abHeadlineA ?? ""}
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="landing-field-6" className="mb-1 block text-xs font-semibold">
                 Titular Variante B (A/B)
               </label>
-              <input
+              <input id="landing-field-6"
                 name="abHeadlineB"
                 defaultValue={selected?.abHeadlineB ?? ""}
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
@@ -186,8 +186,8 @@ export function LandingsManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">Intro (ES) *</label>
-            <textarea
+            <label htmlFor="landing-field-7" className="mb-1 block text-xs font-semibold">Intro (ES) *</label>
+            <textarea id="landing-field-7"
               name="intro"
               required
               rows={2}
@@ -197,10 +197,10 @@ export function LandingsManager({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold">
+            <label htmlFor="landing-field-8" className="mb-1 block text-xs font-semibold">
               Contenido (ES)
             </label>
-            <textarea
+            <textarea id="landing-field-8"
               name="content"
               rows={4}
               defaultValue={selected?.content ?? ""}

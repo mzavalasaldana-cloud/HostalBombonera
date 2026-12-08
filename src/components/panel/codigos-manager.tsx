@@ -62,8 +62,9 @@ export function CodigosManager({
 
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Código *</label>
+              <label htmlFor="promo-code-input" className="mb-1 block text-xs font-semibold">Código *</label>
               <input
+                id="promo-code-input"
                 name="code"
                 required
                 placeholder="CHEPEN10"
@@ -71,8 +72,9 @@ export function CodigosManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Tipo *</label>
+              <label htmlFor="promo-discount-type" className="mb-1 block text-xs font-semibold">Tipo *</label>
               <select
+                id="promo-discount-type"
                 name="discountType"
                 defaultValue="percent"
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm"
@@ -82,8 +84,9 @@ export function CodigosManager({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Valor *</label>
+              <label htmlFor="promo-discount-value" className="mb-1 block text-xs font-semibold">Valor *</label>
               <input
+                id="promo-discount-value"
                 name="discountValue"
                 type="number"
                 step="0.5"
@@ -94,10 +97,11 @@ export function CodigosManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">
+              <label htmlFor="promo-max-uses" className="mb-1 block text-xs font-semibold">
                 Usos máximos
               </label>
               <input
+                id="promo-max-uses"
                 name="maxUses"
                 type="number"
                 min="1"
@@ -109,8 +113,9 @@ export function CodigosManager({
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold">Válido desde *</label>
+              <label htmlFor="promo-starts-at" className="mb-1 block text-xs font-semibold">Válido desde *</label>
               <input
+                id="promo-starts-at"
                 name="startsAt"
                 type="date"
                 required
@@ -119,8 +124,9 @@ export function CodigosManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Válido hasta *</label>
+              <label htmlFor="promo-ends-at" className="mb-1 block text-xs font-semibold">Válido hasta *</label>
               <input
+                id="promo-ends-at"
                 name="endsAt"
                 type="date"
                 required
@@ -129,8 +135,9 @@ export function CodigosManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold">Campaña</label>
+              <label htmlFor="promo-campaign" className="mb-1 block text-xs font-semibold">Campaña</label>
               <input
+                id="promo-campaign"
                 name="campaign"
                 placeholder="facebook_chepen"
                 className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"

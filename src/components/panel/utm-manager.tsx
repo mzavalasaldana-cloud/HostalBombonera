@@ -101,10 +101,11 @@ export function UtmManager({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold">
+                <label htmlFor="utm-name" className="mb-1 block text-xs font-semibold">
                   Nombre descriptivo *
                 </label>
                 <input
+                  id="utm-name"
                   name="name"
                   required
                   placeholder="Reel cochera Facebook"
@@ -112,10 +113,11 @@ export function UtmManager({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">
+                <label htmlFor="utm-base-path" className="mb-1 block text-xs font-semibold">
                   Página destino
                 </label>
                 <select
+                  id="utm-base-path"
                   name="basePath"
                   value={basePath}
                   onChange={(e) => setBasePath(e.target.value)}
@@ -141,10 +143,11 @@ export function UtmManager({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold">
+                <label htmlFor="utm-source" className="mb-1 block text-xs font-semibold">
                   utm_source *
                 </label>
                 <select
+                  id="utm-source"
                   name="source"
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
@@ -158,10 +161,11 @@ export function UtmManager({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">
+                <label htmlFor="utm-medium" className="mb-1 block text-xs font-semibold">
                   utm_medium *
                 </label>
                 <select
+                  id="utm-medium"
                   name="medium"
                   value={medium}
                   onChange={(e) => setMedium(e.target.value)}
@@ -178,10 +182,11 @@ export function UtmManager({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold">
-                  utm_campaign (minúsculas, sin espacios) *
+                <label htmlFor="utm-campaign" className="mb-1 block text-xs font-semibold">
+                  Campaña (utm_campaign, minúsculas, sin espacios) *
                 </label>
                 <input
+                  id="utm-campaign"
                   name="campaign"
                   required
                   value={campaign}
@@ -190,10 +195,11 @@ export function UtmManager({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">
+                <label htmlFor="utm-content" className="mb-1 block text-xs font-semibold">
                   utm_content (opcional)
                 </label>
                 <input
+                  id="utm-content"
                   name="content"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
