@@ -12,6 +12,7 @@ import {
   Copy,
   FileText,
   Lock,
+  MessageCircle,
   QrCode,
   Search,
   ShieldCheck,
@@ -681,12 +682,15 @@ export function BookingWizard({
 
         {/* Móvil: resumen plegable arriba */}
         <details className="mb-5 rounded-2xl border border-border-subtle bg-white p-4 lg:hidden">
-          <summary className="flex cursor-pointer items-center justify-between text-sm font-bold text-brand-deep">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-brand-deep">
             <span>
-              Resumen de tu reserva ({holdSummary.code})
+              Resumen de tu reserva ·{" "}
+              <span className="text-brand-action">
+                {formatMoney(holdSummary.total)}
+              </span>
             </span>
-            <span className="text-brand-action">
-              {formatMoney(holdSummary.total)}
+            <span aria-hidden="true" className="text-xs text-text-secondary">
+              ▾
             </span>
           </summary>
           <div className="mt-4">{summaryCard}</div>
@@ -952,12 +956,9 @@ export function BookingWizard({
                         </p>
 
                         <div>
-                          <label
-                            htmlFor="proofFile"
-                            className="mb-1 block text-xs font-semibold text-text-secondary"
-                          >
-                            Captura del pago (JPG, PNG, WEBP o PDF, máx. 5 MB) *
-                          </label>
+                          <span className="mb-1.5 block text-xs font-semibold text-text-secondary">
+                            Captura del pago *
+                          </span>
                           <input
                             ref={fileInputRef}
                             id="proofFile"
@@ -966,15 +967,26 @@ export function BookingWizard({
                             accept="image/jpeg,image/png,image/webp,application/pdf"
                             required
                             onChange={handleProofFileChange}
-                            className="block w-full text-xs text-text-primary file:mr-3 file:min-h-[40px] file:rounded-lg file:border-0 file:bg-brand-action file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-action-hover"
+                            className="sr-only"
                           />
-                          {proofClientError ? (
-                            <p className="mt-1 text-xs font-semibold text-red-700">
-                              {proofClientError}
-                            </p>
-                          ) : null}
-                          {proofFileName ? (
-                            <div className="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-white p-2.5">
+                          {!proofFileName ? (
+                            <label
+                              htmlFor="proofFile"
+                              className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border-subtle bg-white px-4 py-5 text-center transition hover:border-brand-action hover:bg-surface/60"
+                            >
+                              <Upload
+                                className="h-6 w-6 text-brand-action"
+                                aria-hidden="true"
+                              />
+                              <span className="text-sm font-semibold text-brand-deep">
+                                Subir captura del pago
+                              </span>
+                              <span className="text-xs text-text-secondary">
+                                JPG, PNG, WEBP o PDF · máx. 5 MB
+                              </span>
+                            </label>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-white p-3">
                               {proofPreviewUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -992,13 +1004,18 @@ export function BookingWizard({
                                 <button
                                   type="button"
                                   onClick={() => fileInputRef.current?.click()}
-                                  className="mt-1 inline-flex items-center gap-1 font-semibold text-brand-action underline"
+                                  className="mt-1 inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-border-subtle px-2.5 py-1 font-semibold text-brand-action hover:bg-surface"
                                 >
                                   <Upload className="h-3 w-3" />
-                                  Cambiar archivo
+                                  Cambiar
                                 </button>
                               </div>
                             </div>
+                          )}
+                          {proofClientError ? (
+                            <p className="mt-1.5 text-xs font-semibold text-red-700">
+                              {proofClientError}
+                            </p>
                           ) : null}
                         </div>
 
@@ -1126,8 +1143,9 @@ export function BookingWizard({
                       item_name: holdSummary.roomTypeName,
                     })
                   }
-                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-whatsapp px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-100 dark:hover:bg-emerald-900/70"
                 >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Terminar por WhatsApp
                 </a>
               </div>
