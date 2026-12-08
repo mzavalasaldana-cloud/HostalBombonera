@@ -18,3 +18,7 @@
 | `bano-2.jpg` | `su0bkpknYpU` | Mayur Roxan | https://unsplash.com/photos/su0bkpknYpU | Licencia Unsplash |
 | `pasillo.jpg` | `zCdMIlwpHj4` | Point3D Commercial Imaging Ltd. | https://unsplash.com/photos/zCdMIlwpHj4 | Licencia Unsplash |
 | `recepcion-2.jpg` | `1q4IQDmDy70` | Point3D Commercial Imaging Ltd. | https://unsplash.com/photos/1q4IQDmDy70 | Licencia Unsplash |
+| `wifi.jpg` | `6ZXP-5-jJts` | TechieTech Tech | https://unsplash.com/photos/6ZXP-5-jJts | Licencia Unsplash |
+| `camaras.jpg` | `RWo6JqzzhDU` | Turquo Cabbit | https://unsplash.com/photos/RWo6JqzzhDU | Licencia Unsplash |
+| `boleta-pos.jpg` | `3YSDTzqnVtQ` | Nathana Rebouças | https://unsplash.com/photos/3YSDTzqnVtQ | Licencia Unsplash |
+| `bar-tienda.jpg` | `8ZUcq8z2SMM` | Matthew Zheng | https://unsplash.com/photos/8ZUcq8z2SMM | Licencia Unsplash |

@@ -188,6 +188,38 @@ export const PHOTO_MANIFEST: readonly PhotoManifestEntry[] = [
     unsplashId: "1q4IQDmDy70",
     author: "Point3D Commercial Imaging Ltd.",
   },
+  {
+    file: "wifi.jpg",
+    group: "servicios",
+    alt: "Router Wi-Fi inalámbrico sobre mesa para conexión en todo el hostal",
+    origin: "unsplash",
+    unsplashId: "6ZXP-5-jJts",
+    author: "TechieTech Tech",
+  },
+  {
+    file: "camaras.jpg",
+    group: "servicios",
+    alt: "Cámara de videovigilancia en área común",
+    origin: "unsplash",
+    unsplashId: "RWo6JqzzhDU",
+    author: "Turquo Cabbit",
+  },
+  {
+    file: "boleta-pos.jpg",
+    group: "servicios",
+    alt: "Terminal POS y emisión de comprobante de pago",
+    origin: "unsplash",
+    unsplashId: "3YSDTzqnVtQ",
+    author: "Nathana Rebouças",
+  },
+  {
+    file: "bar-tienda.jpg",
+    group: "servicios",
+    alt: "Bebidas frías y snacks disponibles en mostrador",
+    origin: "unsplash",
+    unsplashId: "8ZUcq8z2SMM",
+    author: "Matthew Zheng",
+  },
 ];
 
 export function getPhotosByGroup(group: PhotoGroup): PhotoManifestEntry[] {
