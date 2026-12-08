@@ -270,6 +270,25 @@ export function BookingWizard({
   const [formCheckIn, setFormCheckIn] = useState(checkIn);
   const [formCheckOut, setFormCheckOut] = useState(checkOut);
   const [formGuests, setFormGuests] = useState(String(guestsCount));
+  const [liveCalendarSlots, setLiveCalendarSlots] =
+    useState<DailyCalendarSlot[]>(calendarSlots);
+
+  async function handleGuestsChange(nextGuests: string) {
+    setFormGuests(nextGuests);
+    try {
+      const res = await fetch(
+        `/api/availability/calendar?guests=${encodeURIComponent(nextGuests)}`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { slots?: DailyCalendarSlot[] };
+        if (Array.isArray(data.slots)) {
+          setLiveCalendarSlots(data.slots);
+        }
+      }
+    } catch {
+      // Mantiene el calendario actual si falla la red
+    }
+  }
   const [selectedExtras, setSelectedExtras] = useState<Record<string, number>>({});
   const savedDraftUrl = useSyncExternalStore(
     subscribeStorage,
@@ -1086,8 +1105,8 @@ export function BookingWizard({
         </div>
       ) : null}
 
-      {/* Calendario de disponibilidad y tarifa por noche (C.2) */}
-      {step === 1 && calendarSlots.length > 0 ? (
+      {/* Calendario de disponibilidad y tarifa por noche (14 días) */}
+      {step === 1 && liveCalendarSlots.length > 0 ? (
         <section className="mb-4 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
           <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-brand-deep">
             {isEn
@@ -1095,9 +1114,19 @@ export function BookingWizard({
               : "Calendario rápido de disponibilidad y tarifa por noche (próximos 14 días)"}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
-            {calendarSlots.map((slot) => {
-              const disabled = slot.availableCount === 0;
+            {liveCalendarSlots.map((slot) => {
+              const count = slot.availableCount;
+              const disabled = count === 0;
+              const isFew = count >= 1 && count <= 3;
               const selected = formCheckIn === slot.date;
+              const stateStyle = disabled
+                ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200"
+                : selected
+                  ? "border-brand-action bg-brand-action text-white ring-2 ring-brand-light"
+                  : isFew
+                    ? "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-500 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-100"
+                    : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100";
+
               return (
                 <button
                   key={slot.date}
@@ -1107,34 +1136,46 @@ export function BookingWizard({
                     setFormCheckIn(slot.date);
                     setFormCheckOut(addDaysISO(slot.date, 1));
                   }}
-                  className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center text-[11px] transition ${
-                    disabled
-                      ? "cursor-not-allowed border-border-subtle bg-gray-100 text-gray-400"
-                      : selected
-                        ? "border-brand-action bg-brand-action text-white"
-                        : "border-border-subtle bg-surface text-brand-deep hover:border-brand-action"
-                  }`}
+                  className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center text-[11px] transition ${stateStyle}`}
                 >
-                  <span className="font-bold">{formatDateLima(slot.date).slice(0, 5)}</span>
-                  <span>
+                  <span className="font-bold">
+                    {formatDateLima(slot.date).slice(0, 5)}
+                  </span>
+                  {!disabled ? (
+                    <span className="mt-0.5 font-semibold">
+                      {formatMoney(slot.minNightlyRate).replace(",00", "")}
+                    </span>
+                  ) : null}
+                  <span className="mt-0.5 text-[10px] font-semibold">
                     {disabled
                       ? isEn
                         ? "Full"
-                        : "Sin cupo"
-                      : formatMoney(slot.minNightlyRate).replace(",00", "")}
+                        : "Lleno"
+                      : isFew
+                        ? isEn
+                          ? `${count} left`
+                          : `Quedan ${count}`
+                        : isEn
+                          ? `${count} free`
+                          : `${count} libres`}
                   </span>
-                  {!disabled ? (
-                    <span
-                      className={`mt-0.5 text-[10px] ${
-                        selected ? "font-semibold text-white" : ""
-                      }`}
-                    >
-                      Mat. {slot.matAvailable} · Doble {slot.dobAvailable}
-                    </span>
-                  ) : null}
                 </button>
               );
             })}
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[11px] text-text-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              {isEn ? "Available (4+)" : "Disponible"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+              {isEn ? "Few left (1–3)" : "Pocas"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
+              {isEn ? "Full" : "Lleno"}
+            </span>
           </div>
         </section>
       ) : null}
@@ -1191,7 +1232,7 @@ export function BookingWizard({
           <select
             id="res-guests"
             value={formGuests}
-            onChange={(e) => setFormGuests(e.target.value)}
+            onChange={(e) => handleGuestsChange(e.target.value)}
             className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
           >
             <option value="1">{isEn ? "1 guest" : "1 persona"}</option>
