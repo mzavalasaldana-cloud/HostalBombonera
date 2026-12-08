@@ -15,7 +15,7 @@ export function VerifyBookingPhoneCard({
   redirectTo = "confirmacion",
 }: {
   code?: string;
-  redirectTo?: "confirmacion" | "step4" | "mi_reserva";
+  redirectTo?: "confirmacion" | "step3" | "step4" | "mi_reserva";
 }) {
   const isEn = useLocale() === "en";
   const [state, formAction, isPending] = useActionState(

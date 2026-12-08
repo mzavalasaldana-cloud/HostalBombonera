@@ -334,7 +334,7 @@ export function BookingWizard({
   unpaidCutoffTime = "18:00",
   depositRule = { type: "first_night", value: 0 },
 }: {
-  initialStep: 1 | 2 | 3 | 4;
+  initialStep: 1 | 2 | 3;
   checkIn: string;
   checkOut: string;
   guestsCount: number;
@@ -356,7 +356,9 @@ export function BookingWizard({
   const tBooking = useTranslations("booking");
   const isEn = useLocale() === "en";
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(initialStep);
+  const [step, setStep] = useState<1 | 2 | 3>(initialStep);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const roomsSectionRef = useRef<HTMLElement | null>(null);
   const [formCheckIn, setFormCheckIn] = useState(checkIn);
   const [formCheckOut, setFormCheckOut] = useState(checkOut);
   const [formGuests, setFormGuests] = useState(String(guestsCount));
@@ -451,28 +453,24 @@ export function BookingWizard({
   }, [selectedExtras]);
 
   useEffect(() => {
-    const stepMap: Record<
-      1 | 2 | 3 | 4,
-      "busqueda" | "habitacion" | "datos" | "pago"
-    > = {
-      1: "busqueda",
-      2: "habitacion",
-      3: "datos",
-      4: "pago",
+    const stepMap: Record<1 | 2 | 3, "habitacion" | "datos" | "pago"> = {
+      1: "habitacion",
+      2: "datos",
+      3: "pago",
     };
     emitFunnelStep(stepMap[step]);
-    if (step === 2 && availableTypes.length > 0) {
+    if (step === 1 && availableTypes.length > 0) {
       trackGaEvent("view_item", {
         item_name: availableTypes[0].name,
         value: availableTypes[0].total,
         currency: "PEN",
       });
-    } else if (step === 3 && selectedRoomType) {
+    } else if (step === 2 && selectedRoomType) {
       trackGaEvent("begin_checkout", {
         currency: "PEN",
         value: selectedRoomType.total + extrasTotalSoles,
       });
-    } else if (step === 4 && holdSummary) {
+    } else if (step === 3 && holdSummary) {
       trackGaEvent("purchase", {
         transaction_id: holdSummary.code,
         value: holdSummary.total,
@@ -482,7 +480,7 @@ export function BookingWizard({
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (step === 2 || step === 3) {
+    if (step === 1 || step === 2) {
       try {
         window.localStorage.setItem(
           DRAFT_STORAGE_KEY,
@@ -504,15 +502,17 @@ export function BookingWizard({
       checkIn: formCheckIn,
       checkOut: formCheckOut,
       guests: formGuests,
-      step: "2",
     });
     if (preselectedTypeCode) qs.set("type", preselectedTypeCode);
-    router.push(`/reservar?${qs.toString()}`);
-    setStep(2);
+    router.push(`/reservar?${qs.toString()}`, { scroll: false });
+    setStep(1);
+    setTimeout(() => {
+      roomsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   }
 
-  // Paso 4 (si ya existe el hold en BD)
-  if (step === 4 && holdSummary) {
+  // Paso 3 (si ya existe el hold en BD)
+  if (step === 3 && holdSummary) {
     const isActiveHold =
       holdSummary.status === "pendiente_pago" &&
       !holdSummary.paymentReported &&
@@ -668,7 +668,7 @@ export function BookingWizard({
 
     return (
       <div>
-        <StepIndicator currentStep={4} />
+        <StepIndicator currentStep={3} />
 
         {isActiveHold && holdSummary.holdExpiresAtIso ? (
           <div className="mb-5">
@@ -1200,157 +1200,163 @@ export function BookingWizard({
         </div>
       ) : null}
 
-      {/* Calendario de disponibilidad y tarifa por noche (14 días) */}
-      {step === 1 && liveCalendarSlots.length > 0 ? (
-        <section className="mb-4 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
-          <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-brand-deep">
-            {isEn
-              ? "Quick 14-day availability & nightly rate calendar"
-              : "Calendario rápido de disponibilidad y tarifa por noche (próximos 14 días)"}
-          </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
-            {liveCalendarSlots.map((slot) => {
-              const count = slot.availableCount;
-              const disabled = count === 0;
-              const isFew = count >= 1 && count <= 3;
-              const selected = formCheckIn === slot.date;
-              const stateStyle = disabled
-                ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200"
-                : selected
-                  ? "border-brand-action bg-brand-action text-white ring-2 ring-brand-light"
-                  : isFew
-                    ? "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-500 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-100"
-                    : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100";
+      {/* Paso 1: Habitación (buscador + calendario 1 fila + tarjetas) */}
+      {step === 1 ? (
+        <>
+          <form
+            onSubmit={handleSearchAvailability}
+            className="mb-4 grid gap-3 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <div>
+              <label
+                htmlFor="res-checkIn"
+                className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
+              >
+                <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
+                {tBooking("checkIn")}
+              </label>
+              <input
+                id="res-checkIn"
+                type="date"
+                required
+                value={formCheckIn}
+                onChange={(e) => setFormCheckIn(e.target.value)}
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
+              />
+            </div>
 
-              return (
-                <button
-                  key={slot.date}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => {
-                    setFormCheckIn(slot.date);
-                    setFormCheckOut(addDaysISO(slot.date, 1));
-                  }}
-                  className={`flex flex-col items-center rounded-xl border px-2 py-2 text-center text-[11px] transition ${stateStyle}`}
-                >
-                  <span className="font-bold">
-                    {formatDateLima(slot.date).slice(0, 5)}
-                  </span>
-                  {!disabled ? (
-                    <span className="mt-0.5 font-semibold">
-                      {formatMoney(slot.minNightlyRate).replace(",00", "")}
-                    </span>
-                  ) : null}
-                  <span className="mt-0.5 text-[10px] font-semibold">
-                    {disabled
-                      ? isEn
-                        ? "Full"
-                        : "Lleno"
+            <div>
+              <label
+                htmlFor="res-checkOut"
+                className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
+              >
+                <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
+                {tBooking("checkOut")}
+              </label>
+              <input
+                id="res-checkOut"
+                type="date"
+                required
+                value={formCheckOut}
+                onChange={(e) => setFormCheckOut(e.target.value)}
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="res-guests"
+                className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
+              >
+                <Users className="h-3.5 w-3.5 text-brand-action" />
+                {tBooking("guests")}
+              </label>
+              <select
+                id="res-guests"
+                value={formGuests}
+                onChange={(e) => handleGuestsChange(e.target.value)}
+                className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
+              >
+                <option value="1">{isEn ? "1 guest" : "1 persona"}</option>
+                <option value="2">{isEn ? "2 guests" : "2 personas"}</option>
+                <option value="3">{isEn ? "3 guests" : "3 personas"}</option>
+                <option value="4">{isEn ? "4 guests" : "4 personas"}</option>
+              </select>
+            </div>
+
+            <div className="flex items-end">
+              <button
+                type="submit"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
+              >
+                <Search className="h-4 w-4" />
+                {tBooking("search")}
+              </button>
+            </div>
+          </form>
+
+          {/* Calendario de 14 días en UNA sola fila con desplazamiento horizontal */}
+          {liveCalendarSlots.length > 0 ? (
+            <section
+              aria-label={
+                isEn
+                  ? "14-day availability calendar"
+                  : "Calendario de disponibilidad de 14 días"
+              }
+              className="mb-5 rounded-2xl border border-border-subtle bg-white px-3 py-2 shadow-xs"
+            >
+              <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1.5">
+                {liveCalendarSlots.map((slot) => {
+                  const count = slot.availableCount;
+                  const disabled = count === 0;
+                  const isFew = count >= 1 && count <= 3;
+                  const selected = formCheckIn === slot.date;
+                  const stateStyle = disabled
+                    ? "cursor-not-allowed border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200"
+                    : selected
+                      ? "border-brand-action bg-brand-action text-white ring-2 ring-brand-light"
                       : isFew
-                        ? isEn
-                          ? `${count} left`
-                          : `Quedan ${count}`
-                        : isEn
-                          ? `${count} free`
-                          : `${count} libres`}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[11px] text-text-secondary">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-              {isEn ? "Available (4+)" : "Disponible"}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-              {isEn ? "Few left (1–3)" : "Pocas"}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
-              {isEn ? "Full" : "Lleno"}
-            </span>
-          </div>
-        </section>
-      ) : null}
+                        ? "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-500 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-100"
+                        : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-100";
 
-      {/* Paso 1: Buscador de fechas y personas */}
-      <form
-        onSubmit={handleSearchAvailability}
-        className="mb-6 grid gap-3 rounded-2xl border border-border-subtle bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
-      >
-        <div>
-          <label
-            htmlFor="res-checkIn"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
-          >
-            <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-            {tBooking("checkIn")}
-          </label>
-          <input
-            id="res-checkIn"
-            type="date"
-            required
-            value={formCheckIn}
-            onChange={(e) => setFormCheckIn(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
-          />
-        </div>
+                  return (
+                    <button
+                      key={slot.date}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        setFormCheckIn(slot.date);
+                        setFormCheckOut(addDaysISO(slot.date, 1));
+                      }}
+                      className={`flex min-w-[74px] shrink-0 snap-start flex-col items-center rounded-xl border px-2 py-1.5 text-center text-[11px] leading-tight transition ${stateStyle}`}
+                    >
+                      <span className="font-bold">
+                        {formatDateLima(slot.date).slice(0, 5)}
+                      </span>
+                      {!disabled ? (
+                        <span className="mt-0.5 font-semibold">
+                          {formatMoney(slot.minNightlyRate).replace(",00", "")}
+                        </span>
+                      ) : null}
+                      <span className="mt-0.5 text-[10px] font-semibold">
+                        {disabled
+                          ? isEn
+                            ? "Full"
+                            : "Lleno"
+                          : isFew
+                            ? isEn
+                              ? `${count} left`
+                              : `Quedan ${count}`
+                            : isEn
+                              ? `${count} free`
+                              : `${count} libres`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-[10px] text-text-secondary">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                  {isEn ? "Available (4+)" : "Disponible"}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  {isEn ? "Few left (1–3)" : "Pocas"}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-slate-500" />
+                  {isEn ? "Full" : "Lleno"}
+                </span>
+              </div>
+            </section>
+          ) : null}
 
-        <div>
-          <label
-            htmlFor="res-checkOut"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
+          <section
+            ref={roomsSectionRef}
+            id="habitaciones-disponibles"
+            className="scroll-mt-20 space-y-4"
           >
-            <CalendarDays className="h-3.5 w-3.5 text-brand-action" />
-            {tBooking("checkOut")}
-          </label>
-          <input
-            id="res-checkOut"
-            type="date"
-            required
-            value={formCheckOut}
-            onChange={(e) => setFormCheckOut(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-border-subtle px-3 text-sm outline-none focus:border-brand-action"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="res-guests"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-text-secondary"
-          >
-            <Users className="h-3.5 w-3.5 text-brand-action" />
-            {tBooking("guests")}
-          </label>
-          <select
-            id="res-guests"
-            value={formGuests}
-            onChange={(e) => handleGuestsChange(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-border-subtle bg-white px-3 text-sm outline-none focus:border-brand-action"
-          >
-            <option value="1">{isEn ? "1 guest" : "1 persona"}</option>
-            <option value="2">{isEn ? "2 guests" : "2 personas"}</option>
-            <option value="3">{isEn ? "3 guests" : "3 personas"}</option>
-            <option value="4">{isEn ? "4 guests" : "4 personas"}</option>
-          </select>
-        </div>
-
-        <div className="flex items-end">
-          <button
-            type="submit"
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white hover:bg-brand-action-hover"
-          >
-            <Search className="h-4 w-4" />
-            {tBooking("search")}
-          </button>
-        </div>
-      </form>
-
-      {/* Paso 2: Tipos disponibles */}
-      {step === 1 || step === 2 ? (
-        <section className="space-y-4">
           <h2 className="text-xl font-bold text-brand-deep">
             Habitaciones disponibles ({formatDateLima(checkIn)} al{" "}
             {formatDateLima(checkOut)})
@@ -1445,7 +1451,7 @@ export function BookingWizard({
                           ],
                         });
                         setSelectedRoomTypeId(rt.roomTypeId);
-                        setStep(3);
+                        setStep(2);
                       }}
                       className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
                     >
@@ -1458,15 +1464,22 @@ export function BookingWizard({
             </div>
           )}
 
-          {/* ¿Tienes un código promocional o vale de regalo? */}
+          {/* ¿Tienes un código promocional o vale de regalo? (plegado) */}
           {availableTypes.length > 0 ? (
-            <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-              <p className="text-sm font-bold text-brand-deep">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-4">
+              <button
+                type="button"
+                aria-expanded={promoOpen || appliedCode !== null}
+                onClick={() => setPromoOpen((v) => !v)}
+                className="text-sm font-semibold text-brand-action underline underline-offset-4 hover:text-brand-action-hover"
+              >
                 {isEn
-                  ? "Have a promo code or gift voucher?"
-                  : "¿Tienes un código promocional o vale de regalo?"}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+                  ? "Have a promo code?"
+                  : "¿Tienes un código promocional?"}
+              </button>
+              {promoOpen || appliedCode !== null ? (
+                <div className="mt-3">
+                  <div className="flex flex-wrap gap-2">
                 <input
                   type="text"
                   value={promoInput}
@@ -1520,6 +1533,8 @@ export function BookingWizard({
                   {promoError}
                 </p>
               ) : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
 
@@ -1565,10 +1580,11 @@ export function BookingWizard({
             </div>
           ) : null}
         </section>
+        </>
       ) : null}
 
-      {/* Paso 3: Datos mínimos y consentimientos */}
-      {step === 3 && selectedRoomType ? (
+      {/* Paso 2: Tus datos */}
+      {step === 2 && selectedRoomType ? (
         <section className="space-y-5 rounded-2xl border border-border-subtle bg-white p-5 shadow-xs sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
             <div>
@@ -1599,7 +1615,7 @@ export function BookingWizard({
             </div>
             <button
               type="button"
-              onClick={() => setStep(2)}
+              onClick={() => setStep(1)}
               className="min-h-[38px] rounded-lg border border-border-subtle px-3 text-xs font-semibold text-brand-action hover:bg-surface"
             >
               Cambiar habitación

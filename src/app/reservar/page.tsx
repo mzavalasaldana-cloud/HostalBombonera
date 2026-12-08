@@ -65,14 +65,14 @@ async function ReservarContent({
     getPaymentSettings(),
   ]);
 
-  // Si estamos en paso 4 con código, exigir sesión verificada por los últimos 4 dígitos antes de mostrar datos o pago
+  // Si estamos en paso 3 (o enlace antiguo paso 4) con código, exigir sesión verificada antes de mostrar datos o pago
   let holdSummary: HoldSummary | null = null;
-  if (params.step === "4" && params.code) {
+  if ((params.step === "3" || params.step === "4") && params.code) {
     const rawHold = await getHoldSummaryByCode(params.code);
     if (rawHold) {
       const verified = await hasVerifiedBookingAccess(rawHold.code);
       if (!verified) {
-        return <VerifyBookingPhoneCard code={rawHold.code} redirectTo="step4" />;
+        return <VerifyBookingPhoneCard code={rawHold.code} redirectTo="step3" />;
       }
       holdSummary = rawHold;
     }
@@ -126,11 +126,7 @@ async function ReservarContent({
     }
   }
 
-  const initialStep: 1 | 2 | 3 | 4 = holdSummary
-    ? 4
-    : params.step === "2" || params.checkIn
-      ? 2
-      : 1;
+  const initialStep: 1 | 2 | 3 = holdSummary ? 3 : 1;
 
   return (
     <BookingWizard

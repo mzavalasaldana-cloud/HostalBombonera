@@ -229,7 +229,7 @@ export async function createWebHoldAction(
     return { ok: false, error: mapBookingError(err) };
   }
 
-  redirect(`/reservar?step=4&code=${encodeURIComponent(createdCode)}`);
+  redirect(`/reservar?step=3&code=${encodeURIComponent(createdCode)}`);
 }
 
 const verifyBookingPhoneSchema = z.object({
@@ -238,7 +238,7 @@ const verifyBookingPhoneSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{4}$/, "Ingresa exactamente los últimos 4 dígitos de tu celular."),
-  redirectTo: z.enum(["confirmacion", "step4", "mi_reserva"]).default("confirmacion"),
+  redirectTo: z.enum(["confirmacion", "step3", "step4", "mi_reserva"]).default("confirmacion"),
 });
 
 async function getClientIp(): Promise<string> {
@@ -304,8 +304,8 @@ export async function verifyWebBookingPhoneAction(
     clearLoginAttempts(rateKey);
     await grantVerifiedBookingAccess(parsed.data.code);
     targetUrl =
-      parsed.data.redirectTo === "step4"
-        ? `/reservar?step=4&code=${encodeURIComponent(parsed.data.code)}`
+      parsed.data.redirectTo === "step3" || parsed.data.redirectTo === "step4"
+        ? `/reservar?step=3&code=${encodeURIComponent(parsed.data.code)}`
         : parsed.data.redirectTo === "mi_reserva"
           ? `/mi-reserva?codigo=${encodeURIComponent(parsed.data.code)}`
           : `/reservar/confirmacion?codigo=${encodeURIComponent(parsed.data.code)}`;
