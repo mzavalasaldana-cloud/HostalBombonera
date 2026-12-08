@@ -206,6 +206,8 @@ export function HostelConfigForm({
     phone: string;
     email: string;
     ruc: string;
+    lat: string;
+    lng: string;
   };
   policies: {
     checkInTime: string;
@@ -361,6 +363,42 @@ export function HostelConfigForm({
             type="email"
             defaultValue={info.email}
             placeholder="Dejar vacío para ocultar"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="lat"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Latitud (opcional, Perú -19 a 0)
+          </label>
+          <input
+            id="lat"
+            name="lat"
+            type="text"
+            inputMode="decimal"
+            defaultValue={info.lat}
+            placeholder="Vacío = mapa estándar"
+            className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="lng"
+            className="mb-1 block text-xs font-medium text-text-secondary"
+          >
+            Longitud (opcional, Perú -82 a -68)
+          </label>
+          <input
+            id="lng"
+            name="lng"
+            type="text"
+            inputMode="decimal"
+            defaultValue={info.lng}
+            placeholder="Vacío = mapa estándar"
             className="min-h-[42px] w-full rounded-lg border border-border-subtle px-3 text-sm"
           />
         </div>

@@ -48,6 +48,8 @@ async function AjustesContent() {
     phone: string;
     email: string;
     ruc: string;
+    lat: number | null;
+    lng: number | null;
   }>;
   const rawPolicies = (map.get("policies") ?? {}) as Partial<{
     checkInTime: string;
@@ -95,6 +97,14 @@ async function AjustesContent() {
           phone: rawInfo.phone ?? DEFAULT_HOSTEL_INFO.phoneDisplay,
           email: rawInfo.email ?? "",
           ruc: rawInfo.ruc ?? "",
+          lat:
+            typeof rawInfo.lat === "number" && Number.isFinite(rawInfo.lat)
+              ? String(rawInfo.lat)
+              : "",
+          lng:
+            typeof rawInfo.lng === "number" && Number.isFinite(rawInfo.lng)
+              ? String(rawInfo.lng)
+              : "",
         }}
         policies={{
           checkInTime: rawPolicies.checkInTime ?? "",

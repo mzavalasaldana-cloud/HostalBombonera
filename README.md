@@ -262,3 +262,7 @@ Las capturas de la interfaz se almacenan en `docs/capturas/` (puedes regenerar t
 2. Una vez al mes, verifica la integridad del respaldo en un entorno local aislado (`npm run db:up`):
    - Abre el archivo JSON generado y comprueba que `tables` refleje el conteo esperado de `reservations`, `guests`, `payments`, `posts` y `reviews`.
    - Restaura en la base local de pruebas (o valida mediante script que el esquema local acepta los registros exportados sin errores de integridad referencial) y confirma que la app levanta correctamente con los datos restaurados.
+
+### Nota sobre el cálculo de rutas (OSRM)
+
+El mapa interactivo de `/ubicacion` (cuando se configuran coordenadas en Ajustes) consulta el servidor público de demostración de OSRM (`router.project-osrm.org`). Dicho servidor es solo para uso académico/demostración no comercial; para uso comercial en producción se debe reemplazar por una instancia propia o un servicio de rutas con clave propia.

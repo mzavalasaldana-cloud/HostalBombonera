@@ -20,11 +20,9 @@ import { LodgingJsonLd } from "@/components/public/lodging-json-ld";
 import { PromoBanner } from "@/components/public/promo-banner";
 import { ReviewsCarousel } from "@/components/public/reviews-carousel";
 import { BarStoreServiceCard } from "@/components/public/bar-store-service-card";
+import { HostelLocationMap } from "@/components/public/hostel-location-map";
 import { getPublicStoreData } from "@/lib/store";
-import {
-  GOOGLE_MAPS_DIRECT_URL,
-  GOOGLE_MAPS_EMBED_URL,
-} from "@/lib/public-constants";
+import { GOOGLE_MAPS_DIRECT_URL } from "@/lib/public-constants";
 import {
   getCampaignVariants,
   getLiveHomeAvailability,
@@ -372,17 +370,13 @@ export default async function HomePage({
           <p className="mt-1 text-sm text-text-primary">
             {info.address} — {info.reference}.
           </p>
-          <div className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs">
-            <iframe
-              title={
-                isEn
-                  ? "Location map of Hostal La Bombonera in Chepén"
-                  : "Mapa de ubicación del Hostal La Bombonera en Chepén"
-              }
-              src={GOOGLE_MAPS_EMBED_URL}
-              className="h-64 w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+          <div className="mt-4">
+            <HostelLocationMap
+              lat={info.lat}
+              lng={info.lng}
+              hostelName={info.name}
+              isEn={isEn}
+              heightClass="h-64"
             />
           </div>
           <div className="mt-3 flex flex-wrap gap-3">

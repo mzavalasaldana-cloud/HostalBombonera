@@ -83,27 +83,60 @@ export async function updateKpiGoalsAction(
   }
 }
 
-const hostelConfigSchema = z.object({
-  name: z.string().trim().min(3),
-  legalName: z.string().trim().max(160).optional().default(""),
-  slogan: z.string().trim().min(3),
-  address: z.string().trim().min(5),
-  fiscalAddress: z.string().trim().max(200).optional().default(""),
-  phone: z.string().trim().min(6),
-  email: z.string().trim().max(120).optional().default(""),
-  ruc: z.string().trim().max(20).optional().default(""),
-  checkInTime: z.string().trim().max(20).optional().default(""),
-  checkOutTime: z.string().trim().max(20).optional().default(""),
-  freeCancellationHours: z.coerce.number().int().min(0).max(168),
-  matPrice: z.coerce.number().positive(),
-  dobPrice: z.coerce.number().positive(),
-  depositRuleType: z
-    .enum(["first_night", "fixed", "percent"])
-    .optional()
-    .default("first_night"),
-  depositRuleValue: z.coerce.number().min(0).max(10000).optional().default(0),
-  loyaltyEnabled: z.boolean().optional().default(false),
-});
+const hostelConfigSchema = z
+  .object({
+    name: z.string().trim().min(3),
+    legalName: z.string().trim().max(160).optional().default(""),
+    slogan: z.string().trim().min(3),
+    address: z.string().trim().min(5),
+    fiscalAddress: z.string().trim().max(200).optional().default(""),
+    phone: z.string().trim().min(6),
+    email: z.string().trim().max(120).optional().default(""),
+    ruc: z.string().trim().max(20).optional().default(""),
+    lat: z.string().trim().optional().default(""),
+    lng: z.string().trim().optional().default(""),
+    checkInTime: z.string().trim().max(20).optional().default(""),
+    checkOutTime: z.string().trim().max(20).optional().default(""),
+    freeCancellationHours: z.coerce.number().int().min(0).max(168),
+    matPrice: z.coerce.number().positive(),
+    dobPrice: z.coerce.number().positive(),
+    depositRuleType: z
+      .enum(["first_night", "fixed", "percent"])
+      .optional()
+      .default("first_night"),
+    depositRuleValue: z.coerce.number().min(0).max(10000).optional().default(0),
+    loyaltyEnabled: z.boolean().optional().default(false),
+  })
+  .superRefine((data, ctx) => {
+    const hasLat = data.lat.length > 0;
+    const hasLng = data.lng.length > 0;
+    if (hasLat !== hasLng) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["lat"],
+        message: "Ingresa tanto latitud como longitud, o deja ambos vacíos.",
+      });
+      return;
+    }
+    if (hasLat && hasLng) {
+      const latNum = Number(data.lat);
+      const lngNum = Number(data.lng);
+      if (!Number.isFinite(latNum) || latNum < -19 || latNum > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["lat"],
+          message: "Latitud fuera de rango para Perú (-19 a 0).",
+        });
+      }
+      if (!Number.isFinite(lngNum) || lngNum < -82 || lngNum > -68) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["lng"],
+          message: "Longitud fuera de rango para Perú (-82 a -68).",
+        });
+      }
+    }
+  });
 
 export async function updateHostelConfigAction(
   _prev: AjustesFeedback,
@@ -123,6 +156,8 @@ export async function updateHostelConfigAction(
       phone: formData.get("phone"),
       email: formData.get("email") ?? "",
       ruc: formData.get("ruc") ?? "",
+      lat: formData.get("lat") ?? "",
+      lng: formData.get("lng") ?? "",
       checkInTime: formData.get("checkInTime") ?? "",
       checkOutTime: formData.get("checkOutTime") ?? "",
       freeCancellationHours: formData.get("freeCancellationHours"),
@@ -169,6 +204,8 @@ export async function updateHostelConfigAction(
             : DEFAULT_HOSTEL_INFO.whatsappNumber),
         email: parsed.data.email,
         ruc: parsed.data.ruc,
+        lat: parsed.data.lat ? Number(parsed.data.lat) : null,
+        lng: parsed.data.lng ? Number(parsed.data.lng) : null,
         referenceLandmark:
           typeof prevInfo.referenceLandmark === "string"
             ? prevInfo.referenceLandmark

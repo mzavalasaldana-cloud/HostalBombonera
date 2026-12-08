@@ -25,6 +25,8 @@ export interface PublicHostelInfo {
   whatsappNumber: string;
   email: string;
   ruc: string;
+  lat: number | null;
+  lng: number | null;
   checkInTime: string;
   checkOutTime: string;
   cancellationHours: number;
@@ -90,6 +92,8 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
       whatsappNumber: string;
       email: string;
       ruc: string;
+      lat: number | null;
+      lng: number | null;
       referenceLandmark: string;
     }>;
 
@@ -129,6 +133,14 @@ export async function getPublicHostelData(): Promise<PublicHostelData> {
         DEFAULT_HOSTEL_INFO.whatsappNumber,
       email: rawInfo.email?.trim() || "",
       ruc: rawInfo.ruc?.trim() || "",
+      lat:
+        typeof rawInfo.lat === "number" && Number.isFinite(rawInfo.lat)
+          ? rawInfo.lat
+          : null,
+      lng:
+        typeof rawInfo.lng === "number" && Number.isFinite(rawInfo.lng)
+          ? rawInfo.lng
+          : null,
       checkInTime: rawPolicies.checkInTime?.trim() || "",
       checkOutTime: rawPolicies.checkOutTime?.trim() || "",
       cancellationHours: Number.isFinite(

@@ -69,6 +69,18 @@ export default async function PrivacidadPage() {
           por defecto y solo se cargan si seleccionas{" "}
           <strong>«Aceptar»</strong> en el aviso de cookies.
         </p>
+
+        <h2 id="geolocalizacion" className="pt-2 text-lg font-bold text-brand-deep">
+          5. Uso de geolocalización para calcular la ruta
+        </h2>
+        <p>
+          En la sección de ubicación, si pulsas{" "}
+          <strong>«Ver ruta desde mi ubicación»</strong>, el navegador solicitará
+          tu permiso para obtener tus coordenadas actuales únicamente en ese
+          momento para trazar el recorrido hasta el hostal. No almacenamos ni
+          registramos tu ubicación en nuestros servidores; el cálculo de la ruta
+          se realiza mediante el servicio externo OSRM.
+        </p>
       </article>
     </PublicShell>
   );

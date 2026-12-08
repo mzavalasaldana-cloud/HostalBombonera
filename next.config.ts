@@ -15,6 +15,7 @@ const scriptSrc = [
 
 const connectSrc = [
   "'self'",
+  "https://router.project-osrm.org",
   ...(gaId
     ? ["https://www.google-analytics.com", "https://analytics.google.com"]
     : []),
@@ -25,6 +26,7 @@ const imgSrc = [
   "'self'",
   "data:",
   "blob:",
+  "https://tile.openstreetmap.org",
   ...(gaId ? ["https://www.google-analytics.com"] : []),
   ...(pixelId ? ["https://www.facebook.com"] : []),
 ].join(" ");
@@ -62,6 +64,10 @@ const nextConfig: NextConfig = {
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(self)",
           },
         ],
       },

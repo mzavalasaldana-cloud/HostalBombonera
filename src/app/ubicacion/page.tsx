@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Phone, Clock } from "lucide-react";
 import { PublicShell } from "@/components/public/public-shell";
+import { HostelLocationMap } from "@/components/public/hostel-location-map";
 import {
   buildPublicWhatsAppUrl,
   GOOGLE_MAPS_DIRECT_URL,
-  GOOGLE_MAPS_EMBED_URL,
 } from "@/lib/public-constants";
 import { getPublicHostelData } from "@/lib/public-data";
 import { getCurrentLocale } from "@/lib/i18n-helpers";
@@ -108,17 +108,13 @@ async function UbicacionContent() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-border-subtle bg-white lg:col-span-2">
-          <iframe
-            title={
-              isEn
-                ? "Hostal La Bombonera location map in Chepén"
-                : "Ubicación Hostal La Bombonera Calle Arequipa 712 Chepén"
-            }
-            src={GOOGLE_MAPS_EMBED_URL}
-            className="h-96 w-full border-0 lg:h-full lg:min-h-[400px]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+        <div className="lg:col-span-2">
+          <HostelLocationMap
+            lat={info.lat}
+            lng={info.lng}
+            hostelName={info.name}
+            isEn={isEn}
+            heightClass="h-96 lg:min-h-[400px]"
           />
         </div>
       </div>
