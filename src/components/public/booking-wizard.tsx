@@ -29,6 +29,7 @@ import {
 import { ReferentialPhoto } from "@/components/public/referential-photo";
 import { trackGaEvent } from "@/lib/analytics";
 import type { DailyCalendarSlot } from "@/lib/availability";
+import { resolveBookingStep, type BookingStep } from "@/lib/booking-steps";
 import { prepareProofFileForUpload } from "@/lib/client-image-resize";
 import { addDaysISO, formatDateLima } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -76,13 +77,12 @@ function StepIndicator({
   currentStep,
   onGoStep,
 }: {
-  currentStep: 1 | 2 | 3 | 4;
-  onGoStep?: (step: 1 | 2 | 3) => void;
+  currentStep: BookingStep | 4;
+  onGoStep?: (step: BookingStep) => void;
 }) {
   const t = useTranslations("booking");
   const isEn = useLocale() === "en";
-  const activeStep: 1 | 2 | 3 =
-    currentStep <= 2 ? 1 : currentStep === 3 ? 2 : 3;
+  const activeStep = resolveBookingStep(currentStep);
 
   const steps = [
     { num: 1 as const, label: t("step1") },

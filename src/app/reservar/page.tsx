@@ -14,6 +14,7 @@ import {
   getDailyAvailabilityCalendar,
   type DailyCalendarSlot,
 } from "@/lib/availability";
+import { resolveBookingStep } from "@/lib/booking-steps";
 import { hasVerifiedBookingAccess } from "@/lib/booking-access";
 import { getPaymentSettings } from "@/lib/billing";
 import { addDaysISO, parseLimaDateInput, todayLimaISO } from "@/lib/dates";
@@ -126,7 +127,7 @@ async function ReservarContent({
     }
   }
 
-  const initialStep: 1 | 2 | 3 = holdSummary ? 3 : 1;
+  const initialStep = resolveBookingStep(undefined, Boolean(holdSummary));
 
   return (
     <BookingWizard
